@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useEffectEvent, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -113,8 +113,18 @@ function scoreLabel(s: number | null | undefined) {
   return "Critique";
 }
 
+// Isolate useSearchParams so the form and heading are in the static HTML.
+function AuditQuery({ onLoad }: { onLoad: (domain: string, autorun: boolean) => void }) {
+  const params = useSearchParams();
+  const apply = useEffectEvent(onLoad);
+  useEffect(() => {
+    const domain = params.get("domain");
+    if (domain) apply(domain, params.get("autorun") === "1");
+  }, [params]);
+  return null;
+}
+
 export function PublicAuditPage() {
-  const searchParams = useSearchParams();
   const [domain, setDomain] = useState("");
   const [auditing, setAuditing] = useState(false);
   const [result, setResult] = useState<AuditResult | null>(null);
@@ -168,19 +178,6 @@ export function PublicAuditPage() {
     await runAuditFor(domain);
   };
 
-  // Hero landing -> /audit?domain=...&autorun=1 : prefill + auto-launch.
-  useEffect(() => {
-    if (autorunFired.current) return;
-    const prefill = searchParams?.get("domain") || "";
-    if (!prefill) return;
-    setDomain(prefill);
-    if (searchParams?.get("autorun") === "1") {
-      autorunFired.current = true;
-      runAuditFor(prefill);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
-
   const submitEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
@@ -231,6 +228,15 @@ export function PublicAuditPage() {
 
   return (
     <div className="dark min-h-screen bg-background text-foreground">
+      <Suspense fallback={null}>
+        <AuditQuery onLoad={(value, autorun) => {
+          setDomain(value);
+          if (autorun && !autorunFired.current) {
+            autorunFired.current = true;
+            void runAuditFor(value);
+          }
+        }} />
+      </Suspense>
       <MarketingHeader trail="Audit SEO + GEO" />
 
       <ToolImageHero
@@ -240,9 +246,11 @@ export function PublicAuditPage() {
       >
         <Card className="print:hidden">
           <CardContent className="p-4">
+            <noscript>Active JavaScript pour lancer l’audit.</noscript>
             <form onSubmit={runAudit} className="flex flex-col sm:flex-row gap-2">
               <Input
                 type="text"
+                aria-label="Domaine à auditer"
                 placeholder="tondomaine.com"
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}

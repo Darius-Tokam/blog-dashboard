@@ -189,7 +189,7 @@ export default function ReferencementPmeQuebecPage() {
         des sujets que personne ne cherche produit un blogue chargé et zéro visiteur. La
         régularité compte, mais seulement appliquée à des sujets choisis sur des mesures.
         La page{" "}
-        <Link href="/calendrier-editorial-seo">calendrier éditorial SEO</Link> détaille
+        <Link href="/blog/calendrier-editorial-seo-batir-un-rythme-que-tu-peux-tenir">calendrier éditorial SEO</Link> détaille
         comment remplir la file autrement qu&apos;au feeling.
       </p>
       <p>

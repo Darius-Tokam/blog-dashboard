@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Outils SEO gratuits - Gridar",
+  title: "Outils SEO gratuits",
   description:
     "Suite d'outils SEO gratuits : audit de site, visibilite IA, analyse de concurrents, difficulte de mots-cles, calculateur ROI. Sans inscription.",
   alternates: { canonical: "/tools" },
@@ -102,6 +102,27 @@ const tools: ToolCard[] = [
   },
 ];
 
+const guides = [
+  ["Auditer un site", [
+    ["audit-seo-gratuit-quebec", "Audit gratuit au Québec"],
+    ["audit-technique-site-web", "Audit technique"],
+    ["audit-seo-quebec-instantane", "Positionnement au Québec"],
+    ["rapport-seo-automatique", "Lire un rapport SEO"],
+  ]],
+  ["Choisir un logiciel", [
+    ["logiciel-seo-pme-quebec", "Outils pour PME"],
+    ["logiciel-seo-local-quebec", "Référencement local"],
+    ["logiciel-seo-quebec", "Logiciel SEO en français"],
+    ["calculateur-prix-outils-seo-canada", "Coût des outils au Canada"],
+  ]],
+  ["Comparer les approches", [
+    ["gridar-vs-ahrefs-quel-outil-seo-pour-le-quebec", "Gridar et Ahrefs"],
+    ["gridar-vs-surfer-seo-quel-outil-choisir-au-quebec", "Gridar et Surfer SEO"],
+    ["redaction-seo-quebec", "Rédaction SEO au Québec"],
+    ["seo-automatique-quebec", "Automatisation du SEO"],
+  ]],
+] as const;
+
 export default function ToolsHubPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-12 md:py-20">
@@ -123,6 +144,18 @@ export default function ToolsHubPage() {
           <ToolCardComponent key={tool.href} tool={tool} />
         ))}
       </div>
+      <nav aria-label="Guides SEO" className="mt-12 grid gap-8 border-t border-white/10 pt-8 sm:grid-cols-3">
+        {guides.map(([heading, links]) => (
+          <div key={heading}>
+            <h2 className="mb-3 font-semibold text-white">{heading}</h2>
+            {links.map(([slug, label]) => (
+              <Link key={slug} href={"/" + slug} prefetch={false} className="block w-fit rounded py-2 text-sm text-zinc-300 transition-all duration-200 hover:text-emerald-300 motion-safe:hover:translate-x-1 active:scale-[0.97] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-emerald-300">
+                {label}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
     </div>
   );
 }

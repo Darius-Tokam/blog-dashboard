@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Audit SEO gratuit - Gridar",
+  title: "Audit SEO gratuit",
   description: "Audit SEO complet en 30 secondes. Sans inscription.",
   alternates: { canonical: "/audit" },
 };

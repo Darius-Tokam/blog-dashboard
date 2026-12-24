@@ -1,0 +1,38 @@
+name: Marketing SEO
+on:
+  pull_request:
+    paths:
+      - "marketing/**"
+      - ".github/workflows/marketing-seo.yml"
+permissions:
+  contents: read
+jobs:
+  marketing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: marketing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: marketing/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: node --test seo-regression.test.mjs
+      - run: npm run build
+      - name: Verify prerendered headings and forms
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs'
+          import { strict as assert } from 'node:assert'
+          for (const path of ['index', 'audit']) {
+            const html = readFileSync('.next/server/app/' + path + '.html', 'utf8')
+            assert.equal(html.match(/<h1\b/g)?.length, 1, path)
+            assert.match(html, /<input[^>]*aria-label="Domaine à auditer"/)
+          }
+          JS

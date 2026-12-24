@@ -672,7 +672,7 @@ export default function LandingPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="relative z-10 py-24 border-t border-white/5">
+      <section id="contact" className="relative z-10 py-24 border-t border-white/5">
         <Reveal className="max-w-3xl mx-auto px-6 text-center">
           <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[0.95]">
             Tes concurrents écrivent encore dans Word.

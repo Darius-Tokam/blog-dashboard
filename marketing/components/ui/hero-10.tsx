@@ -83,44 +83,16 @@ const fanCard: Variants = {
   }),
 }
 
-const container: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
-}
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 12, filter: 'blur(6px)' },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-  },
-}
-
 function Reveal({
   active,
-  variants,
   className,
   children,
 }: Readonly<{
   active: boolean
-  variants?: Variants
   className?: string
   children: React.ReactNode
 }>) {
-  if (!active) return <div className={className}>{children}</div>
-
-  return (
-    // `hero-reveal` est la prise de la neutralisation CSS (globals.css). Elle
-    // se fait la et pas ici : useReducedMotion() de motion@13 rend `false`
-    // quand la preference etait deja posee avant le chargement, donc le bloc
-    // demarre en etat cache et n en sort jamais. Constat identique a celui
-    // deja documente pour container-scroll-card.
-    <motion.div variants={variants ?? item} className={cn('hero-reveal', className)}>
-      {children}
-    </motion.div>
-  )
+  return <div className={cn(active && 'hero-reveal', className)}>{children}</div>
 }
 
 function ImageFan({
@@ -247,16 +219,12 @@ export function Hero10({
     // Pas de `bg-background` ici : le corps de page peint deja le fond, et un
     // fond opaque a cet endroit recouvrirait tout decor pose derriere le hero.
     <section className="relative isolate w-full overflow-hidden">
-      <motion.div
+      <div
         className={cn(
           'relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 text-center',
           vs.section,
           vs.content,
         )}
-        variants={animate ? container : undefined}
-        initial={animate ? 'hidden' : false}
-        whileInView={animate ? 'visible' : undefined}
-        viewport={{ once: true, margin: '-80px' }}
       >
         <Reveal
           active={animate}
@@ -281,7 +249,7 @@ export function Hero10({
         </Reveal>
 
         <div className={cn('mx-auto w-full', vs.fan)}>{mediaElement}</div>
-      </motion.div>
+      </div>
     </section>
   )
 }

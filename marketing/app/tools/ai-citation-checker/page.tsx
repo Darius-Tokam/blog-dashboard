@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AiCitationChecker } from "@/components/tools/AiCitationChecker";
 
 export const metadata: Metadata = {
-  title: "AI Citation Checker - Es-tu cite par l'IA? - Gridar",
+  title: "AI Citation Checker - Es-tu cite par l'IA?",
   description:
     "Decouvre si l'IA de Google utilise ton site comme source pour ses reponses. Analyse des citations.",
   alternates: { canonical: "/tools/ai-citation-checker" },

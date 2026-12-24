@@ -31,20 +31,35 @@ export type BlogPost = {
 
 type ListResponse = {
   count: number;
-  next: string | null;
+  next: number | null;
   previous: string | null;
   results: BlogPost[];
 };
 
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
-  const url = `${API_URL}/api/public/sites/${BLOG_SITE_ID}/posts/?page_size=100&language=fr`;
-  const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
-  if (!res.ok) {
-    console.error(`fetchBlogPosts: ${res.status} from ${url}`);
-    return [];
+  // The API returns a page number. An incomplete response must not
+  // replace the last complete sitemap during ISR.
+  const posts = new Map<string, BlogPost>();
+  let page = 1;
+  while (true) {
+    const url = new URL('/api/public/sites/' + BLOG_SITE_ID + '/posts/', API_URL);
+    url.search = new URLSearchParams({ page_size: '100', language: 'fr', page: String(page) }).toString();
+    const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
+    if (!res.ok) throw new Error('Blog page ' + page + ': HTTP ' + res.status);
+    const data: ListResponse | BlogPost[] = await res.json();
+    const rows = Array.isArray(data) ? data : data.results;
+    for (const post of rows) posts.set(post.slug, post);
+    if (Array.isArray(data) || data.next === null) {
+      if (!Array.isArray(data) && posts.size !== data.count) {
+        throw new Error('Incomplete public blog index');
+      }
+      return [...posts.values()];
+    }
+    if (data.next !== page + 1 || !rows.length || page >= data.count) {
+      throw new Error('Invalid public blog pagination');
+    }
+    page = data.next;
   }
-  const data: ListResponse | BlogPost[] = await res.json();
-  return Array.isArray(data) ? data : data.results;
 }
 
 export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
@@ -52,8 +67,7 @@ export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
   const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
   if (res.status === 404) return null;
   if (!res.ok) {
-    console.error(`fetchBlogPost(${slug}): ${res.status}`);
-    return null;
+    throw new Error('Blog post: HTTP ' + res.status);
   }
   return res.json();
 }

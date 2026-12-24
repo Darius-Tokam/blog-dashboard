@@ -14,6 +14,7 @@
  * so a HostedLanding visually belongs to gridar.app at first glance.
  */
 import Link from "next/link";
+import { marketingHref } from "@/lib/marketing-href";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -207,7 +208,7 @@ export function LandingRenderer({
         )}
         {landing.hero_cta_text && landing.hero_cta_url && (
           <div className="mt-10 flex justify-center">
-            <Link href={landing.hero_cta_url}>
+            <Link href={marketingHref(landing.hero_cta_url)}>
               <Button
                 size="lg"
                 className="bg-white text-zinc-950 hover:bg-zinc-200 h-12 px-7 text-base motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
@@ -290,7 +291,7 @@ export function LandingRenderer({
       {landing.body_markdown && landing.body_markdown.trim().length > 0 && (
         <section className="relative z-10 max-w-3xl mx-auto px-6 py-16 border-t border-white/5">
           <article className="prose prose-invert prose-zinc max-w-none prose-headings:tracking-tight prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-4 prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3 prose-a:text-emerald-400 hover:prose-a:text-emerald-300 prose-strong:text-zinc-100 prose-li:my-1.5">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({ node, href, ...props }) => <a {...props} href={href && marketingHref(href)} /> }}>
               {landing.body_markdown}
             </ReactMarkdown>
           </article>
@@ -334,7 +335,7 @@ export function LandingRenderer({
                 "Lance maintenant. Sans carte, sans engagement."}
             </p>
             <div className="mt-10">
-              <Link href={landing.cta_bottom_url}>
+              <Link href={marketingHref(landing.cta_bottom_url)}>
                 <Button
                   size="lg"
                   className="bg-white text-zinc-950 hover:bg-zinc-200 h-12 px-8 text-base motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"

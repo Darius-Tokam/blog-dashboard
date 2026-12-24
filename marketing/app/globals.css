@@ -218,17 +218,31 @@
     transform: none !important;
   }
 
-  /* Meme cause, autre victime : les blocs du hero (ui/hero-10.tsx) entrent
-   * en `hidden` (opacite 0, blur 6px) et attendent le passage a `visible`.
-   * Sous preference de mouvement reduit, ce passage n'a jamais lieu et le
-   * hero se retrouve VIDE : ni titre, ni champ d'audit, ni boutons. Mesure du
-   * 2026-08-23 sur la landing, opacite calculee restee a 0 apres 2,5 s.
-   * Le visiteur qui demande moins de mouvement doit voir le contenu tout de
-   * suite, pas le perdre. */
+  .tool-hero-image { transform: none !important; }
+}
+
+/* Entrées d'origine indépendantes de l'hydratation. Sans script ou en
+ * mouvement réduit, le contenu reste dans son état final. */
+@keyframes gridarHeroIn {
+  from { opacity: 0; transform: translateY(var(--rise, 12px)); filter: blur(var(--blur, 0px)); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0px); }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .hero-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
+    --blur: 6px;
+    animation: gridarHeroIn .5s cubic-bezier(.22, 1, .36, 1) .05s backwards;
+  }
+  .hero-reveal:nth-child(2) { animation-delay: .15s; }
+  .hero-reveal:nth-child(3) { animation-delay: .25s; }
+  .tool-hero-word {
+    --rise: 20px;
+    --blur: 10px;
+    animation: gridarHeroIn .6s cubic-bezier(.16, 1, .3, 1) backwards;
+  }
+  .tool-hero-subtitle { animation: gridarHeroIn .7s cubic-bezier(.16, 1, .3, 1) 1s backwards; }
+  .tool-hero-action {
+    --rise: 16px;
+    animation: gridarHeroIn .8s cubic-bezier(.16, 1, .3, 1) 1.2s backwards;
   }
 }
 
