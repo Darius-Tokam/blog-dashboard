@@ -2,6 +2,12 @@
 
 Deux pages te montrent tous tes sites d'un coup : **Comparaison multi-sites** (`/compare`) et **Santé de tous mes sites** (`/dashboard/overview`). Elles existent sur tous les plans. Le nombre de sites que tu peux créer dépend de ton plan : 1 en Essai et Solo, 2 en Pro, 5 en Agence. Voir [Plans, crédits et quotas](plans-credits.md).
 
+## Comparer des sites de tailles différentes
+
+Exemple fictif. Le site A passe de 20 à 30 clics et le site B de 2 000 à 2 100. Le premier progresse de 50 % et le second de 5 %. En volume, B gagne dix fois plus de clics. Affiche les deux écarts et sépare les requêtes de marque avant de décider où affecter une journée de travail.
+
+Voir aussi le [contrôle de la propriété Google](gsc.md).
+
 ## Comparaison multi-sites (`/compare`)
 
 ### Accès

@@ -2,6 +2,12 @@
 
 Scénarios concrets que Gridar permet de bout en bout aujourd'hui, du travailleur autonome à l'agence. Les résultats SEO dépendent de ta niche, de ton site et de ta concurrence : aucune recette ne promet un chiffre de trafic.
 
+## Choisir la recette qui correspond au symptôme
+
+Si toutes les pages chutent le même jour, commence par vérifier la mesure et les changements techniques. Si une seule rubrique décroche, compare ses pages et leurs requêtes avant de produire du contenu. Pour une nouvelle boutique sans historique, pars des produits réellement disponibles et de leurs conditions de livraison. Garde un indicateur de départ pour chaque essai.
+
+Voir aussi la [vérification des données de recherche](gsc.md).
+
 ## Recette 1 : Lancer un blog SEO de PME
 
 **Profil** : ton site n'a pas encore d'articles. Tu veux commencer à apparaître dans Google sur les questions de tes clients.
