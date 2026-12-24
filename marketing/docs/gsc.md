@@ -2,6 +2,12 @@
 
 Connecte ta propriété GSC pour que Gridar lise les vraies données de Google : impressions, clics, CTR et position moyenne de tes articles, et statut d'indexation de tes pages. La connexion passe par OAuth, sans service account à configurer.
 
+## Vérifier la propriété sélectionnée
+
+Prends une adresse publiée avec son protocole et son hôte exacts. Dans Search Console, vérifie si la propriété couvre le domaine entier ou seulement un préfixe. Filtre le rapport Performances sur cette page et une période terminée. Si la page apparaît sous une autre adresse canonique, recommence avec cette adresse avant de conclure à une erreur de connexion.
+
+Voir aussi la [comparaison de plusieurs propriétés](multi-domain.md).
+
 ## Pourquoi connecter GSC
 
 Avec GSC connectée, Gridar lit :

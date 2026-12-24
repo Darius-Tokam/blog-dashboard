@@ -53,3 +53,17 @@ test('the sitemap lists each public guide once and only links to existing docume
   for (const slug of publicDocSlugs) assert.ok(files.has(slug), slug);
   for (const { slug } of DOCS_NAV) if (slug) assert.ok(publicDocSlugs.includes(slug), slug);
 });
+
+test('editorial notes keep unknown pages intact and never repeat an existing link', async () => {
+  const { readingNotes, withReadingNote } = await import('./lib/reading-notes.ts');
+  assert.equal(withReadingNote('/blog/other', 'Original'), 'Original');
+  for (const [path, note] of Object.entries(readingNotes)) {
+    const dest = note.match(/\]\((\/[^)]+)\)\.$/)[1];
+    assert.notEqual(path, dest);
+    assert.ok(!dest.startsWith('//'));
+    const combined = withReadingNote(path, 'Original');
+    assert.equal(combined, 'Original\n\n' + note);
+    assert.equal(withReadingNote(path, combined), combined);
+    assert.equal(withReadingNote(path, '[Lien](' + dest + ')').split(dest).length, 2);
+  }
+});

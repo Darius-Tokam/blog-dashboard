@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marketingHref } from "@/lib/marketing-href";
+import { withReadingNote } from "@/lib/reading-notes";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -116,7 +117,8 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
-  const headings = extractHeadings(post.content);
+  const content = withReadingNote("/blog/" + post.slug, post.content);
+  const headings = extractHeadings(content);
   const idx = allPosts.findIndex((p) => p.slug === post.slug);
   const prev = idx > 0 ? allPosts[idx - 1] : undefined;
   const next = idx >= 0 && idx < allPosts.length - 1 ? allPosts[idx + 1] : undefined;
@@ -225,7 +227,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             {post.published_at && <span>{formatDate(post.published_at)}</span>}
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" />
-              {readingTime(post.content)} min de lecture
+              {readingTime(content)} min de lecture
             </span>
           </div>
         </div>
@@ -278,7 +280,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               },
             }}
           >
-            {post.content}
+            {content}
           </ReactMarkdown>
         </article>
 
