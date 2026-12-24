@@ -44,6 +44,12 @@ const nextConfig: NextConfig = {
   // CORS preflight hits the hot path.
   async redirects() {
     return [
+      { source: "/articles", destination: "https://www.gridar.app/blog", permanent: true },
+      { source: "/articles/", destination: "https://www.gridar.app/blog", permanent: true },
+      { source: "/tools/seo-audit", destination: "https://www.gridar.app/audit", permanent: true },
+      { source: "/tools/seo-audit/", destination: "https://www.gridar.app/audit", permanent: true },
+      { source: "/docs/hosted", destination: "https://www.gridar.app/docs/connect/hosted", permanent: true },
+      { source: "/docs/hosted/", destination: "https://www.gridar.app/docs/connect/hosted", permanent: true },
       { source: "/contact", destination: "https://www.gridar.app/#contact", permanent: true },
       { source: "/calendrier-editorial-seo", destination: "https://www.gridar.app/blog/calendrier-editorial-seo-batir-un-rythme-que-tu-peux-tenir", permanent: true },
     ];
