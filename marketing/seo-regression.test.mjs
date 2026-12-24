@@ -41,3 +41,15 @@ test('hosted CTAs use existing local routes and preserve external links', () => 
   assert.equal(marketingHref('https://gridar.app.example.org/a'), 'https://gridar.app.example.org/a');
   assert.equal(marketingHref('https://gridar.app//example.org'), 'https://gridar.app//example.org');
 });
+
+test('the sitemap lists each public guide once and only links to existing documents', async () => {
+  const { DOCS_NAV, listDocSlugs, publicDocSlugs } = await import('./lib/docs.ts');
+  const files = new Set(await listDocSlugs());
+  assert.ok(publicDocSlugs.includes('gsc'));
+  assert.ok(publicDocSlugs.includes('multi-domain'));
+  assert.ok(publicDocSlugs.includes('use-cases'));
+  assert.ok(!publicDocSlugs.includes(''));
+  assert.equal(publicDocSlugs.length, new Set(publicDocSlugs).size);
+  for (const slug of publicDocSlugs) assert.ok(files.has(slug), slug);
+  for (const { slug } of DOCS_NAV) if (slug) assert.ok(publicDocSlugs.includes(slug), slug);
+});

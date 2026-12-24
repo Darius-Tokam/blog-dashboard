@@ -99,6 +99,10 @@ export const DOCS_NAV: { label: string; slug: string; section?: boolean }[] = [
   { label: "Changelog", slug: "changelog" },
 ];
 
+// Section headers and navigation links can point to the same document.
+// The root /docs already has a static sitemap entry.
+export const publicDocSlugs = [...new Set(DOCS_NAV.map(({ slug }) => slug).filter(Boolean))];
+
 export function rewriteDocLink(href: string): string {
   if (!href || href.startsWith("http") || href.startsWith("#") || href.startsWith("mailto:")) {
     return href;
