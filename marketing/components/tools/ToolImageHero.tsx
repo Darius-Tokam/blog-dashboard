@@ -3,22 +3,6 @@
 import { Fragment, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-// Le premier rendu reste lisible avant le démarrage de Motion.
-const TITLE_CONTAINER = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
-};
-
-const WORD = {
-  hidden: { opacity: 0.96, y: 8 },
-  show: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const },
-  },
-};
-
 type ToolImageHeroProps = {
   /** Image de fond full-bleed (idealement sur fond noir). */
   imageSrc: string;
@@ -46,7 +30,7 @@ export function ToolImageHero({
       {/* Image full-bleed, leger zoom lent (Ken Burns) */}
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-95"
+        className="tool-hero-image pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-95"
         style={{ backgroundImage: `url('${imageSrc}')` }}
         animate={reduce ? undefined : { scale: [1, 1.08, 1] }}
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
@@ -74,50 +58,24 @@ export function ToolImageHero({
 
       {/* Contenu */}
       <div className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
-        {reduce ? (
-          <h1
-            style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
-            className="text-balance text-4xl font-medium leading-[1.05] tracking-tight text-white md:text-6xl"
-          >
-            {title}
-          </h1>
-        ) : (
-          <motion.h1
-            style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
-            className="text-balance text-4xl font-medium leading-[1.05] tracking-tight text-white md:text-6xl"
-            variants={TITLE_CONTAINER}
-            initial="hidden"
-            animate="show"
-          >
-            {title.split(" ").map((word, i, arr) => (
-              <Fragment key={i}>
-                <motion.span variants={WORD} className="inline-block">
-                  {word}
-                </motion.span>
-                {i < arr.length - 1 ? " " : ""}
-              </Fragment>
-            ))}
-          </motion.h1>
-        )}
-
-        <motion.p
-          className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-zinc-300 md:text-lg"
-          initial={reduce ? false : { opacity: 0.96, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: reduce ? 0 : 1, ease: [0.16, 1, 0.3, 1] }}
+        <h1
+          style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
+          className="text-balance text-4xl font-medium leading-[1.05] tracking-tight text-white md:text-6xl"
         >
+          {title.split(" ").map((word, i, arr) => (
+            <Fragment key={i}>
+              <span className="tool-hero-word inline-block" style={{ animationDelay: (150 + 80 * i) + "ms" }}>
+                {word}
+              </span>
+              {i < arr.length - 1 ? " " : ""}
+            </Fragment>
+          ))}
+        </h1>
+        <p className="tool-hero-subtitle mx-auto mt-5 max-w-lg text-base leading-relaxed text-zinc-300 md:text-lg">
           {subtitle}
-        </motion.p>
-
+        </p>
         {children && (
-          <motion.div
-            initial={reduce ? false : { opacity: 0.96, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: reduce ? 0 : 1.2, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-16 w-full max-w-xl"
-          >
-            {children}
-          </motion.div>
+          <div className="tool-hero-action mt-16 w-full max-w-xl">{children}</div>
         )}
       </div>
     </section>

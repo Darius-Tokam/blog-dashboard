@@ -149,7 +149,7 @@ export default function ToolsHubPage() {
           <div key={heading}>
             <h2 className="mb-3 font-semibold text-white">{heading}</h2>
             {links.map(([slug, label]) => (
-              <Link key={slug} href={"/" + slug} prefetch={false} className="block w-fit rounded py-2 text-sm text-zinc-300 transition-transform hover:text-emerald-300 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-emerald-300">
+              <Link key={slug} href={"/" + slug} prefetch={false} className="block w-fit rounded py-2 text-sm text-zinc-300 transition-all duration-200 hover:text-emerald-300 motion-safe:hover:translate-x-1 active:scale-[0.97] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-emerald-300">
                 {label}
               </Link>
             ))}
