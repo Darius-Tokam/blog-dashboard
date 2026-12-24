@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { PublicAuditPage } from "@/components/PublicAuditPage";
 
 export const metadata: Metadata = {
-  title: "Audit SEO gratuit de ton site - Gridar",
+  title: "Audit SEO gratuit de ton site",
   description:
     "Audit SEO complet de ton site en 30 secondes : score composite, top mots-cles, vitesse mobile, recommandations. Sans inscription.",
   alternates: { canonical: "/audit" },
@@ -15,13 +14,6 @@ export const metadata: Metadata = {
   },
 };
 
-// PublicAuditPage uses useSearchParams() to prefill from /audit?domain=...&autorun=1
-// (hero CTA on /). Next.js requires that to be wrapped in <Suspense> when the page
-// is statically pre-rendered, otherwise the build fails at export time.
 export default function AuditPage() {
-  return (
-    <Suspense fallback={null}>
-      <PublicAuditPage />
-    </Suspense>
-  );
+  return <PublicAuditPage />;
 }

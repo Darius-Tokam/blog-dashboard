@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { marketingHref } from "@/lib/marketing-href";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -246,10 +247,19 @@ export default async function BlogPostPage({ params }: PageProps) {
                      prose-table:text-sm prose-th:text-zinc-200 prose-th:font-semibold prose-th:bg-white/5 prose-th:border-white/10 prose-td:border-white/10
                      prose-blockquote:border-l-emerald-400/50 prose-blockquote:text-zinc-300"
         >
+          {post.slug === "audit-seo-gratuit-quebec-ce-que-ca-revele" && (
+            <Link href="/audit" className="not-prose mb-6 inline-flex items-center gap-2 rounded-lg bg-emerald-300 px-4 py-3 font-medium text-zinc-950 transition-transform active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
+              Lancer l’audit gratuit de mon site <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          )}
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeRaw]}
             components={{
+              a: ({ node, href, ...props }) => <a {...props} href={href && marketingHref(href)} />,
+              // The article header already renders the title. Some legacy
+              // Markdown bodies repeat it as an H1 hidden by prose styles.
+              h1: () => null,
               h2: ({ children, ...rest }) => {
                 const text = typeof children === "string"
                   ? children

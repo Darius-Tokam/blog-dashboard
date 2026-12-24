@@ -15,22 +15,28 @@ import { NextRequest, NextResponse } from "next/server";
  * Gotcha: request.nextUrl.pathname strips the trailing slash and keeps it
  * as internal state, so detection MUST read the raw request.url instead.
  */
-const PROXIED_PREFIXES = ["/api/", "/admin/", "/accounts/"];
+// Only public marketing pages move to www. Authentication, callbacks,
+// reports and all Django requests must keep their origin.
+const MARKETING = /^\/(?:$|(?:blog|docs|tools)(?:\/|$)|(?:api-docs|audit|mcp|privacy|terms|sitemap\.xml|robots\.txt|llms\.txt)$|(?:audit-|calculateur-|gridar-|logiciel-|rapport-seo-|redaction-seo-|referencement-|seo-automatique-|suivi-position-)[a-z0-9-]+$)/;
 
 export function proxy(request: NextRequest) {
-  // Raw pathname, slash included - nextUrl.pathname would hide it.
-  const rawPath = new URL(request.url).pathname;
-
-  if (
-    rawPath.length > 1 &&
-    rawPath.endsWith("/") &&
-    !PROXIED_PREFIXES.some((p) => rawPath.startsWith(p))
-  ) {
-    const target = new URL(request.url);
-    target.pathname = rawPath.replace(/\/+$/, "");
-    return NextResponse.redirect(target, 308);
+  const url = new URL(request.url);
+  if (/^\/(api|admin|accounts)(\/|$)/.test(url.pathname)) return NextResponse.next();
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const read = request.method === "GET" || request.method === "HEAD";
+  // Next can expose the internal listener as request.url on a proxy.
+  // Check the incoming host exactly and always use a fixed public target.
+  const host = (request.headers.get("host") ?? url.host).toLowerCase();
+  const alias = read && host === "gridar.app" && MARKETING.test(path);
+  if (alias) {
+    url.protocol = "https:";
+    url.hostname = "www.gridar.app";
+    url.port = "";
   }
-
+  if (alias || path !== url.pathname) {
+    url.pathname = path;
+    return NextResponse.redirect(url, 308);
+  }
   return NextResponse.next();
 }
 

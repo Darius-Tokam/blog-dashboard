@@ -42,6 +42,13 @@ const nextConfig: NextConfig = {
   // (2026-06-11). The only proxying left is the Django backend, kept
   // same-origin so the httpOnly auth cookie lives on gridar.app and no
   // CORS preflight hits the hot path.
+  async redirects() {
+    return [
+      { source: "/contact", destination: "https://www.gridar.app/#contact", permanent: true },
+      { source: "/calendrier-editorial-seo", destination: "https://www.gridar.app/blog/calendrier-editorial-seo-batir-un-rythme-que-tu-peux-tenir", permanent: true },
+    ];
+  },
+
   async rewrites() {
     // :path* is segment-based, so a destination built from it DROPS the
     // trailing slash (/api/auth/me/ would proxy as /api/auth/me and Django's

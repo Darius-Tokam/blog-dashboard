@@ -15,4 +15,4 @@ Disallow: /oauth/
 Disallow: /reset-password
 Disallow: /unsubscribe
 
-Sitemap: https://gridar.app/sitemap.xml
+Sitemap: https://www.gridar.app/sitemap.xml

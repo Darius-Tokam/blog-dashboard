@@ -3,14 +3,14 @@
 import { Fragment, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-// Le titre s'assemble mot par mot (flou qui se dissipe + montee, decale).
+// Le premier rendu reste lisible avant le démarrage de Motion.
 const TITLE_CONTAINER = {
   hidden: {},
   show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
 };
 
 const WORD = {
-  hidden: { opacity: 0, y: 20, filter: "blur(10px)" },
+  hidden: { opacity: 0.96, y: 8 },
   show: {
     opacity: 1,
     y: 0,
@@ -102,7 +102,7 @@ export function ToolImageHero({
 
         <motion.p
           className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-zinc-300 md:text-lg"
-          initial={reduce ? false : { opacity: 0, y: 12 }}
+          initial={reduce ? false : { opacity: 0.96, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: reduce ? 0 : 1, ease: [0.16, 1, 0.3, 1] }}
         >
@@ -111,7 +111,7 @@ export function ToolImageHero({
 
         {children && (
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 16 }}
+            initial={reduce ? false : { opacity: 0.96, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: reduce ? 0 : 1.2, ease: [0.16, 1, 0.3, 1] }}
             className="mt-16 w-full max-w-xl"

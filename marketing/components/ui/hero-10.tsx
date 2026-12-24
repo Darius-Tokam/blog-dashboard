@@ -88,8 +88,9 @@ const container: Variants = {
   visible: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
 }
 
+// The first frame must stay readable before hydration or if motion fails.
 const item: Variants = {
-  hidden: { opacity: 0, y: 12, filter: 'blur(6px)' },
+  hidden: { opacity: 0.96, y: 8 },
   visible: {
     opacity: 1,
     y: 0,

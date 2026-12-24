@@ -94,7 +94,7 @@ export async function listLandings(): Promise<LandingListItem[]> {
   const res = await fetch(url, {
     next: { revalidate: REVALIDATE_SECONDS, tags: ["landings:index"] },
   });
-  if (!res.ok) return [];
+  if (!res.ok) throw new Error('Landing index: HTTP ' + res.status);
   const data = (await res.json()) as { results: LandingListItem[]; count: number };
   return data.results || [];
 }

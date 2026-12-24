@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { CanIRankChecker } from "@/components/tools/CanIRankChecker";
 
 export const metadata: Metadata = {
-  title: "Can I Rank? - Analyse de difficulte de mot-cle - Gridar",
+  title: "Can I Rank? - Analyse de difficulte de mot-cle",
   description:
     "Decouvre si TON site peut ranker sur un mot-cle specifique. Analyse detaillee de difficulte personnalisee.",
   alternates: { canonical: "/tools/keyword-difficulty" },

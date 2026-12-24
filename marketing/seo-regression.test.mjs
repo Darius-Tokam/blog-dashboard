@@ -1,0 +1,43 @@
+// node --experimental-strip-types --test seo-regression.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fetchBlogPosts } from './lib/blog-api.ts';
+import { marketingHref } from './lib/marketing-href.ts';
+
+test('pagination keeps older posts in the sitemap and on the blog', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const page = Number(url.searchParams.get('page'));
+    calls.push(page);
+    assert.equal(url.searchParams.get('language'), 'fr');
+    const results = Array.from({ length: page === 1 ? 100 : 31 },
+      (_, i) => ({ slug: 'post-' + ((page - 1) * 100 + i) }));
+    return Response.json({ count: 131, next: page === 1 ? 2 : null, results });
+  });
+  const posts = await fetchBlogPosts();
+  assert.deepEqual(calls, [1, 2]);
+  assert.equal(posts.length, 131);
+  assert.equal(posts.at(-1).slug, 'post-130');
+});
+
+test('a failed page cannot replace a complete index', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
+  await assert.rejects(fetchBlogPosts(), /HTTP 503/);
+});
+
+test('invalid pagination and missing posts fail without looping', async (t) => {
+  for (const next of [1, null]) {
+    const mock = t.mock.method(globalThis, 'fetch', async () =>
+      Response.json({ count: 2, next, results: [{ slug: 'a' }] }));
+    await assert.rejects(fetchBlogPosts(), /pagination|Incomplete/);
+    mock.mock.restore();
+  }
+});
+
+test('hosted CTAs use existing local routes and preserve external links', () => {
+  assert.equal(marketingHref('/contact'), '/#contact');
+  assert.equal(marketingHref('https://gridar.app/audit?domain=example.org'), '/audit?domain=example.org');
+  assert.equal(marketingHref('https://www.gridar.app/login'), '/login');
+  assert.equal(marketingHref('https://gridar.app.example.org/a'), 'https://gridar.app.example.org/a');
+  assert.equal(marketingHref('https://gridar.app//example.org'), 'https://gridar.app//example.org');
+});

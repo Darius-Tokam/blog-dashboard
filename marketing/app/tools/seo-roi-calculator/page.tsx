@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { SeoRoiCalculator } from "@/components/tools/SeoRoiCalculator";
 
 export const metadata: Metadata = {
-  title: "Calculateur ROI SEO - Gridar",
+  title: "Calculateur ROI SEO",
   description:
     "Traduis ton potentiel SEO en visiteurs, leads, clients et revenus. Simule 3 scenarios d'investissement.",
   alternates: { canonical: "/tools/seo-roi-calculator" },

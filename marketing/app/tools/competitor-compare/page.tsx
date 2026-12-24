@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { CompetitorCompare } from "@/components/tools/CompetitorCompare";
 
 export const metadata: Metadata = {
-  title: "Comparaison de concurrents SEO - Gridar",
+  title: "Comparaison de concurrents SEO",
   description:
     "Compare ton site a ton principal concurrent sur 20+ dimensions SEO. Decouvre comment les depasser.",
   alternates: { canonical: "/tools/competitor-compare" },

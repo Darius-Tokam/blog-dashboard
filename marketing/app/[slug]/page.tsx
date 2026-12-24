@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!landing) return { title: "Page introuvable" };
     const canonical = `${SITE_BASE}/${landing.slug}`;
     return {
-      title: landing.title,
+      title: /(?:^|\s)Gridar\s*$/i.test(landing.title) ? { absolute: landing.title } : landing.title,
       description: landing.meta_description || landing.hero_subtitle,
       alternates: { canonical },
       openGraph: {
