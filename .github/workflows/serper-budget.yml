@@ -2,7 +2,7 @@ name: Budget Serper
 on:
   push:
     branches:
-      - release/serper-gridar-20261226
+      - release/serper-quotas-20261226
   pull_request:
     paths:
       - "backend/**"
