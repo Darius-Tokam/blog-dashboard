@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { PublicAuditPage } from "@/components/PublicAuditPage";
 
 export const metadata: Metadata = {
-  title: "Audit SEO gratuit de ton site",
+  title: "Audit SEO gratuit avec exemple de rapport",
   description:
-    "Audit SEO complet de ton site en 30 secondes : score composite, top mots-cles, vitesse mobile, recommandations. Sans inscription.",
+    "Teste ta page d’accueil sans inscription. Consulte un exemple de rapport, repère un titre manquant et vérifie la correction sur ton site.",
   alternates: { canonical: "/audit" },
   openGraph: {
-    title: "Audit SEO gratuit - 30 secondes",
-    description: "Entre ton domaine, recois ton score SEO + top mots-cles + recos. Sans inscription.",
+    title: "Audit SEO gratuit avec exemple de rapport",
+    description: "Analyse ta page d’accueil et découvre comment vérifier chaque correction.",
     url: "https://www.gridar.app/audit",
     type: "website",
   },
