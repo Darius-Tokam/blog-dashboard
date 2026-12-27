@@ -12,10 +12,11 @@ type Props = {
   /** Current slug (empty string for /docs index). Used to highlight nav item. */
   slug: string;
   /** Markdown content to render, or null for the 404 state. */
-  content: string | null;
+  doc: { source: string; content: string } | null;
 };
 
-export function DocsShell({ slug, content }: Props) {
+export function DocsShell({ slug, doc }: Props) {
+  const content = doc?.content;
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <MarketingHeader trail="Docs" />
@@ -69,7 +70,7 @@ export function DocsShell({ slug, content }: Props) {
         <main className="min-w-0">
           {content ? (
             <article
-              className="prose prose-invert max-w-3xl
+              className="prose prose-invert max-w-3xl [overflow-wrap:break-word]
                          prose-headings:text-zinc-100 prose-headings:scroll-mt-24
                          prose-h1:text-4xl prose-h1:font-bold prose-h1:tracking-tight
                          prose-h2:mt-12 prose-h2:border-t prose-h2:border-white/10 prose-h2:pt-8 prose-h2:text-2xl
@@ -90,6 +91,17 @@ export function DocsShell({ slug, content }: Props) {
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeRaw]}
                 components={{
+                  table: ({ children }) => (
+                    <div className="overflow-x-auto">
+                      <table>{children}</table>
+                    </div>
+                  ),
+                  h2: ({ children, id }) => {
+                    const anchor = typeof children === "string"
+                      ? children.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-")
+                      : undefined;
+                    return <h2 id={id ?? anchor}>{children}</h2>;
+                  },
                   a: ({ href, children, ...rest }) => {
                     if (!href) return <a {...rest}>{children}</a>;
                     if (href.startsWith("http") || href.startsWith("mailto:")) {
@@ -102,7 +114,7 @@ export function DocsShell({ slug, content }: Props) {
                     if (href.startsWith("#")) {
                       return <a href={href} {...rest}>{children}</a>;
                     }
-                    return <Link href={rewriteDocLink(href)}>{children}</Link>;
+                    return <Link href={rewriteDocLink(href, doc.source)}>{children}</Link>;
                   },
                 }}
               >

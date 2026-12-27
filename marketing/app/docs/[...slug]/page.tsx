@@ -16,7 +16,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const joined = slug.join("/");
-  const content = await readDoc(joined);
+  const content = (await readDoc(joined))?.content;
   if (!content) {
     return { title: "Page introuvable", robots: { index: false, follow: false } };
   }
@@ -40,6 +40,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function DocPage({ params }: PageProps) {
   const { slug } = await params;
   const joined = slug.join("/");
-  const content = await readDoc(joined);
-  return <DocsShell slug={joined} content={content} />;
+  const doc = await readDoc(joined);
+  return <DocsShell slug={joined} doc={doc} />;
 }

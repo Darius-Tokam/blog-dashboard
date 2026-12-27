@@ -54,6 +54,37 @@ test('the sitemap lists each public guide once and only links to existing docume
   for (const { slug } of DOCS_NAV) if (slug) assert.ok(publicDocSlugs.includes(slug), slug);
 });
 
+test('guide links resolve relative to the Markdown file and keep section anchors', async () => {
+  const { rewriteDocLink } = await import('./lib/docs.ts');
+  for (const [source, href, expected] of [
+    ['connect/README.md', 'wordpress.md', '/docs/connect/wordpress'],
+    ['connect/hosted.md', './external.md', '/docs/connect/external'],
+    ['connect/external.md', 'hosted.md', '/docs/connect/hosted'],
+    ['connect/README.md', '../plans-credits.md', '/docs/plans-credits'],
+    ['connect/external.md', '../README.md', '/docs'],
+    ['getting-started.md', 'connect/README.md', '/docs/connect'],
+    ['getting-started.md', 'seo-tools.md#topic-clusters', '/docs/seo-tools#topic-clusters'],
+    ['generate-article.md', 'connect/wordpress.md#d%C3%A9pannage', '/docs/connect/wordpress#d%C3%A9pannage'],
+    ['editor.md', 'seo-tools.md?src=guide#redirections-301', '/docs/seo-tools?src=guide#redirections-301'],
+    ['editor.md', '/docs/seo-tools', '/docs/seo-tools'],
+    ['editor.md', '#local', '#local'],
+    ['editor.md', 'https://example.org/doc.md', 'https://example.org/doc.md'],
+  ]) assert.equal(rewriteDocLink(href, source), expected, source + ' -> ' + href);
+});
+
+test('all local guide references resolve to an existing guide, including folder indexes', async () => {
+  const { listDocSlugs, readDoc, rewriteDocLink } = await import('./lib/docs.ts');
+  const slugs = new Set(await listDocSlugs());
+  for (const slug of slugs) {
+    const { content, source } = await readDoc(slug);
+    for (const [, href] of content.matchAll(/\]\(([^)\s]+\.md(?:[?#][^)\s]*)?)\)/g)) {
+      if (href.includes('://')) continue;
+      const target = rewriteDocLink(href, source).split(/[?#]/)[0];
+      assert.ok(slugs.has(target.replace(/^\/docs\/?/, '')), source + ' -> ' + target);
+    }
+  }
+});
+
 test('editorial notes keep unknown pages intact and never repeat an existing link', async () => {
   const { readingNotes, withReadingNote } = await import('./lib/reading-notes.ts');
   assert.equal(withReadingNote('/blog/other', 'Original'), 'Original');
