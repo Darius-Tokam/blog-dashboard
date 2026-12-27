@@ -20,8 +20,8 @@ from .models import SerperDebit, SerperPeriod
 class Limits(SimpleTestCase):
     def test_limits(self):
         for day, cap in [
-            ("2026-12-26", 17040), ("2027-01-23", 17040), ("2027-01-24", 17135),
-            ("2027-02-23", 17135), ("2027-02-24", 2250), ("2027-03-01", 1385),
+            ("2026-12-26", 2960), ("2027-01-23", 2960), ("2027-01-24", 2960),
+            ("2027-02-23", 2960), ("2027-02-24", 2250), ("2027-03-01", 1385),
             ("2027-04-01", 1558),
         ]:
             self.assertEqual(budget.envelope(date.fromisoformat(day))[1], cap)
@@ -81,12 +81,22 @@ class Ledger(TransactionTestCase):
         call_command("serper_usage", stdout=out)
         self.assertTrue(out.getvalue().startswith("GRIDAR_SERPER_V1 "))
         rows = json.loads(out.getvalue().split(" ", 1)[1])
-        self.assertEqual(rows,[{"period":"2026-12-24","spent":1,"held":0,"limit":17040,"stopped":False}])
+        self.assertEqual(rows,[{"period":"2026-12-24","spent":1,"held":0,"limit":2960,"stopped":False}])
         with self.assertRaises(budget.BudgetError):
             budget.finish(SerperDebit.objects.get().pk, 1)
 
+    def test_no_reset_on_quota_change(self):
+        SerperPeriod.objects.create(start=budget.FIRST, spent=2959)
+        with self.assertRaises(budget.BudgetError):
+            self.query()
+        budget.post("search",json={"q":"test"},timeout=5)
+        with self.assertRaises(budget.BudgetError):
+            budget.post("search",json={"q":"test"},timeout=5)
+        self.send.assert_called_once()
+        self.assertEqual(SerperPeriod.objects.get().spent,2960)
+
     def test_held_and_cap(self):
-        p = SerperPeriod.objects.create(start=budget.FIRST, spent=17030,held=6)
+        p = SerperPeriod.objects.create(start=budget.FIRST, spent=2950,held=6)
         with self.assertRaises(budget.BudgetError):
             self.query()
         self.send.assert_not_called()
@@ -127,7 +137,7 @@ class Ledger(TransactionTestCase):
 
     @skipUnless(connection.vendor == "postgresql","Requires real PostgreSQL row locks")
     def test_concurrent_last_credit(self):
-        SerperPeriod.objects.create(start=budget.FIRST,spent=17039)
+        SerperPeriod.objects.create(start=budget.FIRST,spent=2959)
         start=Barrier(6)
         def work(_):
             try:
@@ -141,4 +151,4 @@ class Ledger(TransactionTestCase):
         with ThreadPoolExecutor(max_workers=6) as pool:
             self.assertEqual(sum(pool.map(work,range(6))),1)
         self.send.assert_called_once()
-        self.assertEqual(SerperPeriod.objects.get().spent,17040)
+        self.assertEqual(SerperPeriod.objects.get().spent,2960)

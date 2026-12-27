@@ -18,7 +18,7 @@ FIRST = date(2026, 12, 24)
 SECOND = date(2027, 1, 24)
 STANDARD = date(2027, 2, 24)
 PORTFOLIO_MONDAY = 130 + 43
-INITIAL_SPEND = 268
+TEMPORARY_GRIDAR_LIMIT = 2960
 
 
 class BudgetError(requests.RequestException):
@@ -37,9 +37,11 @@ def envelope(day):
         start = max(STANDARD, day.replace(day=1))
         end = day.replace(day=calendar.monthrange(day.year, day.month)[1]) + timedelta(days=1)
         cap = 2500
+    if start < STANDARD:
+        return start, TEMPORARY_GRIDAR_LIMIT
     monday = start + timedelta(days=(-start.weekday()) % 7)
     mondays = max(0, ((end - monday).days + 6) // 7)
-    protected = mondays * PORTFOLIO_MONDAY + (INITIAL_SPEND if start == FIRST else 0)
+    protected = mondays * PORTFOLIO_MONDAY
     return start, cap * 9 // 10 - protected
 
 
@@ -64,9 +66,12 @@ def reserve(endpoint, maximum, balance):
         period, _ = SerperPeriod.objects.select_for_update().get_or_create(start=start)
         if period.stopped or period.spent + period.held + maximum > limit:
             raise BudgetError("Budget Serper de Gridar indisponible")
-        scheduled = (20000 if start < STANDARD else 2500) * 9 // 10 - limit
-        if start == FIRST:
-            scheduled -= INITIAL_SPEND
+        if start < STANDARD:
+            end = SECOND if start == FIRST else STANDARD
+            monday = day + timedelta(days=(-day.weekday()) % 7)
+            scheduled = PORTFOLIO_MONDAY * max(0, ((end - monday).days + 6) // 7)
+        else:
+            scheduled = 2250 - limit
         if balance < scheduled + period.held + maximum:
             raise BudgetError("Solde Serper réservé aux cinq sites")
         period.held += maximum
