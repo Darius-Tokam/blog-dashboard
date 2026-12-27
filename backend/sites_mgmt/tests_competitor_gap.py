@@ -147,7 +147,7 @@ class CollecterSerpsTests(SimpleTestCase):
     def test_un_appel_par_requete_pas_un_par_domaine(self):
         import os
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=self._reponse(['a.ca'])) as post:
+            with patch('sites_mgmt.serper_budget.post', return_value=self._reponse(['a.ca'])) as post:
                 serps = collecter_serps(['q1', 'q2', 'q3'])
         self.assertEqual(post.call_count, 3)
         self.assertEqual(len(serps), 3)
@@ -158,7 +158,7 @@ class CollecterSerpsTests(SimpleTestCase):
         n'est nulle part."""
         import os
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post') as post:
+            with patch('sites_mgmt.serper_budget.post') as post:
                 post.side_effect = [self._reponse(['a.ca']), self._reponse([], 429)]
                 serps = collecter_serps(['q1', 'q2'])
         self.assertEqual(len(serps), 1)
@@ -166,7 +166,7 @@ class CollecterSerpsTests(SimpleTestCase):
     def test_tout_en_echec_rend_none(self):
         import os
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=self._reponse([], 429)):
+            with patch('sites_mgmt.serper_budget.post', return_value=self._reponse([], 429)):
                 self.assertIsNone(collecter_serps(['q1']))
 
     def test_sans_cle_rend_none(self):

@@ -243,7 +243,7 @@ class CompetitorGapViewSmokeTests(TestCase):
                 serp_vide = MagicMock()
                 serp_vide.status_code = 200
                 serp_vide.json.return_value = {'organic': []}
-                with patch('requests.post', return_value=serp_vide):
+                with patch('sites_mgmt.serper_budget.post', return_value=serp_vide):
                     r = self.client.post(
                         '/api/public/competitor-gap/',
                         data={'domain': 'tokamdarius.ca', 'competitors': 'concurrent.ca'},
