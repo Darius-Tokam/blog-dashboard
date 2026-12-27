@@ -49,11 +49,14 @@ export async function listDocSlugs(): Promise<string[]> {
   return files.map(fileToSlug);
 }
 
-export async function readDoc(slug: string): Promise<string | null> {
+export async function readDoc(slug: string) {
   const files = await walk(DOCS_DIR);
   for (const f of files) {
     if (fileToSlug(f) === slug) {
-      return readFile(f, "utf-8");
+      return {
+        source: path.relative(DOCS_DIR, f).replace(/\\/g, "/"),
+        content: await readFile(f, "utf-8"),
+      };
     }
   }
   return null;
@@ -103,12 +106,13 @@ export const DOCS_NAV: { label: string; slug: string; section?: boolean }[] = [
 // The root /docs already has a static sitemap entry.
 export const publicDocSlugs = [...new Set(DOCS_NAV.map(({ slug }) => slug).filter(Boolean))];
 
-export function rewriteDocLink(href: string): string {
-  if (!href || href.startsWith("http") || href.startsWith("#") || href.startsWith("mailto:")) {
+export function rewriteDocLink(href: string, source: string): string {
+  if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/|[?#])/i.test(href)) {
     return href;
   }
-  let s = href.replace(/\.md$/, "").replace(/\/README$/, "");
-  s = s.replace(/^\.\//, "").replace(/^\.\.\//, "");
-  if (s.startsWith("/")) return `/docs${s}`;
-  return `/docs/${s}`;
+  // A folder index and a sibling article have different slugs but the same base directory.
+  const [file] = href.split(/[?#]/, 1);
+  const target = path.posix.resolve("/", path.posix.dirname(source), file.replace(/^\/docs(?=\/|$)/, "/"));
+  const slug = target.replace(/\.md$/, "").replace(/\/README$/, "").replace(/\/$/, "");
+  return `/docs${slug}${href.slice(file.length)}`;
 }

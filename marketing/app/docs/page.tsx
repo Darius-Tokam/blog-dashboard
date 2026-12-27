@@ -10,6 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default async function DocsIndex() {
-  const content = await readDoc("");
-  return <DocsShell slug="" content={content} />;
+  const doc = await readDoc("");
+  return <DocsShell slug="" doc={doc} />;
 }
