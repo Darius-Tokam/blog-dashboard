@@ -40,6 +40,7 @@ Deux principes d'equite
    surtout comparaison faite sur un texte identique plutot que sur deux
    generations differentes.
 """
+from sites_mgmt import serper_budget
 import json
 import logging
 import os
@@ -387,9 +388,8 @@ def collecter_serps(requetes: list[str], max_workers: int = 8) -> list[dict] | N
 
     def une_requete(question):
         try:
-            r = http_requests.post(
-                'https://google.serper.dev/search',
-                headers={'X-API-KEY': cle, 'Content-Type': 'application/json'},
+            r = serper_budget.post(
+                'search',
                 # num reste a 10 : au-dela le parametre est silencieusement
                 # plafonne (verifie 2026-08-25 : num=20 rend 200 avec 8
                 # resultats). Pour aller plus loin il faut paginer.
@@ -541,9 +541,8 @@ def compter_hotes_mentionnant(marque: str, domaine: str) -> int | None:
     if not cle or not marque or len(marque) < 2:
         return None
     try:
-        r = http_requests.post(
-            'https://google.serper.dev/search',
-            headers={'X-API-KEY': cle, 'Content-Type': 'application/json'},
+        r = serper_budget.post(
+            'search',
             json={'q': f'"{marque}" -site:{domaine}', 'num': 10, 'hl': 'fr', 'gl': 'ca'},
             timeout=8,
         )

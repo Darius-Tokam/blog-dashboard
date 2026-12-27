@@ -1,3 +1,4 @@
+from sites_mgmt import serper_budget
 import os
 import re
 import uuid
@@ -1662,12 +1663,8 @@ class SerperImageSearchView(APIView):
             )
 
         try:
-            resp = http_requests.post(
-                'https://google.serper.dev/images',
-                headers={
-                    'X-API-KEY': api_key,
-                    'Content-Type': 'application/json',
-                },
+            resp = serper_budget.post(
+                'images',
                 json={'q': query, 'num': 20},
                 timeout=10,
             )
@@ -2516,12 +2513,8 @@ class KeywordResearchView(APIView):
         if serper_key:
             try:
                 remaining = max(1.0, deadline - time.monotonic())
-                resp = http_requests.post(
-                    'https://google.serper.dev/search',
-                    headers={
-                        'X-API-KEY': serper_key,
-                        'Content-Type': 'application/json',
-                    },
+                resp = serper_budget.post(
+                    'search',
                     json={'q': seed_keyword, 'num': 10, 'hl': hl},
                     timeout=min(30.0, remaining),
                 )
@@ -2996,12 +2989,8 @@ class BacklinksView(APIView):
         source_host = source_host.lower().lstrip('www.')
 
         try:
-            resp = http_requests.post(
-                'https://google.serper.dev/search',
-                headers={
-                    'X-API-KEY': api_key,
-                    'Content-Type': 'application/json',
-                },
+            resp = serper_budget.post(
+                'search',
                 json={'q': f'link:{url}', 'num': 20},
                 timeout=10,
             )
@@ -3403,12 +3392,8 @@ class CompetitorAnalysisView(APIView):
             hl, gl = 'fr', 'ca'
 
         try:
-            serper_resp = http_requests.post(
-                'https://google.serper.dev/search',
-                headers={
-                    'X-API-KEY': api_key,
-                    'Content-Type': 'application/json',
-                },
+            serper_resp = serper_budget.post(
+                'search',
                 json={'q': keyword, 'num': 10, 'hl': hl, 'gl': gl},
                 timeout=10,
             )
@@ -3560,12 +3545,8 @@ class ContentBriefView(APIView):
                 ('es', 'es') if language == 'es' else ('fr', 'ca')
             )
             try:
-                resp = http_requests.post(
-                    'https://google.serper.dev/search',
-                    headers={
-                        'X-API-KEY': serper_key,
-                        'Content-Type': 'application/json',
-                    },
+                resp = serper_budget.post(
+                    'search',
                     json={'q': keyword, 'num': 10, 'hl': hl, 'gl': gl},
                     timeout=10,
                 )
@@ -4074,12 +4055,8 @@ class PAAView(APIView):
 
         # 1) Serper - peopleAlsoAsk
         try:
-            resp = http_requests.post(
-                'https://google.serper.dev/search',
-                headers={
-                    'X-API-KEY': serper_key,
-                    'Content-Type': 'application/json',
-                },
+            resp = serper_budget.post(
+                'search',
                 json={'q': keyword, 'num': 10, 'hl': hl, 'gl': gl},
                 timeout=10,
             )
@@ -4637,12 +4614,8 @@ class CommunityQuestionsView(APIView):
 
         def _query(domain):
             try:
-                resp = http_requests.post(
-                    'https://google.serper.dev/search',
-                    headers={
-                        'X-API-KEY': api_key,
-                        'Content-Type': 'application/json',
-                    },
+                resp = serper_budget.post(
+                    'search',
                     json={
                         'q': f'site:{domain} {keyword}',
                         'num': 10,
@@ -7085,12 +7058,8 @@ class RankSnapshotView(APIView):
                 ('es', 'es') if tk.language == 'es' else ('fr', 'ca')
             )
             try:
-                resp = http_requests.post(
-                    'https://google.serper.dev/search',
-                    headers={
-                        'X-API-KEY': api_key,
-                        'Content-Type': 'application/json',
-                    },
+                resp = serper_budget.post(
+                    'search',
                     json={'q': tk.keyword, 'num': 100, 'hl': hl, 'gl': gl},
                     timeout=15,
                 )
@@ -9325,9 +9294,8 @@ class SuggestCompetitorsView(APIView):
             ]
             for q in queries:
                 try:
-                    r = http_requests.post(
-                        'https://google.serper.dev/search',
-                        headers={'X-API-KEY': serper_key, 'Content-Type': 'application/json'},
+                    r = serper_budget.post(
+                        'search',
                         json={'q': q, 'num': 8, 'hl': 'fr', 'gl': 'ca'},
                         timeout=10,
                     )
@@ -9580,9 +9548,8 @@ class SuggestKeywordsView(APIView):
         if serper_key and seeds:
             for q in seeds[:3]:
                 try:
-                    r = http_requests.post(
-                        'https://google.serper.dev/search',
-                        headers={'X-API-KEY': serper_key, 'Content-Type': 'application/json'},
+                    r = serper_budget.post(
+                        'search',
                         json={'q': q, 'num': 10, 'hl': hl, 'gl': gl},
                         timeout=10,
                     )
@@ -9935,12 +9902,8 @@ class SiteAuditAggregatorView(APIView):
                 # `link:` operator, and a real link graph needs Common Crawl or
                 # a paid index. Serper also caps `num` at 10 on this plan, so
                 # the count saturates at 10 whatever the site's real profile.
-                r = http_requests.post(
-                    'https://google.serper.dev/search',
-                    headers={
-                        'X-API-KEY': api_key,
-                        'Content-Type': 'application/json',
-                    },
+                r = serper_budget.post(
+                    'search',
                     json={'q': f'"{domain_only}" -site:{domain_only}', 'num': 10},
                     timeout=10,
                 )
@@ -11078,10 +11041,8 @@ def _enrich_public_audit_payload(domain: str, payload: dict) -> dict:
             competitor_domains: list[str] = []
             competitor_meta: dict[str, dict] = {}
             for kw in seed_keywords[:3]:
-                r = http_requests.post(
-                    'https://google.serper.dev/search',
-                    headers={'X-API-KEY': serper_key,
-                             'Content-Type': 'application/json'},
+                r = serper_budget.post(
+                    'search',
                     json={'q': kw, 'num': 10, 'hl': 'fr', 'gl': 'ca'},
                     timeout=8,
                 )
@@ -11154,10 +11115,8 @@ def _enrich_public_audit_payload(domain: str, payload: dict) -> dict:
         try:
             suggestions: dict[str, dict] = {}
             for kw in seed_keywords[:3]:
-                r = http_requests.post(
-                    'https://google.serper.dev/search',
-                    headers={'X-API-KEY': serper_key,
-                             'Content-Type': 'application/json'},
+                r = serper_budget.post(
+                    'search',
                     json={'q': kw, 'num': 10, 'hl': 'fr', 'gl': 'ca'},
                     timeout=8,
                 )
@@ -11445,10 +11404,8 @@ def _enrich_public_audit_payload(domain: str, payload: dict) -> dict:
                           "vrais backlinks.",
             }
         try:
-            r = http_requests.post(
-                'https://google.serper.dev/search',
-                headers={'X-API-KEY': serper_key,
-                         'Content-Type': 'application/json'},
+            r = serper_budget.post(
+                'search',
                 json={'q': f'"{domain}" -site:{domain}',
                       'num': 30, 'hl': 'fr', 'gl': 'ca'},
                 timeout=8,
@@ -11689,12 +11646,8 @@ class PublicAuditView(APIView):
 
             def _check_position(kw: str) -> dict:
                 try:
-                    r = http_requests.post(
-                        'https://google.serper.dev/search',
-                        headers={
-                            'X-API-KEY': serper_key,
-                            'Content-Type': 'application/json',
-                        },
+                    r = serper_budget.post(
+                        'search',
                         json={'q': kw, 'num': 50, 'hl': 'fr', 'gl': 'ca'},
                         timeout=8,
                     )
@@ -11948,14 +11901,15 @@ def _serper_maps(query: str, serper_key: str, gl: str = 'ca', hl: str = 'fr',
     """Local places for a Serper Maps query, or [] on any failure."""
     for _ in range(tries):
         try:
-            r = http_requests.post(
-                'https://google.serper.dev/maps',
-                headers={'X-API-KEY': serper_key, 'Content-Type': 'application/json'},
+            r = serper_budget.post(
+                'maps',
                 json={'q': query, 'gl': gl, 'hl': hl},
                 timeout=10,
             )
             if r.status_code == 200:
                 return (r.json() or {}).get('places') or []
+        except serper_budget.BudgetError:
+            break
         except Exception:  # noqa: BLE001
             continue
     return []
@@ -12074,9 +12028,8 @@ def _serper_geo_organic(keyword: str, location: str, api_key: str, tries: int = 
     best, ok = [], False
     for _ in range(tries):
         try:
-            resp = http_requests.post(
-                'https://google.serper.dev/search',
-                headers={'X-API-KEY': api_key, 'Content-Type': 'application/json'},
+            resp = serper_budget.post(
+                'search',
                 json={
                     'q': keyword,
                     'gl': 'ca',
@@ -12086,6 +12039,8 @@ def _serper_geo_organic(keyword: str, location: str, api_key: str, tries: int = 
                 },
                 timeout=15,
             )
+        except serper_budget.BudgetError:
+            break
         except Exception:
             continue
         if resp.status_code != 200:

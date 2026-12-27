@@ -7,6 +7,7 @@ Usage:
     python manage.py rank_snapshot              # all sites
     python manage.py rank_snapshot --site 3     # only site id=3
 """
+from sites_mgmt import serper_budget
 import os
 import logging
 
@@ -43,12 +44,13 @@ def _serper_organic(keyword, hl, gl, api_key, tries=3):
     best, ok = [], False
     for _ in range(tries):
         try:
-            resp = http_requests.post(
-                'https://google.serper.dev/search',
-                headers={'X-API-KEY': api_key, 'Content-Type': 'application/json'},
+            resp = serper_budget.post(
+                'search',
                 json={'q': keyword, 'num': 100, 'hl': hl, 'gl': gl},
                 timeout=15,
             )
+        except serper_budget.BudgetError:
+            break
         except Exception:
             continue
         if resp.status_code != 200:

@@ -325,7 +325,7 @@ class SerpTests(SimpleTestCase):
 
     def test_les_deux_domaines_sont_lus_dans_le_meme_serp(self):
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post') as post:
+            with patch('sites_mgmt.serper_budget.post') as post:
                 post.return_value = self._serp(['alpha.ca', 'tiers.com', 'bravo.ca'])
                 r = sonder_serp(['q1', 'q2'], 'alpha.ca', 'bravo.ca')
         self.assertEqual(post.call_count, 2)   # 2 requetes pour 2 domaines
@@ -334,7 +334,7 @@ class SerpTests(SimpleTestCase):
 
     def test_le_www_est_retire_avant_comparaison(self):
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=self._serp(['www.alpha.ca'])):
+            with patch('sites_mgmt.serper_budget.post', return_value=self._serp(['www.alpha.ca'])):
                 r = sonder_serp(['q1'], 'alpha.ca', 'bravo.ca')
         self.assertEqual(r['positions_a'], {'q1': 1})
 
@@ -342,7 +342,7 @@ class SerpTests(SimpleTestCase):
         """Au-dela, le parametre est silencieusement plafonne (verifie en
         direct le 2026-08-25 : num=20 rend 200 avec 8 resultats)."""
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=self._serp([])) as post:
+            with patch('sites_mgmt.serper_budget.post', return_value=self._serp([])) as post:
                 sonder_serp(['q1'], 'a.ca', 'b.ca')
         self.assertEqual(post.call_args.kwargs['json']['num'], 10)
 
@@ -350,7 +350,7 @@ class SerpTests(SimpleTestCase):
         """Sans ca, une panne de quota annonce au visiteur que son site ne se
         classe nulle part."""
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=reponse(429)):
+            with patch('sites_mgmt.serper_budget.post', return_value=reponse(429)):
                 self.assertIsNone(sonder_serp(['q1'], 'a.ca', 'b.ca'))
 
     def test_sans_cle_rend_none(self):
@@ -397,7 +397,7 @@ class SerpTests(SimpleTestCase):
 
     def test_compter_hotes_exclut_le_domaine_lui_meme(self):
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=self._serp(
+            with patch('sites_mgmt.serper_budget.post', return_value=self._serp(
                     ['alpha.ca', 'www.alpha.ca', 'presse.com', 'annuaire.ca'])):
                 n = compter_hotes_mentionnant('Alpha', 'alpha.ca')
         self.assertEqual(n, 2)

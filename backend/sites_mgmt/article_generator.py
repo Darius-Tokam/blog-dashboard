@@ -5,6 +5,7 @@ Ported from the portfolio's generate_article management command.
 All DB queries use .using(alias) for dynamic site connections.
 """
 
+from sites_mgmt import serper_budget
 import os
 import json
 import re
@@ -606,12 +607,8 @@ class ArticleGenerator:
         serper_key = os.environ.get('SERPER_API_KEY')
         if not serper_key:
             raise RuntimeError('SERPER_API_KEY manquante')
-        response = requests.post(
-            'https://google.serper.dev/search',
-            headers={
-                'X-API-KEY': serper_key,
-                'Content-Type': 'application/json'
-            },
+        response = serper_budget.post(
+            'search',
             json={'q': query, 'gl': 'fr', 'hl': 'fr', 'num': 10},
             timeout=15,
         )
@@ -635,12 +632,8 @@ class ArticleGenerator:
 
         # Image search
         try:
-            img_response = requests.post(
-                'https://google.serper.dev/images',
-                headers={
-                    'X-API-KEY': serper_key,
-                    'Content-Type': 'application/json'
-                },
+            img_response = serper_budget.post(
+                'images',
                 json={'q': query + ' AI', 'gl': 'fr', 'num': 10},
                 timeout=10,
             )

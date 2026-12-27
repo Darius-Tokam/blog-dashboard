@@ -14,6 +14,7 @@ No LLM call, no quota.
 """
 from __future__ import annotations
 
+from sites_mgmt import serper_budget
 import logging
 import os
 import time
@@ -127,9 +128,8 @@ def _serper_site_urls(domain: str, pages: int = 8, num: int = 10) -> set[str]:
     found: set[str] = set()
     for page in range(1, pages + 1):
         try:
-            resp = requests.post(
-                'https://google.serper.dev/search',
-                headers={'X-API-KEY': api_key, 'Content-Type': 'application/json'},
+            resp = serper_budget.post(
+                'search',
                 json={'q': f'site:{domain}', 'num': num, 'page': page},
                 timeout=12,
             )

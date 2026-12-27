@@ -1728,3 +1728,19 @@ class ConversionEvent(models.Model):
 
     def __str__(self):
         return f"{self.event} {self.tool} {self.domain}"
+
+
+class SerperPeriod(models.Model):
+    start = models.DateField(primary_key=True)
+    spent = models.PositiveIntegerField(default=0)
+    held = models.PositiveIntegerField(default=0)
+    stopped = models.BooleanField(default=False)
+
+
+class SerperDebit(models.Model):
+    period = models.ForeignKey(SerperPeriod, on_delete=models.PROTECT)
+    endpoint = models.CharField(max_length=16)
+    created_at = models.DateTimeField(auto_now_add=True)
+    maximum = models.PositiveIntegerField()
+    actual = models.PositiveIntegerField(null=True)
+    state = models.CharField(max_length=12, default="pending", db_index=True)

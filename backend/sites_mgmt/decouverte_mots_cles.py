@@ -32,6 +32,7 @@ Un credit Serper par appel d'autocompletion, un par SERP verifie. Les deux
 sont plafonnes et le compte est rendu dans le resultat : un pipeline qui
 depense sans le dire est un pipeline qu'on finit par couper.
 """
+from sites_mgmt import serper_budget
 import logging
 from concurrent.futures import ThreadPoolExecutor
 
@@ -69,9 +70,8 @@ def elargir_par_autocomplete(semences: list[str], langue: str = 'fr',
 
     def suggerer(question):
         try:
-            r = http_requests.post(
-                'https://google.serper.dev/autocomplete',
-                headers={'X-API-KEY': cle, 'Content-Type': 'application/json'},
+            r = serper_budget.post(
+                'autocomplete',
                 json={'q': question, 'gl': pays, 'hl': langue},
                 timeout=12,
             )
