@@ -66,6 +66,13 @@ export function OnPageSection({ onpage }: { onpage?: OnPageResultat }) {
             </li>
           ))}
         </ul>
+        {rates.some((c) => c.cle === "h1_present") && (
+          <p className="mt-4 rounded-lg border border-border p-4 text-sm leading-relaxed">
+            <strong>Ton premier changement</strong>
+            {" "}Donne au titre principal de la page le format H1 dans ton éditeur.
+            Indique ce que tu proposes et à qui. Après publication, relance le contrôle pour vérifier qu’un seul H1 apparaît.
+          </p>
+        )}
       </CardContent>
     </Card>
   );

@@ -242,13 +242,14 @@ export function PublicAuditPage() {
       <ToolImageHero
         imageSrc="/hero-audit.webp"
         title="Audit SEO gratuit de ton site en 30 secondes"
-        subtitle="Entre ton domaine, découvre ton score SEO, tes positions sur Google et les principaux points à fixer. Sans inscription."
+        subtitle="Entre ton domaine pour repérer les problèmes de ta page d’accueil. Consulte les premiers résultats sans inscription."
       >
         <Card className="print:hidden">
           <CardContent className="p-4">
             <noscript>Active JavaScript pour lancer l’audit.</noscript>
             <form onSubmit={runAudit} className="flex flex-col sm:flex-row gap-2">
               <Input
+                id="domaine-audite"
                 type="text"
                 aria-label="Domaine à auditer"
                 placeholder="tondomaine.com"
@@ -256,9 +257,9 @@ export function PublicAuditPage() {
                 onChange={(e) => setDomain(e.target.value)}
                 disabled={auditing}
                 required
-                className="flex-1"
+                className="min-h-11 scroll-mt-28 flex-1"
               />
-              <Button type="submit" disabled={auditing || !domain.trim()}>
+              <Button type="submit" className="min-h-11 active:scale-[.97] transition-transform motion-reduce:transition-none" disabled={auditing || !domain.trim()}>
                 {auditing ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -273,15 +274,47 @@ export function PublicAuditPage() {
               </Button>
             </form>
             {auditing && (
-              <p className="text-xs text-muted-foreground mt-3 text-center">
-                On crawle ton site, on check ta vitesse mobile, on regarde où tu ranques. ~20s.
+              <p role="status" className="text-xs text-muted-foreground mt-3 text-center">
+                Analyse de ta page, de sa vitesse mobile et des positions disponibles…
               </p>
             )}
           </CardContent>
         </Card>
+        {!result && !auditing && (
+          <a href="#exemple-rapport" className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-zinc-200 underline underline-offset-4 hover:text-white focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform">
+            Voir un exemple de rapport
+          </a>
+        )}
       </ToolImageHero>
 
       <main className="max-w-5xl mx-auto px-4 pb-12">
+        {!result && !auditing && (
+          <section id="exemple-rapport" aria-labelledby="exemple-titre" className="scroll-mt-24 py-12 print:hidden">
+            <p className="text-sm font-medium text-emerald-400">Exemple de rapport SEO · Cas fictif</p>
+            <h2 id="exemple-titre" className="mt-3 max-w-2xl text-balance text-3xl font-medium leading-tight tracking-tight md:text-4xl" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>
+              Que corriger sur la page d’accueil d’un atelier vélo ?
+            </h2>
+            <ol className="my-7 grid gap-4 md:grid-cols-3">
+              {[
+                ["01", "Le constat", "Le nom de l’atelier apparaît dans le logo. Gridar ne trouve aucun titre principal (H1) dans le HTML de la page."],
+                ["02", "La correction", "Donne un titre visible à la page. Par exemple, « Réparation de vélos à Québec ». Applique le style Titre 1 dans ton éditeur."],
+                ["03", "La vérification", "Publie la page et relance l’audit. Dans les signaux de la page d’accueil, vérifie que le H1 est présent et unique."],
+              ].map(([number, title, body]) => (
+                <li key={number} className="rounded-xl border border-border bg-card p-5">
+                  <span aria-hidden="true" className="font-mono text-sm text-emerald-400">{number}</span>
+                  <h3 className="mb-2 mt-3 font-semibold">{title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              Ce contrôle porte sur la page d’accueil. Pour savoir si Google a indexé une fiche produit ou un article, inspecte son URL dans Google Search Console.
+            </p>
+            <a href="#domaine-audite" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-emerald-400 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform">
+              Tester ma page d’accueil <ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          </section>
+        )}
         {result && (
           <div className="space-y-6 max-w-4xl mx-auto">
             <Card>
