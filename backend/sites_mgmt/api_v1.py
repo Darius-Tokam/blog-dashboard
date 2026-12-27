@@ -21,6 +21,7 @@ Plan-based rate limits enforced at request time:
 """
 from __future__ import annotations
 
+from sites_mgmt import serper_budget
 import hashlib
 import logging
 import os
@@ -1670,9 +1671,8 @@ def _fetch_serp_summary(keyword: str, language: str = 'fr') -> str:
     if not api_key:
         return ''
     try:
-        resp = requests.post(
-            'https://google.serper.dev/search',
-            headers={'X-API-KEY': api_key, 'Content-Type': 'application/json'},
+        resp = serper_budget.post(
+            'search',
             json={'q': keyword, 'gl': 'ca', 'hl': language, 'num': 5},
             timeout=15,
         )
@@ -2932,9 +2932,8 @@ def _serper_organic(query: str, hl: str, gl: str, num: int = 10) -> list:
     if not api_key:
         return []
     try:
-        resp = requests.post(
-            'https://google.serper.dev/search',
-            headers={'X-API-KEY': api_key, 'Content-Type': 'application/json'},
+        resp = serper_budget.post(
+            'search',
             json={'q': query, 'num': num, 'hl': hl, 'gl': gl},
             timeout=10,
         )
@@ -3085,12 +3084,8 @@ class V1SerpAnalyzeView(BaseV1View):
             hl, gl = 'fr', 'ca'
 
         try:
-            resp = requests.post(
-                'https://google.serper.dev/search',
-                headers={
-                    'X-API-KEY': api_key,
-                    'Content-Type': 'application/json',
-                },
+            resp = serper_budget.post(
+                'search',
                 json={'q': keyword, 'num': 10, 'hl': hl, 'gl': gl},
                 timeout=10,
             )

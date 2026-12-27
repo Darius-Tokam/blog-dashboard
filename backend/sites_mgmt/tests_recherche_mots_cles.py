@@ -290,7 +290,7 @@ class EtatDesSourcesTests(SimpleTestCase):
         vue = KeywordResearchView()
         vue.request = req
         with patch.dict('os.environ', env, clear=True), \
-                patch('sites_mgmt.views.http_requests.post', side_effect=poste), \
+                patch('sites_mgmt.serper_budget.post', side_effect=poste), \
                 patch.dict('sys.modules', {'google': MagicMock(genai=genai),
                                            'google.genai': genai}):
             return vue.post(req).data
@@ -387,7 +387,7 @@ class EtatDesSourcesTests(SimpleTestCase):
         req = Request(brut, parsers=[JSONParser()])
         vue = KeywordResearchView()
         vue.request = req
-        with patch.dict('os.environ', {'SERPER_API_KEY': 'test'}, clear=True),                 patch('sites_mgmt.views.http_requests.post', side_effect=poste):
+        with patch.dict('os.environ', {'SERPER_API_KEY': 'test'}, clear=True),                 patch('sites_mgmt.serper_budget.post', side_effect=poste):
             vue.post(req)
 
         self.assertEqual(vu.get('hl'), 'fr')

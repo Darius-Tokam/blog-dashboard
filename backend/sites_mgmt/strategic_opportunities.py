@@ -26,6 +26,7 @@ rows so the page load is cheap once refresh has run.
 """
 from __future__ import annotations
 
+from sites_mgmt import serper_budget
 import json
 import logging
 import os
@@ -185,9 +186,8 @@ def fetch_keyword_volume(keyword: str, language: str = 'fr',
         return None
     try:
         import requests
-        res = requests.post(
-            'https://google.serper.dev/search',
-            headers={'X-API-KEY': api_key, 'Content-Type': 'application/json'},
+        res = serper_budget.post(
+            'search',
             json={
                 'q': keyword,
                 'gl': country,
@@ -375,9 +375,8 @@ def summarize_serp(keyword: str, language: str = 'fr', country: str = 'ca') -> s
         return ''
     try:
         import requests
-        res = requests.post(
-            'https://google.serper.dev/search',
-            headers={'X-API-KEY': api_key, 'Content-Type': 'application/json'},
+        res = serper_budget.post(
+            'search',
             json={'q': keyword, 'gl': country, 'hl': language, 'num': 5},
             timeout=8,
         )

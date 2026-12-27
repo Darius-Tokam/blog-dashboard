@@ -52,7 +52,7 @@ class AutocompleteTests(SimpleTestCase):
 
     def test_les_suggestions_sont_dedupliquees(self):
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=suggestions(
+            with patch('sites_mgmt.serper_budget.post', return_value=suggestions(
                     'creation site web quebec', 'Creation Site Web Quebec')):
                 mots, credits = elargir_par_autocomplete(['creation site web'])
         self.assertEqual(mots, ['creation site web quebec'])
@@ -61,13 +61,13 @@ class AutocompleteTests(SimpleTestCase):
     def test_une_requete_d_un_seul_mot_est_ecartee(self):
         """Trop large pour qu'une PME locale la dispute utilement."""
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=suggestions('seo', 'seo quebec')):
+            with patch('sites_mgmt.serper_budget.post', return_value=suggestions('seo', 'seo quebec')):
                 mots, _ = elargir_par_autocomplete(['seo'])
         self.assertEqual(mots, ['seo quebec'])
 
     def test_le_nombre_d_appels_est_plafonne_et_rendu(self):
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', return_value=suggestions('a b')) as post:
+            with patch('sites_mgmt.serper_budget.post', return_value=suggestions('a b')) as post:
                 _, credits = elargir_par_autocomplete(
                     ['s1', 's2', 's3', 's4', 's5'], max_appels=10)
         self.assertEqual(credits, 10)
@@ -75,14 +75,14 @@ class AutocompleteTests(SimpleTestCase):
 
     def test_sans_cle_aucun_appel_reseau(self):
         with patch.dict(os.environ, {'SERPER_API_KEY': ''}):
-            with patch('requests.post') as post:
+            with patch('sites_mgmt.serper_budget.post') as post:
                 mots, credits = elargir_par_autocomplete(['seo quebec'])
         post.assert_not_called()
         self.assertEqual((mots, credits), ([], 0))
 
     def test_un_echec_reseau_ne_remonte_pas(self):
         with patch.dict(os.environ, {'SERPER_API_KEY': 'k'}):
-            with patch('requests.post', side_effect=TimeoutError('boom')):
+            with patch('sites_mgmt.serper_budget.post', side_effect=TimeoutError('boom')):
                 mots, _ = elargir_par_autocomplete(['seo quebec'])
         self.assertEqual(mots, [])
 
