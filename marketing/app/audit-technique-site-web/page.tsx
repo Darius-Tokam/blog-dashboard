@@ -193,6 +193,10 @@ export default function AuditTechniqueSiteWebPage() {
         Une liste courte, ordonnée par conséquence réelle, vaut mieux qu&apos;une jauge.
       </p>
 
+      <p>
+        Si le rapport mentionne un titre absent, <Link href="/audit-seo-quebec-instantane">vérifiez
+        le titre et le H1 lus sur votre accueil</Link> et comparez-les au texte affiché dans le navigateur.
+      </p>
       <h2>Quand refaire l&apos;audit</h2>
       <p>
         Après chaque changement structurel, sans exception. Une refonte, une migration, un

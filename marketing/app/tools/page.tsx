@@ -12,14 +12,14 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Outils SEO gratuits",
+  title: "Outils SEO gratuits au Canada pour auditer et suivre un site",
   description:
-    "Suite d'outils SEO gratuits : audit de site, visibilite IA, analyse de concurrents, difficulte de mots-cles, calculateur ROI. Sans inscription.",
+    "Lance un audit SEO gratuit, vérifie ta position au Québec et estime le coût de tes outils en dollars canadiens. Choisis la vérification adaptée à ton site.",
   alternates: { canonical: "/tools" },
   openGraph: {
-    title: "Outils SEO gratuits - Gridar",
+    title: "Outils SEO gratuits au Canada | Gridar",
     description:
-      "Audit ton site, mesure ta visibilite dans l'IA de Google (Gemini), trouve les mots-cles de tes concurrents. Gratuit, sans inscription.",
+      "Teste ton site, compare les résultats de tes concurrents et vérifie tes positions dans dix villes du Québec.",
     url: "https://www.gridar.app/tools",
     type: "website",
   },
@@ -36,50 +36,50 @@ type ToolCard = {
 
 const tools: ToolCard[] = [
   {
-    title: "Audit SEO + GEO",
+    title: "Audit SEO gratuit",
     description:
-      "Score SEO complet, vitesse mobile, positions Google.ca et recommandations. En 30 secondes.",
+      "Analyse ta page d’accueil et consulte les premières corrections proposées. Un exemple de rapport te montre comment les vérifier.",
     href: "/audit",
     icon: Search,
     badge: "Populaire",
     available: true,
   },
   {
-    title: "AI Visibility Checker",
+    title: "Visibilité dans les réponses IA",
     description:
-      "Decouvre si l'IA de Google (Gemini) recommande ton entreprise ou tes concurrents.",
+      "Vérifie si Gemini mentionne ton entreprise ou un concurrent pour la question choisie.",
     href: "/tools/ai-visibility-checker",
     icon: Eye,
     available: true,
   },
   {
-    title: "Competitor Gap Finder",
+    title: "Mots-clés des concurrents",
     description:
-      "Trouve les mots-cles sur lesquels tes concurrents rankent mais pas toi. Identifie les opportunites manquees.",
+      "Compare les mots-clés de deux sites pour repérer une question que tes pages ne traitent pas encore.",
     href: "/tools/competitor-gap",
     icon: GitCompare,
     available: true,
   },
   {
-    title: "Can I Rank?",
+    title: "Difficulté d’un mot-clé",
     description:
-      "Pas juste la difficulte du mot-cle. La difficulte pour TON site specifiquement.",
+      "Évalue la difficulté d’une recherche pour ton domaine avant de consacrer du temps à un nouvel article.",
     href: "/tools/keyword-difficulty",
     icon: Target,
     available: true,
   },
   {
-    title: "Calculateur ROI SEO",
+    title: "Rendement du SEO",
     description:
-      "Traduis ton potentiel SEO en visiteurs, leads, clients et revenus. Trois scenarios.",
+      "Compare trois scénarios de visites, de demandes et de ventes à partir de tes hypothèses.",
     href: "/tools/seo-roi-calculator",
     icon: TrendingUp,
     available: true,
   },
   {
-    title: "AI Citation Checker",
+    title: "Sources citées par l’IA",
     description:
-      "Est-ce que l'IA de Google utilise ton site comme source? Decouvre quelles pages sont citees.",
+      "Repère les pages de ton site citées comme sources dans les réponses analysées.",
     href: "/tools/ai-citation-checker",
     icon: Quote,
     available: true,
@@ -87,7 +87,7 @@ const tools: ToolCard[] = [
   {
     title: "Comparaison de concurrents",
     description:
-      "Compare ton site a ton principal concurrent sur 20+ dimensions SEO et decouvre comment le depasser.",
+      "Compare ton site à un concurrent pour choisir les différences à examiner en premier.",
     href: "/tools/competitor-compare",
     icon: GitCompare,
     available: true,
@@ -95,7 +95,7 @@ const tools: ToolCard[] = [
   {
     title: "Suivi de position Google",
     description:
-      "Verifie ta position sur Google.ca pour un mot-cle specifique, geolocalise au Quebec.",
+      "Vérifie la page classée pour ton mot-clé dans une des dix villes du Québec couvertes par Gridar.",
     href: "/suivi-position-google-canada",
     icon: BarChart3,
     available: true,
@@ -106,7 +106,7 @@ const guides = [
   ["Auditer un site", [
     ["audit-seo-gratuit-quebec", "Audit gratuit au Québec"],
     ["audit-technique-site-web", "Audit technique"],
-    ["audit-seo-quebec-instantane", "Positionnement au Québec"],
+    ["audit-seo-quebec-instantane", "Contrôle du titre et du H1"],
     ["rapport-seo-automatique", "Lire un rapport SEO"],
   ]],
   ["Choisir un logiciel", [
@@ -131,11 +131,11 @@ export default function ToolsHubPage() {
           style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}
           className="text-4xl md:text-6xl font-medium tracking-tight mb-5 text-white"
         >
-          Outils SEO gratuits
+          Outils SEO gratuits au Canada
         </h1>
         <p className="text-base md:text-lg text-zinc-400">
-          Chaque outil te donne une vraie valeur immediate, te montre un
-          probleme que tu ignorais, et te montre comment le corriger.
+          Commence par un audit si tu ignores quelle page corriger. Pour une recherche précise,
+          vérifie ton classement local ou compare les sites qui apparaissent déjà.
         </p>
       </div>
 
@@ -170,9 +170,9 @@ function ToolCardComponent({ tool }: { tool: ToolCard }) {
           : "border-white/5 bg-white/[0.01] opacity-60"
       }`}
     >
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
+      <div className="flex flex-wrap items-start gap-3 justify-between mb-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
             <Icon className="h-5 w-5" />
           </div>
           <h2 className="text-lg font-semibold text-zinc-100">{tool.title}</h2>
@@ -200,5 +200,5 @@ function ToolCardComponent({ tool }: { tool: ToolCard }) {
   );
 
   if (!tool.available) return inner;
-  return <Link href={tool.href}>{inner}</Link>;
+  return <Link href={tool.href} className="min-w-0 rounded-xl focus-visible:ring-2 focus-visible:ring-emerald-300 motion-safe:transition-transform active:scale-[0.97]">{inner}</Link>;
 }

@@ -1,141 +1,103 @@
 "use client";
 
-/**
- * CalculatorWidget - "what you pay now vs Gridar" savings calculator.
- *
- * Embedded by LandingRenderer on price/calculator-intent landings so the page
- * actually DOES the calculation it promises. Every input is user-editable and
- * pre-filled with a typical estimate the visitor adjusts to their own reality,
- * so the page makes zero unverifiable claims about competitor prices. The Gridar
- * side uses the REAL published pricing (Solo 29.99 / Pro 89.99 / Agence 199.99,
- * see BillingPage). Pure client-side math, no backend.
- */
 import { useState } from "react";
 import Link from "next/link";
+import { Calculator, ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Calculator, ArrowRight, TrendingDown } from "lucide-react";
+import { cents, compareCosts } from "@/lib/seo-budget";
 
-// Prix Gridar REELS (cf. marketing/components/BillingPage.tsx). Le plan Pro
-// (89.99$) regroupe rédaction + 24 outils SEO = le remplacant direct d'un stack.
-const GRIDAR_PRO = 89.99;
-const GRIDAR_SOLO = 29.99;
-
-type Line = { key: string; label: string; hint: string; default: number };
-
-const LINES: Line[] = [
-  { key: "content", label: "Rédaction de contenu", hint: "rédacteur ou agence, par mois", default: 400 },
-  { key: "keywords", label: "Outil de mots-clés", hint: "ex : Ahrefs, Semrush", default: 130 },
-  { key: "rank", label: "Suivi de positions", hint: "rank tracker", default: 30 },
-  { key: "audit", label: "Audit technique / autres outils", hint: "par mois", default: 50 },
+const initial = [
+  { id: "content", label: "Rédaction et relecture", amount: "400", remove: false },
+  { id: "keywords", label: "Recherche de mots-clés", amount: "130", remove: true },
+  { id: "rank", label: "Suivi des positions", amount: "30", remove: true },
+  { id: "audit", label: "Audit et autres outils", amount: "50", remove: false },
 ];
 
-export function CalculatorWidget() {
-  const [values, setValues] = useState<Record<string, string>>(
-    Object.fromEntries(LINES.map((l) => [l.key, String(l.default)]))
-  );
+const currency = new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" });
+const money = (n: number) => currency.format(n / 100);
 
-  const num = (k: string) => {
-    const n = parseFloat(values[k]);
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  };
-  const total = LINES.reduce((sum, l) => sum + num(l.key), 0);
-  const savings = Math.max(0, total - GRIDAR_PRO);
-  const yearly = savings * 12;
-  const fmt = (n: number) =>
-    n.toLocaleString("fr-CA", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+export function CalculatorWidget() {
+  const [lines, setLines] = useState(initial);
+  const [plan, setPlan] = useState("89,99");
+  const totals = compareCosts(lines, plan);
+  const change = (id: string, value: { amount: string } | { remove: boolean }) =>
+    setLines(prev => prev.map(line => line.id === id ? { ...line, ...value } : line));
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className="w-full max-w-2xl mx-auto [overflow-wrap:anywhere]">
       <Card className="border-white/10 bg-white/[0.02]">
         <CardContent className="p-5 md:p-6">
-          <div className="flex items-center gap-2 mb-4 text-zinc-200">
-            <Calculator className="h-5 w-5 text-emerald-400" />
-            <h3 className="font-semibold">Ce que tu paies en ce moment</h3>
-          </div>
-          <p className="text-xs text-zinc-500 mb-4">
-            Ajuste chaque montant selon ce que tu paies vraiment (par mois, en $).
-            Mets 0 si tu ne paies pas.
+          <h2 className="flex items-center gap-2 font-semibold text-zinc-100">
+            <Calculator className="h-5 w-5 text-emerald-400 shrink-0" aria-hidden="true" />
+            Ton budget mensuel avant taxes
+          </h2>
+          <p className="mt-2 mb-4 text-sm text-zinc-300">
+            Exemple fictif en dollars canadiens. Remplace les montants par tes dépenses.
+            Coche seulement les frais que tu ne paieras plus.
           </p>
-          <div className="space-y-3">
-            {LINES.map((l) => (
-              <div
-                key={l.key}
-                className="flex items-center justify-between gap-4"
-              >
-                <div className="min-w-0">
-                  <Label htmlFor={`calc-${l.key}`} className="text-zinc-200">
-                    {l.label}
-                  </Label>
-                  <p className="text-xs text-zinc-500">{l.hint}</p>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <Input
-                    id={`calc-${l.key}`}
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    value={values[l.key]}
-                    onChange={(e) =>
-                      setValues((v) => ({ ...v, [l.key]: e.target.value }))
-                    }
-                    className="w-24 text-right"
-                  />
-                  <span className="text-zinc-500 text-sm">$</span>
-                </div>
+          {lines.map(({ id, label, amount, remove }) => (
+            <div key={id} className="border-t border-white/10 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor={`calc-${id}`} className="font-medium text-sm text-zinc-200">{label}</label>
+                <Input id={`calc-${id}`} inputMode="decimal" value={amount}
+                  onChange={e => change(id, { amount: e.target.value })}
+                  aria-invalid={cents(amount) === null} aria-describedby={cents(amount) === null ? "calc-error" : undefined}
+                  className="w-32 h-11 text-right tabular-nums text-base" />
               </div>
-            ))}
+              <label className="inline-flex items-center gap-2 py-2 text-sm cursor-pointer text-zinc-300 motion-safe:transition-transform active:scale-[0.97]">
+                <input type="checkbox" checked={remove} aria-label={`Retirer la dépense pour ${label.toLowerCase()}`}
+                  onChange={e => change(id, { remove: e.target.checked })}
+                  className="size-5 accent-emerald-400 focus-visible:ring-2 focus-visible:ring-emerald-300" />
+                Retirer cette dépense
+              </label>
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+            <label htmlFor="calc-plan" className="font-medium text-sm text-zinc-200">Prix du nouvel abonnement</label>
+            <Input id="calc-plan" value={plan} inputMode="decimal" onChange={e => setPlan(e.target.value)}
+              aria-invalid={cents(plan) === null} aria-describedby={cents(plan) === null ? "calc-error" : undefined}
+              className="w-32 h-11 text-right tabular-nums text-base" />
           </div>
-
-          <div className="mt-5 flex items-baseline justify-between border-t border-white/10 pt-4">
-            <span className="text-sm text-zinc-400">Ton coût actuel estimé</span>
-            <span className="text-2xl font-bold text-zinc-100 tabular-nums">
-              {fmt(total)}$<span className="text-sm text-zinc-500">/mois</span>
-            </span>
-          </div>
+          <p className="mt-2 text-sm text-zinc-400">Le montant initial reprend le tarif mensuel de Gridar Pro. Tu peux essayer un autre prix.</p>
+          <Button type="button" variant="outline" className="mt-4 bg-transparent active:scale-[0.97] whitespace-normal h-auto min-h-11"
+            onClick={() => { setLines(initial); setPlan("89,99"); }}>
+            Reprendre l’exemple
+          </Button>
         </CardContent>
       </Card>
-
-      {/* Verdict Gridar */}
       <Card className="mt-5 border-emerald-500/30 bg-emerald-500/[0.04]">
-        <CardContent className="p-6 text-center space-y-3">
-          <div className="flex items-center justify-center gap-2 text-zinc-100">
-            <TrendingDown className="h-5 w-5 text-emerald-400" />
-            <h3 className="text-lg font-semibold">
-              Avec Gridar Pro à {GRIDAR_PRO}$/mois
-            </h3>
+        <CardContent className="p-5 md:p-6 space-y-4">
+          <div aria-live="polite" aria-atomic="true">
+            {totals ? (
+              <>
+                <dl className="space-y-2 text-sm text-zinc-300 tabular-nums">
+                  {([
+                    ["Coût actuel", totals.current],
+                    ["Dépenses retirées", totals.removed],
+                    ["Nouveau total mensuel", totals.next],
+                  ] as const).map(([label, cost]) => (
+                    <div key={label} className="flex flex-wrap justify-between gap-1">
+                      <dt>{label}</dt><dd>{money(cost)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className={`mt-5 text-xl font-semibold tabular-nums ${totals.delta < 0 ? "text-amber-300" : "text-emerald-300"}`}>
+                  {totals.delta === 0 ? "Même budget mensuel" :
+                    `${totals.delta > 0 ? "Économie" : "Surcoût"} de ${money(Math.abs(totals.delta))} par mois`}
+                </p>
+                <p className="text-sm text-zinc-300">Écart sur douze mois à coût constant, {money(Math.abs(totals.annual))}.</p>
+              </>
+            ) : (
+              <p id="calc-error" className="text-amber-200">
+                Entre un montant de 0 à 9 999 999,99 sans espaces, avec deux décimales au maximum. Mets 0 pour une dépense absente.
+              </p>
+            )}
           </div>
-          {savings > 0 ? (
-            <p className="text-zinc-300">
-              Tu économises{" "}
-              <span className="text-3xl font-bold text-emerald-400 tabular-nums align-middle">
-                {fmt(savings)}$
-              </span>{" "}
-              par mois, soit{" "}
-              <strong className="text-emerald-300">{fmt(yearly)}$ par an</strong>.
-              Rédaction, 24 outils SEO, suivi et audits : tout dans un seul
-              abonnement.
-            </p>
-          ) : (
-            <p className="text-zinc-300">
-              À ce niveau, le plan{" "}
-              <strong className="text-emerald-300">Solo à {GRIDAR_SOLO}$/mois</strong>{" "}
-              te suffit probablement, et tu gagnes l&apos;automatisation en prime.
-            </p>
-          )}
-          <div className="pt-2">
-            <Link href="/billing">
-              <Button className="bg-white text-zinc-950 hover:bg-zinc-200 font-semibold">
-                Voir les plans Gridar
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Button>
-            </Link>
-          </div>
-          <p className="text-xs text-zinc-500">
-            Prix Gridar réels et publics. Sans engagement.
-          </p>
+          <Button asChild className="bg-white text-zinc-950 hover:bg-zinc-200 active:scale-[0.97] whitespace-normal h-auto min-h-11">
+            <Link href="/#pricing">Voir les forfaits Gridar <ArrowRight aria-hidden="true" /></Link>
+          </Button>
         </CardContent>
       </Card>
     </div>
