@@ -155,6 +155,14 @@ export default function ToolsHubPage() {
          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
         Keyword rank tracker for Canada in English <ArrowRight size={16} aria-hidden="true" />
       </a>
+      <aside className="hero-reveal mt-10 rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-7">
+        <h2 className="text-xl font-semibold">Les mêmes sites arrivent-ils en tête dans les deux langues ?</h2>
+        <p className="mt-2 max-w-2xl leading-7 text-zinc-300">Explore les trois premiers résultats de 48 recherches Google au Canada et télécharge les données.</p>
+        <div className="mt-3 flex flex-wrap gap-x-6 text-emerald-300">
+          <a className="inline-flex min-h-11 items-center rounded hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition" href="/seo-bilingue-canada">Étude sur le SEO bilingue au Canada</a>
+          <a className="inline-flex min-h-11 items-center rounded hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition" href="/canadian-seo" lang="en-CA" hrefLang="en-CA">Canadian SEO study in English</a>
+        </div>
+      </aside>
       <nav aria-label="Guides SEO" className="mt-12 grid gap-8 border-t border-white/10 pt-8 sm:grid-cols-3">
         {guides.map(([heading, links]) => (
           <div key={heading}>
