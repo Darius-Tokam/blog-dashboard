@@ -3,6 +3,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchBlogPosts } from './lib/blog-api.ts';
 import { marketingHref } from './lib/marketing-href.ts';
+import { method, worksheet, average, positionGuide, checker, csv } from './lib/position-guides.ts';
+
+test('three distinct Canada guides preserve the source and link to the checker', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const article = { slug: 'other', title: 'Titre', excerpt: 'Résumé', content: 'Original' };
+  assert.equal(positionGuide(article), article);
+  const guides = [method, worksheet, average].map(slug => positionGuide({ ...article, slug }));
+  assert.equal(new Set(guides.map(p => p.title)).size, 3);
+  for (const post of guides) {
+    assert.ok(post.content.endsWith(article.content));
+    assert.equal(post.content.split('](' + checker + ')').length, 2);
+    assert.deepEqual(positionGuide(post), post);
+  }
+  assert.ok(guides[1].content.includes(csv));
+  const rows = (await readFile('public' + csv, 'utf8')).trim().split(/\r?\n/);
+  assert.equal(rows.length, 3);
+  for (const row of rows.slice(1)) {
+    assert.equal(row.split(';').length, rows[0].split(';').length);
+    assert.ok(row.startsWith('Exemple fictif;'));
+  }
+});
 
 test('pagination keeps older posts in the sitemap and on the blog', async (t) => {
   const calls = [];

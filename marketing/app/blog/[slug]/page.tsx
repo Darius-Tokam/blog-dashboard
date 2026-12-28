@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marketingHref } from "@/lib/marketing-href";
 import { withReadingNote } from "@/lib/reading-notes";
+import { positionGuide } from "@/lib/position-guides";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -33,8 +34,9 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = await fetchBlogPost(slug);
-  if (!post) return { title: "Article introuvable" };
+  const raw = await fetchBlogPost(slug);
+  if (!raw) return { title: "Article introuvable" };
+  const post = positionGuide(raw);
 
   return {
     title: post.title,
@@ -108,15 +110,17 @@ function extractHeadings(md: string): Heading[] {
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const [post, allPosts] = await Promise.all([
+  const [raw, posts] = await Promise.all([
     fetchBlogPost(slug),
     fetchBlogPosts(),
   ]);
 
-  if (!post) {
+  if (!raw) {
     notFound();
   }
 
+  const post = positionGuide(raw);
+  const allPosts = posts.map(positionGuide);
   const content = withReadingNote("/blog/" + post.slug, post.content);
   const headings = extractHeadings(content);
   const idx = allPosts.findIndex((p) => p.slug === post.slug);

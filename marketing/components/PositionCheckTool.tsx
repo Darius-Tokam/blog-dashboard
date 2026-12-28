@@ -23,7 +23,7 @@ import {
   CheckCircle2,
   XCircle,
 } from "lucide-react";
-import { toast } from "sonner";
+
 
 // Empty base = same-origin via Next.js rewrites (see next.config.ts).
 // Keeps requests on gridar.app so /api/public/* stays same-origin.
@@ -66,6 +66,7 @@ export function PositionCheckTool() {
   const [url, setUrl] = useState("");
   const [keyword, setKeyword] = useState("");
   const [city, setCity] = useState("Montréal");
+  const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<PositionResult | null>(null);
   // Ville affichee dans le resultat : on garde notre propre libelle accentue
@@ -77,6 +78,8 @@ export function PositionCheckTool() {
     const cleanUrl = url.trim();
     const cleanKeyword = keyword.trim();
     if (!cleanUrl || !cleanKeyword) return;
+    if (checking) return;
+    setError("");
     setChecking(true);
     setResult(null);
     try {
@@ -90,16 +93,18 @@ export function PositionCheckTool() {
         }),
       });
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(
-          err.error || "Verification impossible pour le moment, reessaie."
-        );
+        setError(res.status === 429
+          ? "Limite de vérifications atteinte. Réessaie plus tard."
+          : res.status === 400
+            ? "Vérifie ton domaine et ton mot-clé."
+            : "Vérification indisponible. Réessaie dans quelques minutes.");
+        return;
       }
       const data = (await res.json()) as PositionResult;
       setResult(data);
       setResultCity(city);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Une erreur est survenue.");
+    } catch {
+      setError("Impossible de récupérer le classement. Vérifie ta connexion et réessaie.");
     } finally {
       setChecking(false);
     }
@@ -112,13 +117,13 @@ export function PositionCheckTool() {
           <form onSubmit={runCheck} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="pc-url" className="text-zinc-300">
-                Ton adresse web (URL ou domaine)
+                Domaine de ton site
               </Label>
               <Input
                 id="pc-url"
                 type="text"
                 inputMode="url"
-                placeholder="tondomaine.com ou https://tondomaine.com/blog"
+                placeholder="exemple.ca"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 disabled={checking}
@@ -129,12 +134,12 @@ export function PositionCheckTool() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="pc-keyword" className="text-zinc-300">
-                  Mot-cle a verifier
+                  Mot-clé à vérifier
                 </Label>
                 <Input
                   id="pc-keyword"
                   type="text"
-                  placeholder="plombier urgence, dentiste, etc."
+                  placeholder="réparation vélo"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   disabled={checking}
@@ -144,7 +149,7 @@ export function PositionCheckTool() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="pc-city" className="text-zinc-300">
-                  Ville quebecoise
+                  Ville au Québec
                 </Label>
                 <Select value={city} onValueChange={setCity} disabled={checking}>
                   <SelectTrigger id="pc-city" className="w-full">
@@ -167,29 +172,30 @@ export function PositionCheckTool() {
             <Button
               type="submit"
               disabled={checking || !url.trim() || !keyword.trim()}
-              className="w-full bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold"
+              className="w-full min-h-11 h-auto whitespace-normal active:scale-[0.97] bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold"
             >
               {checking ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Verification sur Google.ca...
+                  Vérification en cours…
                 </>
               ) : (
                 <>
                   <Search className="h-4 w-4 mr-2" />
-                  Verifier ma position gratuitement
+                  Vérifier ma position
                 </>
               )}
             </Button>
-            <p className="text-center text-xs text-zinc-500">
-              Aucune inscription. Resultat geolocalise au Quebec en 30 secondes.
+            <p className="text-center text-xs text-zinc-400">
+              Gratuit, sans inscription. Résultats naturels en français.
             </p>
+            {error && <p role="alert" className="text-center text-sm text-red-300">{error}</p>}
           </form>
         </CardContent>
       </Card>
 
       {result && (
-        <div className="mt-6 space-y-5">
+        <div className="mt-6 space-y-5 [overflow-wrap:anywhere]" role="status">
           {/* Bloc resultat principal */}
           <Card
             className={
@@ -204,7 +210,7 @@ export function PositionCheckTool() {
                   <div className="flex items-center justify-center gap-2 text-emerald-400 mb-2">
                     <CheckCircle2 className="h-5 w-5" />
                     <span className="text-sm font-medium uppercase tracking-wide">
-                      Trouve sur Google.ca
+                      Position observée
                     </span>
                   </div>
                   <div className="text-6xl font-bold text-emerald-400 tabular-nums leading-none mb-3">
@@ -215,13 +221,13 @@ export function PositionCheckTool() {
                     <span className="font-mono text-emerald-300">
                       {result.checked_domain}
                     </span>{" "}
-                    est <strong>#{result.position}</strong> sur Google.ca a{" "}
+                    est <strong>#{result.position}</strong> sur Google à{" "}
                     <strong>{resultCity}</strong> pour{" "}
                     <span className="text-zinc-100">« {result.keyword} »</span>.
                   </p>
                   {result.matched_url && (
-                    <p className="mt-2 text-xs text-zinc-500 break-all">
-                      Page classee : {result.matched_url}
+                    <p className="mt-2 text-xs text-zinc-400 break-all">
+                      Page trouvée<br />{result.matched_url}
                     </p>
                   )}
                 </>
@@ -230,7 +236,7 @@ export function PositionCheckTool() {
                   <div className="flex items-center justify-center gap-2 text-amber-400 mb-2">
                     <XCircle className="h-5 w-5" />
                     <span className="text-sm font-medium uppercase tracking-wide">
-                      Hors du top 100
+                      {result.total_results ? "Domaine non trouvé" : "Aucun résultat à analyser"}
                     </span>
                   </div>
                   <p className="text-zinc-200 text-base">
@@ -238,17 +244,19 @@ export function PositionCheckTool() {
                     <span className="font-mono text-amber-300">
                       {result.checked_domain}
                     </span>{" "}
-                    n&apos;apparait pas dans le top 100 sur Google.ca a{" "}
-                    <strong>{resultCity}</strong> pour{" "}
-                    <span className="text-zinc-100">« {result.keyword} »</span>.
+                    ne figure pas dans les résultats reçus pour « {result.keyword} » à{" "}
+                    <strong>{resultCity}</strong>.
                   </p>
                   <p className="mt-2 text-sm text-zinc-400">
-                    Il y a du travail, mais c&apos;est exactement ce que Gridar
-                    corrige : contenu, structure et suivi quotidien pour te faire
-                    grimper.
+                    {result.total_results
+                      ? "Ton site peut apparaître plus loin. Vérifie le domaine saisi et la page dans Search Console."
+                      : "Ce relevé ne permet pas de déterminer ta position. Réessaie plus tard."}
                   </p>
                 </>
               )}
+              <p className="mt-3 text-sm text-zinc-300">
+                Résultats naturels examinés <strong>{result.total_results}</strong>
+              </p>
             </CardContent>
           </Card>
 
@@ -259,9 +267,7 @@ export function PositionCheckTool() {
                 <div className="flex items-center gap-2 mb-3 text-zinc-200">
                   <Trophy className="h-4 w-4 text-emerald-400" />
                   <h3 className="text-sm font-semibold uppercase tracking-wide">
-                    {result.found
-                      ? `Le top 3 a ${resultCity}`
-                      : `Le top 3 qui te devance a ${resultCity}`}
+                    Premiers résultats à {resultCity}
                   </h3>
                 </div>
                 <div className="space-y-2">
@@ -277,7 +283,7 @@ export function PositionCheckTool() {
                         <p className="truncate text-sm text-zinc-100">
                           {row.title || row.domain}
                         </p>
-                        <p className="truncate text-xs text-zinc-500 font-mono">
+                        <p className="truncate text-xs text-zinc-400 font-mono">
                           {row.domain}
                         </p>
                       </div>
@@ -294,29 +300,23 @@ export function PositionCheckTool() {
               <div className="flex items-center justify-center gap-2 text-zinc-100">
                 <Gauge className="h-5 w-5 text-emerald-400" />
                 <h3 className="text-lg font-semibold">
-                  Passe du check ponctuel au suivi serieux
+                  Quel changement vérifier ensuite ?
                 </h3>
               </div>
               <p className="text-sm text-zinc-400 max-w-xl mx-auto">
-                Une position, c&apos;est une photo. Pour savoir si tu montes ou tu
-                descends, il faut la suivre dans le temps. Gridar audite ton site
-                au complet et suit tes positions Google.ca chaque jour.
+                Note la page et la requête. Refais la même recherche dans une semaine
+                pour comparer les deux résultats.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link href="/audit" className="sm:w-auto w-full">
-                  <Button className="w-full bg-white text-zinc-950 hover:bg-zinc-200 font-semibold">
-                    Audit SEO complet gratuit
+                <Button asChild className="active:scale-[0.97] bg-white text-zinc-950 hover:bg-zinc-200 font-semibold">
+                  <Link href="/audit">
+                    Audit SEO gratuit
                     <ArrowRight className="h-4 w-4 ml-2" />
-                  </Button>
-                </Link>
-                <Link href="/login" className="sm:w-auto w-full">
-                  <Button
-                    variant="outline"
-                    className="w-full border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
-                  >
-                    Essayer le suivi quotidien automatique
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="active:scale-[0.97] border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10">
+                  <Link href="/login">Ouvrir Gridar</Link>
+                </Button>
               </div>
             </CardContent>
           </Card>

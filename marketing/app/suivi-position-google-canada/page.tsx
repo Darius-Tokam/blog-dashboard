@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { method, worksheet, average, csv } from "@/lib/position-guides";
 import { PositionCheckTool } from "@/components/PositionCheckTool";
 import { Button } from "@/components/ui/button";
 import {
   MapPin,
-  Gift,
-  Zap,
   Globe,
   CalendarClock,
   ArrowRight,
@@ -15,96 +14,66 @@ import {
 
 const PAGE_URL = "https://www.gridar.app/suivi-position-google-canada";
 
+const title = "Suivi de position Google au Canada | Outil gratuit Gridar";
+const description = "Vérifie quelle page de ton site se classe sur Google dans dix villes du Québec. Compare ton rang local à tes données au Canada avec un tableau gratuit.";
+
 export const metadata: Metadata = {
-  title: { absolute: "Suivi position Google Canada gratuit | Gridar" },
-  description:
-    "Verifie tes positions Google.ca en temps reel, gratuitement, geolocalise par ville quebecoise. Suivi position Google Canada, resultat en 30 secondes.",
+  title: { absolute: title },
+  description,
   alternates: { canonical: PAGE_URL },
   openGraph: {
-    title: "Suivi position Google Canada gratuit et geolocalise au Quebec",
-    description:
-      "Entre ton URL, ton mot-cle et ta ville quebecoise : recois ton rang exact sur Google.ca en 30 secondes. Gratuit, sans inscription.",
-    url: PAGE_URL,
-    type: "website",
-    siteName: "Gridar",
-    locale: "fr_CA",
+    title, description, url: PAGE_URL, type: "website", siteName: "Gridar", locale: "fr_CA",
   },
+  twitter: { card: "summary_large_image", title, description },
   robots: { index: true, follow: true },
 };
 
-// FAQ source de verite : sert a la fois a la section visible et au JSON-LD FAQPage.
-const FAQ_ITEMS: { question: string; answer: string }[] = [
+const FAQ_ITEMS = [
   {
-    question: "Comment verifier ma position sur Google au Canada ?",
-    answer:
-      "Entre ton adresse web, ton mot-cle et ta ville quebecoise dans l'outil plus haut, puis clique sur Verifier. On interroge Google.ca geolocalise a ta ville et on te renvoie ton rang exact en une trentaine de secondes. Aucune inscription requise, et tu vois aussi le top 3 qui occupe les premieres places.",
+    question: "Comment suivre ma position Google pour tout le Canada ?",
+    answer: "Dans Search Console, sélectionne le pays Canada et le type de recherche Web. Filtre par requête puis ouvre Pages. Compare deux périodes de même durée avec le même appareil. Le vérificateur de cette page mesure une ville à la fois.",
   },
   {
-    question: "Pourquoi ma position change selon la ville ?",
-    answer:
-      "Google personnalise ses resultats selon la proximite. Une entreprise pres de la personne qui cherche a plus de chances d'apparaitre en tete. On peut donc etre premier a Montreal et absent a Quebec pour le meme mot-cle. Un suivi credible doit toujours preciser la ville, sinon la donnee ne veut rien dire.",
+    question: "Quelles villes puis-je vérifier gratuitement ?",
+    answer: "Montréal, Québec, Gatineau, Laval, Longueuil, Sherbrooke, Trois-Rivières, Saguenay, Lévis et Terrebonne. La vérification ponctuelle ne demande ni compte ni carte de crédit. Des limites de fréquence s’appliquent.",
   },
   {
-    question: "C'est vraiment gratuit ?",
-    answer:
-      "Oui. Le check ponctuel de position est 100% gratuit et ne demande ni courriel ni carte de credit. Tu peux l'utiliser autant de fois que tu veux. Le suivi automatique quotidien, lui, fait partie de l'abonnement Gridar, mais rien ne t'oblige a passer a la version payante pour un check ponctuel.",
+    question: "Est-ce que mon classement dans Google Maps est inclus ?",
+    answer: "Gridar examine les résultats naturels du Web. Les annonces et les fiches du bloc de résultats sur la carte sont exclues du classement affiché ici.",
   },
   {
-    question: "Quelle est la difference entre Google.ca et Google.com ?",
-    answer:
-      "Google.ca est la version canadienne : elle privilegie les resultats pertinents au Canada et en francais pour le Quebec. Google.com penche vers un contexte americain et anglophone. Ta clientele quebecoise cherche presque toujours sur Google.ca, donc c'est le bon domaine a suivre. Notre outil interroge Google.ca par defaut.",
+    question: "Pourquoi mon site est-il introuvable pour un mot-clé ?",
+    answer: "Seuls les résultats reçus sont vérifiés. Si ton site est absent de ces résultats, vérifie le domaine saisi, y compris le sous-domaine, puis inspecte l’URL dans Search Console pour connaître son état d’indexation.",
   },
   {
-    question: "A quelle frequence devrais-je verifier mes positions ?",
-    answer:
-      "Un check ponctuel de temps en temps te donne une idee, mais les positions bougent chaque jour. Pour reagir vite quand une page decroche, un suivi quotidien automatique est ideal. Si tu le fais a la main, une verification par semaine au minimum est un bon depart.",
-  },
-  {
-    question:
-      "Est-ce que Semrush ou Ahrefs geolocalisent au niveau de la ville au Quebec ?",
-    answer:
-      "Rarement, et jamais avec la finesse d'un outil concu pour le marche quebecois. Ces plateformes internationales suivent surtout au niveau du pays et sous-estiment le volume de recherche en francais quebecois. Gridar a ete bati pour le Quebec d'abord, avec une geolocalisation par ville quebecoise.",
+    question: "À quelle fréquence faut-il refaire la mesure ?",
+    answer: "Pour repérer une tendance, conserve la même ville et la même requête d’une semaine à l’autre. Gridar peut réutiliser une mesure pendant dix minutes pour une vérification identique.",
   },
 ];
 
-const BENEFITS: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  text: string;
-}[] = [
+const BENEFITS = [
   {
     icon: MapPin,
-    title: "Geolocalise par ville QC",
-    text: "Choisis Montreal, Quebec, Gatineau ou Saguenay et obtiens le rang exact a cet endroit, pas une moyenne nationale floue.",
-  },
-  {
-    icon: Gift,
-    title: "Gratuit, sans inscription",
-    text: "Aucun courriel, aucune carte de credit. Entre ton URL et ton mot-cle, tu as ta position tout de suite.",
-  },
-  {
-    icon: Zap,
-    title: "En temps reel",
-    text: "On interroge Google.ca au moment ou tu cliques. Le rang affiche est celui d'aujourd'hui, pas une donnee vieille de trois semaines.",
+    title: "Un rang par ville",
+    text: "La recherche est configurée en français au Canada pour la ville choisie. Deux personnes peuvent voir des résultats différents.",
   },
   {
     icon: Globe,
-    title: "Specifique a Google.ca",
-    text: "Pays regle sur le Canada, langue francaise. Tu vois ce que ta clientele quebecoise voit vraiment quand elle cherche.",
+    title: "La page trouvée",
+    text: "Gridar cherche la première page de ton domaine dans les résultats naturels. Vérifie si c’est bien celle que tu veux faire connaître.",
   },
   {
     icon: CalendarClock,
-    title: "Suivi quotidien automatise",
-    text: "Passe du check ponctuel au suivi automatique : un instantane par jour, des alertes des qu'une page decroche.",
+    title: "Une comparaison dans le temps",
+    text: "Note la date, la ville et la page dans le tableau. À la prochaine mesure, tu sauras si la même page a gagné des places.",
   },
 ];
 
 const serviceJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "Suivi de position Google Canada",
-  description:
-    "Verification et suivi des positions sur Google.ca, geolocalise par ville quebecoise, pour les PME du Quebec. Check ponctuel gratuit et suivi quotidien automatique.",
+  name: "Suivi de position Google au Canada",
+  description,
   url: PAGE_URL,
   serviceType: "Suivi de positionnement SEO local",
   provider: {
@@ -114,7 +83,7 @@ const serviceJsonLd = {
   },
   areaServed: {
     "@type": "AdministrativeArea",
-    name: "Quebec, Canada",
+    name: "Québec, Canada",
   },
 };
 
@@ -143,7 +112,7 @@ export default function SuiviPositionGoogleCanadaPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      <MarketingHeader trail="Suivi position Google" />
+      <MarketingHeader trail="Suivi de position" />
 
 
       <main className="relative z-10">
@@ -151,46 +120,35 @@ export default function SuiviPositionGoogleCanadaPage() {
         <section className="max-w-4xl mx-auto px-4 md:px-6 pt-14 pb-8 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/[0.06] px-3 py-1 text-xs text-emerald-300">
             <MapPin className="h-3.5 w-3.5" />
-            Outil gratuit, geolocalise au Quebec
+            Outil gratuit pour 10 villes du Québec
           </span>
           <h1 className="mt-5 text-3xl md:text-5xl font-bold tracking-tight text-zinc-50">
-            Suivi position Google Canada : verifie ton rang Google.ca gratuitement
+            Suivi de position Google au Canada
           </h1>
           <p className="mt-5 text-lg md:text-xl text-zinc-300 max-w-2xl mx-auto">
-            Verifiez vos positions Google.ca en temps reel, 100% gratuit,
-            resultats geolocalises Quebec en 30 secondes.
+            Où apparaît ton site quand un client cherche ton service ? Entre ton domaine,
+            le mot-clé et une ville du Québec pour trouver la page classée et les premiers résultats.
           </p>
-          <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
-            <Button
-              asChild
-              size="lg"
-              className="bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold"
-            >
-              <a href="#outil">
-                Verifier ma position maintenant
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </a>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-white/15 text-zinc-200 hover:bg-white/5"
-            >
-              <Link href="/audit">Faire un audit SEO complet</Link>
-            </Button>
-          </div>
         </section>
 
         {/* 2. L'OUTIL interactif */}
         <section id="outil" className="scroll-mt-24 px-4 md:px-6 pb-4">
           <PositionCheckTool />
+          <noscript>
+            <p className="mx-auto max-w-2xl text-center">Active JavaScript pour vérifier une ville ou utilise le tableau ci-dessous.</p>
+          </noscript>
+          <p className="mt-5 text-center text-sm text-zinc-300">
+            Tu cibles tout le pays ?{" "}
+            <Link className="inline-block text-emerald-300 underline underline-offset-4 transition-transform active:scale-[0.97] focus-visible:ring-2" href={`/blog/${method}`}>
+              Suivre tes positions au Canada avec Search Console
+            </Link>
+          </p>
         </section>
 
         {/* 3. BENEFICES */}
         <section className="max-w-5xl mx-auto px-4 md:px-6 py-16">
           <h2 className="text-center text-2xl md:text-3xl font-bold text-zinc-50 mb-10">
-            Le seul verificateur de rang pense pour le Quebec
+            Comment lire ton résultat
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {BENEFITS.map((b) => {
@@ -226,113 +184,27 @@ export default function SuiviPositionGoogleCanadaPage() {
                        prose-strong:text-zinc-100
                        prose-a:text-emerald-400 prose-a:no-underline hover:prose-a:text-emerald-300 hover:prose-a:underline"
           >
-            <h2>Pourquoi ta position Google.ca varie selon la ville au Quebec</h2>
+            <h2>Une position à Montréal, une moyenne au Canada</h2>
             <p>
-              Google ne montre pas les memes resultats a une personne a Montreal
-              et a une personne a Saguenay, meme pour un mot-cle identique. Depuis
-              que la recherche locale s&apos;est generalisee, le moteur tient
-              compte de l&apos;endroit ou tu te trouves pour classer les commerces,
-              les services et meme les articles de blogue a saveur regionale. Un
-              plombier de Laval peut troner en premiere position chez lui et
-              disparaitre completement des resultats a Levis.
+              Imagine que ton atelier de vélo arrive en quatrième position à Montréal
+              pour « réparation vélo ». Search Console indique une moyenne de 9,2 pour la même
+              requête au Canada. La première mesure porte sur une recherche locale.
+              La seconde regroupe les impressions obtenues pendant la période choisie.
             </p>
             <p>
-              Cette variation vient du local pack, ces trois fiches avec une carte
-              qui apparaissent en haut de plusieurs recherches, et du signal de
-              proximite que Google applique aux resultats organiques. Plus ton
-              entreprise est pres de la personne qui cherche, plus tu as de chances
-              de ranker. C&apos;est une excellente nouvelle pour une PME
-              quebecoise : tu n&apos;as pas a battre le Canada au complet, juste ta
-              ville et ta region.
+              Avant de modifier la page, vérifie quelle URL reçoit les impressions.
+              Si Google affiche ta page d’accueil et que les tarifs sont sur une autre page,
+              ajoute un lien clair vers les tarifs depuis l’accueil.
+              Tu peux aussi <Link href={`/blog/${average}`}>refaire le calcul de la position moyenne</Link>.
+            </p>
+            <h2>Ton tableau de suivi des positions Google</h2>
+            <p>
+              <a href={csv} download>Télécharger le modèle CSV gratuit</a>.
+              Il contient deux semaines d’exemple fictif. Remplace les chiffres par les tiens
+              et garde les clics et impressions du Canada séparés du rang de chaque ville.
             </p>
             <p>
-              C&apos;est aussi pour ca qu&apos;un suivi de position credible doit
-              etre geolocalise. Verifier ton rang sans preciser la ville te donne
-              une moyenne floue qui ne correspond a la realite d&apos;aucun de tes
-              clients. Notre outil te laisse choisir Montreal, Quebec, Gatineau,
-              Laval, Longueuil, Sherbrooke, Trois-Rivieres ou Saguenay, et te
-              renvoie le classement reel a cet endroit precis.
-            </p>
-
-            <h2>
-              Suivi position Google Canada : comment lire Google.ca plutot que
-              Google.com
-            </h2>
-            <p>
-              Beaucoup d&apos;outils te montrent tes positions sur google.com, la
-              version americaine. Le probleme, c&apos;est que ta clientele
-              quebecoise, elle, tape ses recherches sur Google.ca, souvent en
-              francais, souvent depuis un appareil mobile situe au Quebec. Les deux
-              pages de resultats ne sont pas identiques : le domaine, la langue et
-              le pays changent le classement.
-            </p>
-            <p>
-              Un bon suivi interroge Google avec les bons parametres : pays regle
-              sur le Canada, langue francaise et une localisation a l&apos;echelle
-              de la ville. C&apos;est exactement ce que fait notre outil en
-              arriere-plan. Le rang que tu vois correspond a ce qu&apos;un vrai
-              client verrait en cherchant depuis ta ville, pas a une moyenne
-              mondiale ni a un resultat americain.
-            </p>
-            <p>
-              Lire la bonne page de resultats change tout quand vient le temps de
-              decider ou investir tes efforts. Un article qui plafonne en page deux
-              sur Google.com peut deja etre dans le top 5 sur Google.ca a
-              Trois-Rivieres. Sans la bonne lentille, tu passes a cote de tes vraies
-              victoires.
-            </p>
-
-            <h2>Pourquoi les outils generiques ratent le local quebecois</h2>
-            <p>
-              Semrush, Ahrefs et compagnie sont des outils remarquables, mais ils
-              ont ete concus pour un marche international. Leur suivi de position
-              fonctionne surtout au niveau du pays, parfois de la region, rarement
-              de la ville, et presque jamais avec la finesse necessaire pour
-              distinguer un quartier de Montreal d&apos;une banlieue de la
-              Rive-Sud. Leurs bases de donnees de mots-cles sous-estiment aussi le
-              volume de recherche en francais quebecois, ce qui fausse tes
-              priorites.
-            </p>
-            <p>
-              Resultat : tu paies cher un abonnement mensuel en dollars americains
-              pour des donnees qui ne refletent pas ton marche reel. Pour un
-              dentiste de Sherbrooke ou un garagiste de Terrebonne, savoir
-              qu&apos;on rank quelque part au Canada ne vaut rien. Ce qui compte,
-              c&apos;est le rang exact dans la ville d&apos;ou viennent les clients
-              qui poussent la porte.
-            </p>
-            <p>
-              Gridar part de l&apos;inverse. On a bati un outil pour le Quebec
-              d&apos;abord : lexique FR-CA, geolocalisation par ville quebecoise et
-              lecture de Google.ca par defaut. C&apos;est la difference entre un
-              tableau de bord qui te flatte et un tableau de bord qui te dit la
-              verite sur ton marche local.
-            </p>
-
-            <h2>Comment Gridar fait le suivi position Google Canada au quotidien</h2>
-            <p>
-              Le check gratuit sur cette page, c&apos;est la version ponctuelle :
-              une photo de ta position aujourd&apos;hui. Utile, mais une position
-              isolee ne dit pas si tu montes ou si tu recules. Pour ca, il faut
-              mesurer chaque jour et regarder la tendance.
-            </p>
-            <p>
-              Le suivi automatique de Gridar prend un instantane de tes mots-cles
-              chaque jour, ville par ville, sur Google.ca. Tu vois ta courbe
-              evoluer, tu recois une alerte quand une page decroche et tu
-              identifies les articles qui perdent du terrain avant qu&apos;ils
-              disparaissent des resultats. Branche ta Google Search Console et on
-              croise tes vraies impressions avec tes rangs pour prioriser les pages
-              a retravailler.
-            </p>
-            <p>
-              Concretement : tu commences gratuitement avec le check ponctuel
-              ci-dessus, puis tu passes au suivi quotidien quand tu veux garder
-              l&apos;oeil sur plusieurs mots-cles et plusieurs villes sans lever le
-              petit doigt. C&apos;est le meme moteur, geolocalise au Quebec, mais en
-              continu. Tu peux aussi lancer un{" "}
-              <Link href="/audit">audit SEO complet gratuit</Link> pour voir tout ce
-              qui joue sur tes positions.
+              <Link href={`/blog/${worksheet}`}>Voir comment remplir le tableau chaque semaine</Link>.
             </p>
           </article>
         </section>
@@ -340,7 +212,7 @@ export default function SuiviPositionGoogleCanadaPage() {
         {/* 5. FAQ */}
         <section className="max-w-3xl mx-auto px-4 md:px-6 pb-16">
           <h2 className="text-2xl md:text-3xl font-bold text-zinc-50 mb-8 text-center">
-            Questions frequentes sur le suivi position Google Canada
+            Questions sur le suivi de position
           </h2>
           <div className="space-y-3">
             {FAQ_ITEMS.map((item) => (
@@ -348,7 +220,7 @@ export default function SuiviPositionGoogleCanadaPage() {
                 key={item.question}
                 className="group rounded-xl border border-white/10 bg-white/[0.02] p-5"
               >
-                <summary className="cursor-pointer list-none font-semibold text-zinc-100 flex items-center justify-between gap-4">
+                <summary className="cursor-pointer transition-transform active:scale-[0.97] focus-visible:ring-2 list-none font-semibold text-zinc-100 flex items-center justify-between gap-4">
                   {item.question}
                   <span className="text-emerald-400 transition-transform group-open:rotate-45 text-xl leading-none">
                     +
@@ -366,21 +238,20 @@ export default function SuiviPositionGoogleCanadaPage() {
         <section className="max-w-3xl mx-auto px-4 md:px-6 pb-20">
           <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/[0.08] to-transparent p-8 md:p-10 text-center">
             <h2 className="text-2xl md:text-3xl font-bold text-zinc-50">
-              Prends le controle de ton suivi position Google Canada
+              Quelle page améliorer en premier ?
             </h2>
             <p className="mt-4 text-zinc-300 max-w-xl mx-auto">
-              Commence par un audit SEO complet gratuit, puis active le suivi
-              quotidien automatique de tes positions Google.ca, ville par ville.
-              Concu et opere au Quebec.
+              Lance un audit gratuit pour repérer les problèmes techniques de ton site.
+              Garde ensuite la requête et la page à vérifier lors du prochain relevé.
             </p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 asChild
                 size="lg"
-                className="bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold"
+                className="active:scale-[0.97] bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold"
               >
                 <Link href="/audit">
-                  Audit SEO complet gratuit
+                  Audit SEO gratuit
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </Link>
               </Button>
@@ -388,9 +259,9 @@ export default function SuiviPositionGoogleCanadaPage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
+                className="active:scale-[0.97] border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10 hover:text-emerald-200"
               >
-                <Link href="/login">Essayer le suivi quotidien automatique</Link>
+                <Link href="/login">Ouvrir Gridar</Link>
               </Button>
             </div>
           </div>
