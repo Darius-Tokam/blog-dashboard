@@ -225,6 +225,11 @@ export default function LogicielReferencementAutomatiquePage() {
 
       <h2>Faire tourner le logiciel depuis un agent IA</h2>
       <p>
+        Si les prix et les zones desservies changent souvent, désignez la personne qui
+        les vérifiera avant publication. Cet <Link href="/seo-automatique-quebec">exemple de
+        validation d’un brouillon SEO</Link> suit le cas d’une entreprise de déneigement à Lévis.
+      </p>
+      <p>
         Les mêmes fonctions sont exposées par un connecteur MCP, ce qui permet à ChatGPT ou
         à Claude de déclencher un audit, de lire vos positions ou de générer un article
         depuis une conversation. C&apos;est la forme d&apos;automatisation la plus utile

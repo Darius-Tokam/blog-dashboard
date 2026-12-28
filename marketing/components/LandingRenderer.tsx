@@ -225,7 +225,12 @@ export function LandingRenderer({
       {/* Live tool - an audit/position landing runs its real widget here so the
           page delivers the function it promises, not just a description. */}
       {tool && (
-        <section className="relative z-10 max-w-4xl mx-auto px-6 pb-8">
+        <section id="outil" className="relative z-10 max-w-4xl mx-auto px-6 pb-8 scroll-mt-16">
+          <noscript>
+            <p className="text-center text-zinc-300 mb-4">
+              Active JavaScript pour utiliser l’outil. Les exemples ci-dessous restent accessibles.
+            </p>
+          </noscript>
           {tool === "audit" ? (
             <AuditWidget />
           ) : tool === "position" ? (
@@ -258,7 +263,7 @@ export function LandingRenderer({
 
       {/* Value props */}
       {landing.value_props?.length > 0 && (
-        <section className="relative z-10 max-w-6xl mx-auto px-6 py-14 border-t border-white/5">
+        <section id="etapes" className="relative z-10 max-w-6xl mx-auto px-6 py-14 border-t border-white/5 scroll-mt-16">
           <div
             className={`grid gap-4 ${
               landing.value_props.length >= 4
@@ -312,7 +317,7 @@ export function LandingRenderer({
                 key={i}
                 className="group border border-white/10 rounded-xl px-5 py-4 hover:border-white/20 motion-safe:transition-all motion-safe:duration-200 [&_summary::-webkit-details-marker]:hidden"
               >
-                <summary className="cursor-pointer flex items-start justify-between gap-4 font-semibold">
+                <summary className="cursor-pointer flex items-start justify-between gap-4 font-semibold rounded focus-visible:ring-2 focus-visible:ring-emerald-300 motion-safe:transition-transform active:scale-[0.97]">
                   <span>{item.question}</span>
                   <ArrowRight className="h-4 w-4 text-zinc-500 motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-90 mt-1 shrink-0" />
                 </summary>

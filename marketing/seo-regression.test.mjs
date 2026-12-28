@@ -3,6 +3,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchBlogPosts } from './lib/blog-api.ts';
 import { marketingHref } from './lib/marketing-href.ts';
+import { cents, compareCosts } from './lib/seo-budget.ts';
+import { editions, reviewedLanding } from './lib/canada-landings.ts';
+
+test('Canadian costs keep retained work and report both savings and extra costs', () => {
+  const lines = ['400', '130', '30', '50'].map((amount,i) => ({amount, remove:i===1 || i===2}));
+  assert.deepEqual(compareCosts(lines,'89,99'), {current:61000,removed:16000,next:53999,delta:7001,annual:84012});
+  lines[1].remove = false;
+  assert.equal(compareCosts(lines,'89.99').delta, -5999);
+  assert.equal(compareCosts(lines,'30').delta, 0);
+  assert.equal(compareCosts([{amount:'0', remove:false}],'0').annual, 0);
+  assert.equal(cents('9,3'),930);
+  for (const v of ['-1','1.003','1.2,3','', '12e3', 'NaN', '10000000', '1 000']) {
+    assert.equal(compareCosts(lines,v),null);
+    assert.equal(compareCosts([{amount:v,remove:true}],'20'),null);
+  }
+});
+
+test('reviewed landing pages respect CMS updates and retain their original URLs', () => {
+  assert.equal(reviewedLanding(null),null);
+  assert.equal(editions.size,8);
+  assert.equal(new Set([...editions.values()].map(e=>e.h1)).size,8);
+  for (const [slug, edit] of editions) {
+    const source = Object.freeze({slug, language:'fr', updated_at:edit.revision, title:'Original', schema_jsonld:{'@type':'Service'}});
+    const draft = reviewedLanding(source);
+    assert.equal(draft.slug, slug);
+    assert.equal(draft.title, edit.title);
+    assert.equal(draft.faq.length, edit.questions.length);
+    assert.deepEqual(draft.schema_jsonld, {});
+    assert.ok(draft.body_markdown.includes('](/'));
+    for(const patch of [{slug:'elsewhere'}, {language:'en'}, {updated_at:'2027-02-01'}]){
+      const newer = {...source, ...patch};
+      assert.equal(reviewedLanding(newer), newer);
+    }
+  }
+});
 import { method, worksheet, average, positionGuide, checker, csv } from './lib/position-guides.ts';
 
 test('three distinct Canada guides preserve the source and link to the checker', async () => {

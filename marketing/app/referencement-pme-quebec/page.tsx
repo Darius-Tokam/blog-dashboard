@@ -235,6 +235,11 @@ export default function ReferencementPmeQuebecPage() {
         mot-clé, les écarts face aux concurrents et votre visibilité dans les réponses des
         IA, qui devient un canal de découverte réel pour les entreprises locales.
       </p>
+      <p>
+        Si votre temps est limité, essayez cette <Link href="/logiciel-seo-pme-quebec">routine
+        SEO d’une heure par semaine</Link>. Pour un service à domicile, vérifiez aussi
+        <Link href="/logiciel-seo-local-quebec"> comment comparer deux villes sans confondre la carte et le site</Link>.
+      </p>
     </SeoLanding>
   );
 }

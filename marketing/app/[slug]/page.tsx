@@ -15,6 +15,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { LandingRenderer } from "@/components/LandingRenderer";
 import { getLanding, listLandings } from "@/lib/landing-api";
+import { reviewedLanding } from "@/lib/canada-landings";
 
 const SITE_BASE = "https://www.gridar.app";
 
@@ -23,7 +24,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const landing = await getLanding(slug);
+    const landing = reviewedLanding(await getLanding(slug));
     if (!landing) return { title: "Page introuvable" };
     const canonical = `${SITE_BASE}/${landing.slug}`;
     return {
@@ -72,7 +73,7 @@ export const dynamicParams = true;
 
 export default async function CatchAllLandingPage({ params }: Props) {
   const { slug } = await params;
-  const landing = await getLanding(slug);
+  const landing = reviewedLanding(await getLanding(slug));
   if (!landing) {
     notFound();
   }
