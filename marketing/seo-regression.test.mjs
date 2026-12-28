@@ -26,6 +26,7 @@ test('writing quotes compare one published article including time in CAD cents',
 import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
 import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';
+import { firstRepair, frenchChecks } from './lib/audit-lesson.ts';
 import { markets, rankNote, rankSample } from './lib/canada-rank.ts';
 import { keywordResult, keepPair, keywordNote } from './lib/keyword-review.ts';
 
@@ -170,6 +171,15 @@ test('homepage checker sends only the hostname and explains unsupported inputs',
   }
 });
 
+test('the Québec lesson prioritizes missing text over editorial lengths and never invents a fault', () => {
+  const fixture = (failures) => ({ checks: Object.keys(frenchChecks).map(key => ({ key, passed: !failures.includes(key) })) });
+  assert.equal(firstRepair(fixture(['title_longueur','h1_present','h1_unique'])), frenchChecks.h1_present);
+  assert.match(firstRepair(fixture(['h1_present','h1_unique'])).finding, /non détecté/);
+  assert.equal(firstRepair(fixture(['meta_description_longueur','meta_description_presente'])), frenchChecks.meta_description_presente);
+  assert.match(firstRepair(fixture([])).advice, /Search Console/);
+  for (const key of Object.keys(frenchChecks)) assert.equal(firstRepair(fixture([key])), frenchChecks[key]);
+});
+
 test('homepage score is tied to the eight checks and keeps real zeros distinct from errors', () => {
   const domain = 'gridar.app';
   const checks = ['title_present','title_longueur','meta_description_presente','meta_description_longueur','h1_present','h1_unique','hierarchie','donnees_structurees'];
@@ -179,6 +189,8 @@ test('homepage score is tied to the eight checks and keeps real zeros distinct f
   assert.equal(r.score,0);
   assert.equal(r.checks.length,8);
   assert.equal(r.next.key,'title_present');
+  assert.deepEqual(Object.keys(frenchChecks).sort(), [...checks].sort());
+  assert.equal(firstRepair(r), frenchChecks.title_present);
   assert.match(actionPlan(r),/gridar.app/);
   assert.throws(()=>checkReport({...payload,onpage:null},domain));
   assert.throws(()=>checkReport(payload,'example.ca'));

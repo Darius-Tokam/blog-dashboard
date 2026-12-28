@@ -8,6 +8,7 @@ import { positionGuide } from "@/lib/position-guides";
 import { editorialDate } from "@/lib/editorial-dates";
 import { writingGuide } from "@/lib/article-brief";
 import { ArticleBrief } from "@/components/ArticleBrief";
+import { AuditLesson } from "@/components/tools/AuditLesson";
 import { localGuide } from "@/lib/local-seo";
 import { LocalComparison } from "@/components/LocalComparison";
 import ReactMarkdown from "react-markdown";
@@ -274,11 +275,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                      prose-table:text-sm prose-th:text-zinc-200 prose-th:font-semibold prose-th:bg-white/5 prose-th:border-white/10 prose-td:border-white/10
                      prose-blockquote:border-l-emerald-400/50 prose-blockquote:text-zinc-300"
         >
-          {post.slug === "audit-seo-gratuit-quebec-ce-que-ca-revele" && (
-            <Link href="/audit" className="not-prose mb-6 inline-flex items-center gap-2 rounded-lg bg-emerald-300 px-4 py-3 font-medium text-zinc-950 transition-transform active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
-              Lancer l’audit gratuit de mon site <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          )}
+          {post.slug === "audit-seo-gratuit-quebec-ce-que-ca-revele" && <AuditLesson />}
           {post.slug === writingGuide && <ArticleBrief />}
           {post.slug === localGuide && <LocalComparison />}
           <ReactMarkdown
