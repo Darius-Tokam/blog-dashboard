@@ -151,6 +151,10 @@ export default function ToolsHubPage() {
           Commence par un audit si tu ignores quelle page corriger. Pour une recherche précise,
           vérifie ton classement local ou compare les sites qui apparaissent déjà.
         </p>
+        <a href="/en/tools" lang="en-CA" hrefLang="en-CA"
+           className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
+          Choose an SEO tool in English <ArrowRight size={16} aria-hidden="true" />
+        </a>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
