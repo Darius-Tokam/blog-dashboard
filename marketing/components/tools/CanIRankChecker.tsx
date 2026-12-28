@@ -1,341 +1,195 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Target,
-  Loader2,
-  ArrowRight,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  Zap,
-} from "lucide-react";
-import { GridarMark } from "@/components/GridarMark";
-import { toast } from "sonner";
-import { EmailGate } from "@/components/tools/EmailGate";
+import { ArrowRight, Download, Loader2, Target } from "lucide-react";
 import { ToolImageHero } from "@/components/tools/ToolImageHero";
+import { checkedHost } from "@/lib/homepage-check";
+import { keepPair, keywordNote, keywordResult, type KeywordReading } from "@/lib/keyword-review";
 
-const API_BASE = "";
+const action = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 active:scale-[.97] motion-safe:transition-transform";
 
-type Factor = {
-  name: string;
-  score: number;
-  // Le fait mesure derriere la note. Chaque score doit pouvoir se justifier :
-  // c'est la difference avec la version precedente, ou les cinq facteurs
-  // etaient produits par un modele a partir de trois champs texte.
-  evidence?: string;
-};
-
-type QuickWin = {
-  title: string;
-  description: string;
-};
-
-type Competitor = {
-  domain: string;
-  // Le rang REEL dans les resultats de recherche. Il n'y a plus d'"authority" :
-  // Serper n'expose aucune donnee de liens, et l'ancienne version demandait au
-  // modele d'inventer ce score sur des domaines qu'il inventait aussi.
-  position: number;
-  title?: string;
-};
-
-type CanIRankResult = {
-  domain: string;
-  keyword: string;
-  overall_score: number;
-  verdict: "Facile" | "Possible" | "Difficile" | "Tres difficile";
-  factors: Factor[];
-  quick_wins: QuickWin[];
-  top_competitors: Competitor[];
-  // Position actuelle du site sur ce mot-cle, ou null s'il est absent du top 10.
-  current_position: number | null;
-  methodologie?: string;
-};
-
-function getScoreColor(s: number) {
-  if (s >= 70) return "text-emerald-400";
-  if (s >= 40) return "text-amber-400";
-  return "text-red-400";
-}
-
-function getVerdictBadge(verdict: string) {
-  switch (verdict) {
-    case "Facile":
-      return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
-    case "Possible":
-      return "bg-amber-500/15 text-amber-400 border-amber-500/30";
-    case "Difficile":
-      return "bg-orange-500/15 text-orange-400 border-orange-500/30";
-    case "Tres difficile":
-      return "bg-red-500/15 text-red-400 border-red-500/30";
-    default:
-      return "bg-zinc-800 text-zinc-400 border-zinc-700";
-  }
+function Reading({ item }: { item: KeywordReading }) {
+  return (
+    <article className="min-w-0 rounded-2xl border border-white/15 bg-zinc-900/60 p-5 [overflow-wrap:anywhere]">
+      <h3 className="text-xl font-medium text-white">{item.keyword}</h3>
+      <p className="mt-3 text-sm text-zinc-300">Indice de préparation</p>
+      <p className="mt-1 text-4xl font-medium tabular-nums text-emerald-300">{item.score}<span className="text-lg text-zinc-300">/100</span></p>
+      <dl className="my-5 divide-y divide-white/10 text-sm">
+        <div className="flex flex-wrap justify-between gap-2 py-3">
+          <dt>Rang du domaine</dt><dd>{item.position ? "#" + item.position : "Non observé"}</dd>
+        </div>
+        <div className="flex flex-wrap justify-between gap-2 py-3">
+          <dt>Champs avec les termes</dt><dd>{item.relevance / 25} sur 4</dd>
+        </div>
+        <div className="flex flex-wrap justify-between gap-2 py-3">
+          <dt>Technique de l’accueil</dt><dd>{item.technical === null ? "Non mesurée" : item.technical + "/100"}</dd>
+        </div>
+      </dl>
+      <details>
+        <summary className="min-h-11 cursor-pointer rounded py-3 text-sm font-semibold text-emerald-300 focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform">Premiers résultats reçus ({item.entries.length})</summary>
+        <ul className="mt-3 space-y-3 text-sm">
+        {item.entries.map(e => (
+          <li key={e.position} className="flex items-start gap-3">
+            <span className="shrink-0 whitespace-nowrap text-emerald-300 tabular-nums">#{e.position}</span>
+            <div className="min-w-0"><span className="font-medium text-white">{e.domain}</span>
+              {e.title && <p className="mt-0.5 leading-relaxed text-zinc-300">{e.title}</p>}
+            </div>
+          </li>
+        ))}
+        </ul>
+      </details>
+      {item.suggestions.length > 0 && (
+        <details className="mt-2">
+          <summary className="min-h-11 cursor-pointer rounded py-3 text-sm font-semibold text-emerald-300 focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform">Pistes proposées par l’IA à vérifier</summary>
+          {item.suggestions.map((suggestion, i) => (
+            <p key={i} className="mt-3 text-sm text-zinc-300">
+              <strong className="block text-white">{suggestion.title}</strong>{suggestion.description}
+            </p>
+          ))}
+        </details>
+      )}
+    </article>
+  );
 }
 
 export function CanIRankChecker() {
   const [domain, setDomain] = useState("");
   const [keyword, setKeyword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<CanIRankResult | null>(null);
+  const [error, setError] = useState("");
+  const [items, setItems] = useState<KeywordReading[]>([]);
+  const input = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const comparing = items.length > 0 && items[0].domain === checkedHost(domain);
 
-  const runAnalysis = async (e: React.FormEvent) => {
+  async function runAnalysis(e: React.FormEvent) {
     e.preventDefault();
-    if (!domain.trim() || !keyword.trim()) return;
+    if (loading) return;
+    const host = checkedHost(domain);
+    const query = keyword.trim().replace(/\s+/g, " ");
+    if (!host || !query) {
+      setError("Entre un domaine sans chemin, comme exemple.ca, et une expression à tester.");
+      return;
+    }
+    setError("");
     setLoading(true);
-    setResult(null);
     try {
-      const res = await fetch(`${API_BASE}/api/public/can-i-rank/`, {
+      const res = await fetch("/api/public/can-i-rank/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ domain: domain.trim(), keyword: keyword.trim() }),
+        body: JSON.stringify({ domain: host, keyword: query }),
+        signal: AbortSignal.timeout(60000),
       });
       if (!res.ok) {
-        throw new Error("Analyse impossible pour le moment.");
+        setError(res.status === 429
+          ? "Limite de recherches atteinte. Réessaie plus tard."
+          : "Analyse indisponible. Vérifie le domaine et réessaie dans quelques minutes.");
+        return;
       }
-      const data = await res.json();
-      setResult(data);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erreur");
+      const next = keywordResult(await res.json(), host, query);
+      if (!next) {
+        setError("Les résultats reçus ne permettent pas de vérifier cette recherche. Réessaie plus tard.");
+        return;
+      }
+      setItems(previous => keepPair(previous, next));
+      requestAnimationFrame(() => heading.current?.focus());
+    } catch {
+      setError("Le service n’a pas répondu. Vérifie ta connexion et réessaie.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
     <>
       <ToolImageHero
         imageSrc="/hero-canirank.webp"
         exampleLink
-        title="Ton site peut-il gagner des places sur ce mot-clé ?"
-        subtitle="Entre ton domaine et une recherche précise. Compare ton rang observé et les termes de ta page d’accueil aux premiers résultats Google."
+        title="Quelle est la difficulté de ce mot-clé pour ton site ?"
+        subtitle="Vérifie où apparaît ton domaine sur Google au Canada en français. Essaie ensuite une autre expression pour comparer les deux résultats."
       >
-      <Card className="mb-8">
-        <CardContent className="p-4">
-          <form onSubmit={runAnalysis} className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="domain">Ton domaine</Label>
-                <Input
-                  id="domain"
-                  placeholder="tondomaine.com"
-                  value={domain}
-                  onChange={(e) => setDomain(e.target.value)}
-                  disabled={loading}
-                  required
-                />
+        <Card className="mb-8">
+          <CardContent className="p-4">
+            <form onSubmit={runAnalysis} className="flex flex-col gap-4 text-left" aria-busy={loading}>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="domain">Ton domaine</Label>
+                  <Input id="domain" placeholder="exemple.ca" autoCapitalize="none" className="min-h-11"
+                    value={domain} onChange={e => setDomain(e.target.value)} disabled={loading} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="keyword">Mot-clé à tester</Label>
+                  <Input id="keyword" ref={input} placeholder="réparation de bottes" maxLength={120} className="min-h-11"
+                    value={keyword} onChange={e => setKeyword(e.target.value)} disabled={loading} required />
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="keyword">Mot-clé à tester</Label>
-                <Input
-                  id="keyword"
-                  placeholder="réparation bottes Sherbrooke"
-                  value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
-                  disabled={loading}
-                  required
-                />
-              </div>
-            </div>
-            <Button
-              type="submit"
-              disabled={loading || !domain.trim() || !keyword.trim()}
-              className="min-h-11 h-auto whitespace-normal active:scale-[.97] motion-reduce:transition-none bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold w-full sm:w-auto self-end mt-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Analyse en cours...
-                </>
-              ) : (
-                <>
-                  <Target className="h-4 w-4 mr-2" />
-                  Analyser gratuitement
-                </>
-              )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+              <Button type="submit" disabled={loading || !domain.trim() || !keyword.trim()}
+                className={action + " h-auto w-full whitespace-normal bg-emerald-500 font-semibold text-zinc-950 hover:bg-emerald-400"}>
+                {loading ? <Loader2 aria-hidden className="size-4 motion-safe:animate-spin" /> : <Target aria-hidden className="size-4" />}
+                {loading ? "Analyse en cours…" : comparing ? "Analyser et comparer" : "Analyser gratuitement"}
+              </Button>
+              {error && <p role="alert" className="text-sm text-rose-200">{error}</p>}
+            </form>
+          </CardContent>
+        </Card>
       </ToolImageHero>
-
-      <div className="max-w-3xl mx-auto px-4 pb-16 pt-8">
-      {loading && (
-        <div className="flex justify-center py-8">
-          <Loader2 className="h-8 w-8 text-emerald-400 animate-spin" />
-        </div>
-      )}
-
-      {result && (
-        <div className="space-y-6">
-          <Card className="border-emerald-500/30 bg-emerald-500/[0.04]">
-            <CardContent className="p-6 md:p-8 flex flex-col md:flex-row items-center gap-8">
-              <div className="relative flex items-center justify-center shrink-0">
-                <svg className="w-32 h-32 transform -rotate-90">
-                  <circle
-                    cx="64"
-                    cy="64"
-                    r="56"
-                    stroke="currentColor"
-                    strokeWidth="8"
-                    fill="transparent"
-                    className="text-zinc-800"
-                  />
-                  <circle
-                    cx="64"
-                    cy="64"
-                    r="56"
-                    stroke="currentColor"
-                    strokeWidth="8"
-                    fill="transparent"
-                    strokeDasharray={2 * Math.PI * 56}
-                    strokeDashoffset={2 * Math.PI * 56 * (1 - result.overall_score / 100)}
-                    className={`${getScoreColor(result.overall_score)} transition-all duration-1000`}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className={`text-3xl font-bold tabular-nums ${getScoreColor(result.overall_score)}`}>
-                    {result.overall_score}
-                  </span>
-                  <span className="text-xs text-zinc-500">/100</span>
-                </div>
-              </div>
-              <div className="text-center md:text-left space-y-3">
-                <h2 className="text-xl font-bold text-zinc-100">Score de probabilite</h2>
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getVerdictBadge(result.verdict)}`}>
-                  Verdict: {result.verdict}
-                </span>
-                <p className="text-sm text-zinc-400">
-                  Position de <strong>{result.domain}</strong> sur{" "}
-                  <strong>&quot;{result.keyword}&quot;</strong> :{" "}
-                  {result.current_position
-                    ? `actuellement #${result.current_position}`
-                    : "absent des 10 premiers resultats"}
-                  .
-                </p>
-                {/* Plus de "temps estime" : il n'avait aucune base. Un delai
-                    de positionnement dependrait de donnees de liens dont on ne
-                    dispose pas. */}
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="border-white/10 bg-white/[0.02]">
-              <CardContent className="p-5">
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-200 mb-4">
-                  Facteurs de ranking
-                </h3>
-                <div className="space-y-4">
-                  {(result.factors || []).map((factor, i) => (
-                    <div key={i} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-zinc-300">{factor.name}</span>
-                        <span className={getScoreColor(factor.score)}>{factor.score}/100</span>
-                      </div>
-                      <div className="w-full bg-zinc-800 rounded-full h-1.5">
-                        <div
-                          className="bg-emerald-500 h-1.5 rounded-full transition-all duration-500"
-                          style={{ width: `${Math.min(100, factor.score)}%` }}
-                        />
-                      </div>
-                      {factor.evidence && (
-                        <p className="text-[11px] leading-relaxed text-zinc-500">
-                          {factor.evidence}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                {result.methodologie && (
-                  <p className="mt-5 border-t border-white/5 pt-4 text-[11px] leading-relaxed text-zinc-500">
-                    {result.methodologie}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="border-white/10 bg-white/[0.02]">
-              <CardContent className="p-5">
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-200 mb-4 flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-amber-400" />
-                  Gains rapides
-                </h3>
-                <div className="space-y-3">
-                  {(result.quick_wins || []).map((qw, i) => (
-                    <div key={i} className="flex items-start gap-3 bg-white/[0.02] p-3 rounded-md border border-white/5">
-                      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-[10px] font-bold text-emerald-400 mt-0.5">
-                        {i + 1}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-medium text-zinc-200">{qw.title}</h4>
-                        <p className="text-xs text-zinc-400 mt-0.5">{qw.description}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+      {items.length > 0 && (
+        <section aria-labelledby="comparaison" className="mx-auto max-w-5xl px-5 py-12">
+          <h2 ref={heading} id="comparaison" tabIndex={-1}
+            className="scroll-mt-24 text-2xl font-medium text-white [overflow-wrap:anywhere] focus-visible:outline-emerald-300">
+            {items.length === 2 ? "Deux recherches pour " : "Résultat pour "}{items[0].domain}
+          </h2>
+          <p className="mt-3 max-w-2xl leading-relaxed text-zinc-300">
+            {items.length === 2 && items[0].score === items[1].score
+              ? "Les notes sont identiques. Ouvre les premiers résultats de chaque recherche. Privilégie celle où les titres décrivent ce que ta page permet de faire."
+              : "Plus la note est haute, plus les signaux mesurés sont favorables. Compare aussi les titres pour voir si les pages qui ressortent proposent le même service que toi."}
+          </p>
+          <div className={"mt-6 grid gap-5 " + (items.length === 2 ? "md:grid-cols-2" : "")}>
+            {items.map(item => <Reading key={item.keyword} item={item} />)}
           </div>
-
-          <Card className="border-white/10 bg-white/[0.02]">
-            <CardContent className="p-5">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-200 mb-4">
-                Qui occupe la page aujourd&apos;hui
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                {(result.top_competitors || []).map((comp, i) => (
-                  <div key={i} className="flex items-center justify-between p-3 rounded border border-white/5 bg-zinc-900/50">
-                    <span className="text-sm text-zinc-300 truncate mr-2">{comp.domain}</span>
-                    <span className="text-xs font-mono px-2 py-0.5 bg-zinc-800 rounded text-emerald-400">
-                      #{comp.position}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <EmailGate
-            headline="Recois le plan d'action complet pour ranker sur ce mot-cle"
-            bulletPoints={[
-              "Analyse detaillee de 50+ facteurs de ranking",
-              "Plan de contenu sur mesure",
-              "Strategie de backlinks recommandee",
-              "Calendrier d'execution mois par mois"
-            ]}
-            domain={result.domain}
-            tool="can_i_rank"
-          />
-
-          <Card className="border-emerald-500/20 bg-emerald-500/[0.03]">
-            <CardContent className="p-6 text-center space-y-3">
-              <div className="flex items-center justify-center gap-2">
-                <GridarMark className="h-5 w-5 text-emerald-400" />
-                <h3 className="text-lg font-semibold text-zinc-100">
-                  Besoin d'aide pour depasser ces concurrents?
-                </h3>
-              </div>
-              <p className="text-sm text-zinc-400 max-w-lg mx-auto">
-                Gridar cree le plan et execute la strategie pour toi. Nous construisons l'autorite de ton domaine et ton contenu mois apres mois.
-              </p>
-              <Link href="/login">
-                <Button className="bg-white text-zinc-950 hover:bg-zinc-200 font-semibold">
-                  Creer mon projet Gridar
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </div>
+          {items.some(item => item.position === null) && (
+            <p className="mt-5 text-sm leading-relaxed text-zinc-300">
+              « Non observé » signifie que ton domaine ne figure pas dans les résultats reçus. Sa position exacte reste inconnue.
+            </p>
+          )}
+          {items.length === 2 && (items[0].technical === null) !== (items[1].technical === null) && (
+            <p className="mt-3 text-sm text-amber-200">Une mesure technique manque. Les deux indices utilisent des poids différents. Compare les rangs et les titres en priorité.</p>
+          )}
+          <p className="mt-5 text-sm leading-relaxed text-zinc-300">
+            Cette page garde les deux dernières expressions distinctes pour le même domaine. Télécharge le relevé avant de changer de site ou de fermer la page.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button type="button" disabled={loading} className={action + " h-auto whitespace-normal bg-emerald-400 text-zinc-950 hover:bg-emerald-300"}
+              onClick={() => {
+                setDomain(items[0].domain);
+                setKeyword("");
+                setError("");
+                input.current?.focus();
+              }}>
+              Tester une autre expression
+            </Button>
+            <a className={action + " border border-white/20 hover:bg-white/5"} download="gridar-mots-cles.txt"
+              href={"data:text/plain;charset=utf-8," + encodeURIComponent(keywordNote(items))}>
+              <Download aria-hidden className="size-4" /> Télécharger le relevé
+            </a>
+          </div>
+          <div className="mt-8 border-t border-white/15 pt-5">
+            <h3 className="text-xl font-medium text-white">Quelle page améliorer ?</h3>
+            <p className="mt-2 max-w-2xl leading-relaxed text-zinc-300">
+              Filtre la requête dans Search Console et ouvre l’onglet Pages. Si une fiche de service reçoit déjà les impressions, vérifie son contenu avant de modifier l’accueil.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <Link href="/audit" className={action + " text-emerald-300 hover:underline"}>Auditer l’accueil <ArrowRight aria-hidden className="size-4" /></Link>
+              <Link href="/login" className={action + " text-emerald-300 hover:underline"}>Suivre mon site dans Gridar <ArrowRight aria-hidden className="size-4" /></Link>
+            </div>
+          </div>
+        </section>
       )}
-      </div>
     </>
   );
 }
