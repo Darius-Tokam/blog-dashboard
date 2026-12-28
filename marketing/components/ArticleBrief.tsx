@@ -46,10 +46,19 @@ export function ArticleBrief() {
 
   return (
     <section id="consigne" aria-labelledby="titre-consigne" className="not-prose mb-9 scroll-mt-20 rounded-2xl border border-emerald-400/25 bg-zinc-900 p-4 sm:p-6">
-      <noscript><style>{"#consigne { display:none }"}</style></noscript>
       <p className="text-xs font-mono uppercase tracking-wider text-emerald-300">Aide à la rédaction</p>
       <h2 id="titre-consigne" className="mt-2 text-2xl font-semibold leading-tight tracking-tight">Prépare ta consigne pour l’IA</h2>
-      <p className="mt-2 text-sm leading-relaxed text-zinc-300">Pars d’une question de client. Tu obtiendras un texte à copier dans ton générateur d’articles. Tes réponses restent dans cet onglet.</p>
+      <noscript>
+        <style>{"#consigne form, #consigne .brief-intro { display: none }"}</style>
+        <p className="mt-3 text-sm leading-relaxed text-zinc-300">Copie ce modèle et remplace les passages entre crochets avant de le donner à ton outil de rédaction.</p>
+        <div className="mt-4 select-text space-y-3 rounded-xl border border-white/10 bg-zinc-950 p-4 text-sm leading-relaxed">
+          <p>Rédige un article en français pour un lecteur au Québec. Utilise le [tutoiement ou vouvoiement].</p>
+          <p>Ma question est [question du client].</p>
+          <p>Faits vérifiés [conditions, limites et prochaine étape].</p>
+          <p>Réponds dès le premier paragraphe. Appuie-toi uniquement sur les faits fournis. Signale ce qui reste à vérifier.</p>
+        </div>
+      </noscript>
+      <p className="brief-intro mt-2 text-sm leading-relaxed text-zinc-300">Pars d’une question de client. Tu obtiendras un texte à copier dans ton générateur d’articles. Tes réponses restent dans cet onglet.</p>
       <form className="mt-5" onSubmit={e => {
         e.preventDefault();
         const result = articleBrief(question, facts, voice);
