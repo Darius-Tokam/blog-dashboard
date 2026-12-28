@@ -10,6 +10,24 @@ import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
 import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';
 
+test('only the revised diagnostic guides get a new editorial date', async () => {
+  const { editorialDate } = await import('./lib/editorial-dates.ts');
+  for (const path of [
+    '/blog/audit-seo-automatique-ce-quun-scan-detecte-et-ce-quil-te-laisse-sur-les-bras',
+    '/blog/audit-seo-gratuit-au-quebec-par-ou-commencer-sans-payer-un-sou',
+    '/blog/faire-un-audit-seo-gratuit-de-ton-site-au-quebec-par-ou-commencer',
+    '/blog/erreurs-seo-frequentes-pme-quebecoises-comment-les-corriger',
+    '/blog/declin-de-contenu-seo-reperer-une-page-qui-decroche-avant-de-la-perdre',
+    '/blog/cannibalisation-de-mots-cles-quand-tes-propres-pages-se-nuisent',
+    '/blog/google-search-console-le-guide-du-debutant-pour-enfin-comprendre-tes-donnees',
+    '/blog/seo-bilingue-au-quebec-le-hreflang-qui-evite-que-google-melange-tes-versions',
+  ]) {
+    assert.equal(editorialDate(path, '2026-07-01'), '2026-12-28');
+    assert.equal(editorialDate(path, '2026-07-01', '2027-01-10T08:00:00Z'), '2027-01-10');
+  }
+  assert.equal(editorialDate('/blog/hreflang-pour-site-bilingue-au-canada-servir-la-bonne-langue-a-google', '2026-07-01'), undefined);
+});
+
 test('the publisher stays separate from individual and team bylines', async () => {
   const { creditedAuthor } = await import('./lib/blog-api.ts');
   for (const label of ['API', 'Admin', '  API ', '', null, undefined]) {
