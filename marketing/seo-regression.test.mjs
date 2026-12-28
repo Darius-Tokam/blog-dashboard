@@ -10,6 +10,41 @@ import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
 import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';
 import { markets, rankNote, rankSample } from './lib/canada-rank.ts';
+import { keywordResult, keepPair, keywordNote } from './lib/keyword-review.ts';
+
+test('A keyword comparison keeps two distinct expressions on the same site without guessing a missing rank', () => {
+  const payload = {domain:'velo.ca',keyword:'vélo',overall_score:30,current_position:null,
+    factors:[{score:0,evidence:'Absent des 10 premiers resultats'},{score:75},{score:30}],
+    top_competitors:[{domain:'cycles.ca',position:1,title:'Atelier'}]};
+  const a = keywordResult(payload,'velo.ca','Vélo');
+  assert.ok(a);
+  const b = keywordResult({...payload, keyword:'roues', current_position:7, overall_score:62,
+    factors:[{score:64},{score:75}]} ,'velo.ca','roues');
+  assert.ok(b);
+  assert.deepEqual(keepPair([a], b), [a,b]);
+  assert.deepEqual(keepPair([a,b], b), [a,b]);
+  const c = {...b, keyword:'vélos rouges'};
+  assert.deepEqual(keepPair([a,b], c), [b,c]);
+  assert.deepEqual(keepPair([a,b], {...c,domain:'ailleurs.ca'}), [{...c,domain:'ailleurs.ca'}]);
+  const note = keywordNote([a,b]);
+  assert.match(note,/vélo.*30\/100.*non observé/);
+  assert.match(note,/roues.*62\/100.*#7/);
+  assert.match(note,/cycles.ca/);
+  assert.doesNotMatch(note,/10 premiers|probabilité|undefined/);
+  assert.equal(b.technical,null);
+  assert.equal(keywordResult({...payload,factors:[{score:0},{score:51}]},'velo.ca','vélo'),null);
+  const example = keywordResult({...payload,quick_wins:[{title:'Vérifier',description:'Le prix du service'}]},'velo.ca','vélo');
+  assert.match(keywordNote([example]), /Piste à vérifier .*Le prix du service/);
+});
+
+test('Reject a wrong cache hit or empty and malformed search results', () => {
+  const item = {domain:'velo.ca',keyword:'roues',overall_score:40,current_position:null,
+    factors:[{score:0},{score:75}], top_competitors:[{domain:'other.ca',position:1}]};
+  for (const override of [{domain:'other.ca'}, {keyword:'roués'}, {factors:[]}, {current_position:0},
+    {overall_score:101}, {top_competitors:[]}, {top_competitors:[{position:0,domain:'other.ca'}]}]) {
+    assert.equal(keywordResult({...item,...override}, 'velo.ca', 'roues'),null);
+  }
+});
 
 test('Canadian rank snapshots preserve position gaps and only match the requested location and domain', () => {
   const row = {domain: 'shop.ca', url: 'https://www.shop.ca/repairs', position: 3, title: 'Bike repair'};
