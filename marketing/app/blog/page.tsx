@@ -92,6 +92,9 @@ export default async function BlogIndexPage() {
               <a href="#articles" className={`inline-flex gap-2 items-center mt-4 py-2 text-sm font-medium text-emerald-300 hover:text-emerald-200 ${action}`}>
                 Parcourir les articles <ArrowDown className="size-4" aria-hidden="true" />
               </a>
+              <a href="/seo" className="mt-1 flex min-h-11 w-fit items-center rounded text-sm text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
+                Débuter en SEO avec un exemple
+              </a>
             </div>
             <div className="rounded-2xl border border-emerald-400/20 bg-zinc-900/50 px-5 md:px-7">
               <h2 className="pt-5 pb-3 text-xs uppercase font-mono tracking-wider text-emerald-300">Exemple · Un atelier à Lévis</h2>

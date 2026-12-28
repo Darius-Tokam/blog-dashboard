@@ -138,6 +138,15 @@ test('homepage score is tied to the eight checks and keeps real zeros distinct f
   assert.equal(checkReport(payload,domain).next,undefined);
 });
 
+test('Canadian SEO beginner example uses two distinct top threes from the same study', () => {
+  const sample = JSON.parse(readFileSync('lib/canada.json', 'utf8')).find(r => r.key === 'tools');
+  assert.equal(sample.fr, 'outils seo canada');
+  assert.equal(sample.en, 'seo tools canada');
+  assert.equal(sample.ff.length, 3);
+  assert.equal(sample.ee.length, 3);
+  assert.equal(new Set([...sample.ff, ...sample.ee]).size, 6);
+});
+
 test('Canadian search study matches the 48 downloadable observations', () => {
   const rows = JSON.parse(readFileSync('lib/canada.json', 'utf8'));
   const file = readFileSync('public/gridar-canada-2026-12-28.csv', 'utf8');

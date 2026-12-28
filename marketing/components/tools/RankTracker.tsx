@@ -113,6 +113,7 @@ export function RankTracker({ fr }: { fr: boolean }) {
         <div className="mt-6 flex flex-wrap gap-x-6 border-t border-white/10 pt-5 text-sm">
           <a className={link} href={fr ? "/suivi-position-google-canada" : "/tools/google-rank-checker-canada"}>{t("Check your Google rank in Canada now", "Vérifier une position par ville")}</a>
           <a className={link} href="/tools">{t("More SEO tools in French", "Tous les outils SEO")}</a>
+          <a className={link} href={fr ? "/seo" : "/en/seo"}>{t("Learn how search works", "Comprendre le référencement naturel")}</a>
           {!fr && <a className={link} href="/seo-checker">Check your homepage SEO</a>}
           <a className={link} href={fr ? "/seo-bilingue-canada" : "/canadian-seo"}>
             {t("Canadian SEO study of 48 French and English searches", "Étude de 48 recherches Google en français et en anglais au Canada")}
