@@ -8,12 +8,15 @@ import { positionGuide } from "@/lib/position-guides";
 import { editorialDate } from "@/lib/editorial-dates";
 import { writingGuide } from "@/lib/article-brief";
 import { ArticleBrief } from "@/components/ArticleBrief";
+import { localGuide } from "@/lib/local-seo";
+import { LocalComparison } from "@/components/LocalComparison";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import {
   ArrowLeft,
   ArrowRight,
+  Building2,
   Clock,
   PenLine,
   User,
@@ -21,7 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { GridarMark } from "@/components/GridarMark";
 import { ReadingProgress } from "@/components/ReadingProgress";
-import { fetchBlogPost, fetchBlogPosts, readingTime } from "@/lib/blog-api";
+import { creditedAuthor, fetchBlogPost, fetchBlogPosts, readingTime } from "@/lib/blog-api";
 
 export const revalidate = 3600;
 
@@ -41,10 +44,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const raw = await fetchBlogPost(slug);
   if (!raw) return { title: "Article introuvable" };
   const post = positionGuide(raw);
+  const author = creditedAuthor(post.author);
 
   return {
     title: post.title,
     description: post.excerpt,
+    authors: author ? [{ name: author.name }] : null,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
@@ -53,7 +58,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: `https://www.gridar.app/blog/${post.slug}`,
       publishedTime: post.published_at || undefined,
       modifiedTime: editorialDate(`/blog/${post.slug}`, post.published_at, post.updated_at),
-      authors: post.author ? [post.author] : undefined,
+      authors: author ? [author.name] : undefined,
       images: post.cover_image ? [{ url: post.cover_image }] : undefined,
       locale: "fr_CA",
     },
@@ -141,6 +146,8 @@ export default async function BlogPostPage({ params }: PageProps) {
   const idx = allPosts.findIndex((p) => p.slug === post.slug);
   const prev = idx > 0 ? allPosts[idx - 1] : undefined;
   const next = idx >= 0 && idx < allPosts.length - 1 ? allPosts[idx + 1] : undefined;
+  const author = creditedAuthor(post.author);
+  const CreditIcon = author?.["@type"] === "Person" ? User : Building2;
 
   const articleLd = {
     "@context": "https://schema.org",
@@ -149,9 +156,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     description: post.excerpt,
     datePublished: post.published_at,
     dateModified: revised,
-    author: post.author
-      ? { "@type": "Person", name: post.author }
-      : { "@type": "Organization", name: "Arivex Studio" },
+    author,
     publisher: {
       "@type": "Organization",
       name: "Arivex Studio",
@@ -236,14 +241,12 @@ export default async function BlogPostPage({ params }: PageProps) {
             </p>
           )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-400">
-            {post.author && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
-                  <User className="h-3 w-3" />
-                </span>
-                {post.author}
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                <CreditIcon aria-hidden className="h-3 w-3" />
               </span>
-            )}
+              {author?.name ?? "Publié par " + articleLd.publisher.name}
+            </span>
             {revised ? (
               <time dateTime={revised}>Mis à jour le {formatDate(revised)}</time>
             ) : post.published_at && <span>{formatDate(post.published_at)}</span>}
@@ -277,6 +280,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </Link>
           )}
           {post.slug === writingGuide && <ArticleBrief />}
+          {post.slug === localGuide && <LocalComparison />}
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeRaw]}
@@ -324,25 +328,22 @@ export default async function BlogPostPage({ params }: PageProps) {
 
       <footer className="border-t border-white/5">
         <div className="max-w-3xl mx-auto px-4 md:px-6 py-12 space-y-12">
-          {post.author && (
-            <div className="rounded-2xl border border-white/10 bg-zinc-900/40 p-6 flex items-start gap-4">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300 shrink-0">
-                <User className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-xs uppercase tracking-wider text-zinc-500 mb-1 font-mono">
-                  Ecrit par
-                </div>
-                <div className="font-semibold text-zinc-100 mb-1">
-                  {post.author}
-                </div>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Fondateur d&apos;Arivex Studio et de Gridar. Solo founder base a
-                  Saint-Hyacinthe, QC. Specialiste SEO bilingue FR-CA.
-                </p>
-              </div>
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/40 p-6 flex items-start gap-4">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300 shrink-0">
+              <CreditIcon aria-hidden className="h-5 w-5" />
             </div>
-          )}
+            <div>
+              <div className="text-xs uppercase tracking-wider text-zinc-400 mb-1 font-mono">
+                {author ? "Écrit par" : "Publié par"}
+              </div>
+              <div className="font-semibold text-zinc-100 mb-1">
+                {author?.name ?? articleLd.publisher.name}
+              </div>
+              <p className="text-sm text-zinc-400 leading-relaxed">
+                {author ? "Publié par Arivex Studio sur le blogue de Gridar." : "Blogue de Gridar, Québec, Canada."}
+              </p>
+            </div>
+          </div>
 
           <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-8 text-center relative overflow-hidden">
             <div className="relative">
