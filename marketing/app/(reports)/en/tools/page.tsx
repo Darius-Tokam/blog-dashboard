@@ -121,6 +121,7 @@ export default function Page() {
       <section id="compare" className="hero-reveal scroll-mt-6 border-t border-white/10 pt-10">
         <h2 style={serif} className={heading}>What each tool can tell you</h2>
         <p className="mt-3 max-w-2xl leading-7 text-zinc-300">All six checks are free. For indexing and click history, you need access to the site’s Search Console data.</p>
+        <a className={link + " mt-1"} href="/tools/local-seo">Run a local SEO check for one business location <ArrowUpRight className="size-4 shrink-0" aria-hidden /></a>
         <div className="mt-7 grid gap-4 md:grid-cols-2">
           {tools.map(({id, name, icon: Icon, provider, input, steps, limit, href, action}) => (
             <article key={id} id={id} tabIndex={-1} className="hero-reveal flex scroll-mt-6 flex-col rounded-2xl border border-white/10 bg-white/[.03] p-5 focus-visible:outline-emerald-300 target:border-emerald-300 sm:p-7">

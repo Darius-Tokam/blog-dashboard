@@ -9,7 +9,23 @@ import { test } from "node:test";
 const require = createRequire(import.meta.url);
 const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools"];
+const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo"];
+
+test("local SEO in Canada is discoverable and readable without scripts", () => {
+  const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const url = "https://www.gridar.app/tools/local-seo";
+  assert.equal(urls.filter(u => u.href === url).length, 1);
+  const html = page("tools/local-seo");
+  assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+  assert.match(html, /<main lang="en-CA"/);
+  assert.equal(html.match(/<h1\b/g)?.length, 1);
+  assert.match(html, /Fictional example/);
+  assert.match(html, /Call button clicks on the profile/);
+  assert.match(html, /href="\/tools\/google-rank-checker-canada"/);
+  for (const source of ["en/tools", "tools/keyword-rank-tracker"]) {
+    assert.ok(page(source).includes('href="/tools/local-seo"'), source);
+  }
+});
 
 test("the Canadian report has one public URL and a usable static example", () => {
   const url="https://www.gridar.app/rapport-seo-automatique";
