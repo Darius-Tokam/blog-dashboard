@@ -17,7 +17,7 @@ import { NextRequest, NextResponse } from "next/server";
  */
 // Only public marketing pages move to www. Authentication, callbacks,
 // reports and all Django requests must keep their origin.
-const MARKETING = /^\/(?:$|(?:blog|docs|tools)(?:\/|$)|(?:api-docs|audit|mcp|privacy|terms|sitemap\.xml|robots\.txt|llms\.txt)$|(?:audit-|calculateur-|gridar-|logiciel-|rapport-seo-|redaction-seo-|referencement-|seo-automatique-|suivi-position-)[a-z0-9-]+$)/;
+const MARKETING = /^\/(?:$|(?:blog|docs|tools)(?:\/|$)|(?:seo|en\/seo|api-docs|audit|mcp|privacy|terms|sitemap\.xml|robots\.txt|llms\.txt)$|(?:audit-|calculateur-|gridar-|logiciel-|rapport-seo-|redaction-seo-|referencement-|seo-automatique-|suivi-position-)[a-z0-9-]+$)/;
 
 export function proxy(request: NextRequest) {
   const url = new URL(request.url);
