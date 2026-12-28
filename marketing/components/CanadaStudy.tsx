@@ -92,6 +92,7 @@ export function CanadaStudy({ fr }: { fr: boolean }) {
               {t("Compare two Search Console exports", "Comparer deux exports Search Console")} <ArrowRight size={17} aria-hidden="true" className="shrink-0" />
             </a>
             {fr && <a href="/blog/audit-seo-gratuit-quebec-ce-que-ca-revele" className={action}>Lire le guide sur l’audit SEO gratuit</a>}
+            {!fr && <a href="/tools/google-rank-checker-canada" className={action}>Check your Google rank in Canada</a>}
             {!fr && <a href="/seo-checker" className={action}>Run a free homepage SEO check</a>}
           </div>
         </section>

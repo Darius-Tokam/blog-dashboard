@@ -29,7 +29,7 @@ import {
 // Keeps requests on gridar.app so /api/public/* stays same-origin.
 const API_BASE = "";
 
-// Villes quebecoises supportees par le backend (_resolve_qc_location).
+// Villes quebecoises supportees par le backend.
 // Les accents et la casse sont toleres cote serveur.
 const QC_CITIES = [
   "Montréal",
