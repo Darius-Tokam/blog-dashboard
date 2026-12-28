@@ -115,6 +115,7 @@ export function RankTracker({ fr }: { fr: boolean }) {
           <a className={link} href="/tools">{t("More SEO tools in French", "Tous les outils SEO")}</a>
           <a className={link} href={fr ? "/seo" : "/en/seo"}>{t("Learn how search works", "Comprendre le référencement naturel")}</a>
           {!fr && <a className={link} href="/seo-checker">Check your homepage SEO</a>}
+          {!fr && <a className={link} href="/tools/local-seo">Compare Business Profile clicks with local enquiries</a>}
           <a className={link} href={fr ? "/seo-bilingue-canada" : "/canadian-seo"}>
             {t("Canadian SEO study of 48 French and English searches", "Étude de 48 recherches Google en français et en anglais au Canada")}
           </a>

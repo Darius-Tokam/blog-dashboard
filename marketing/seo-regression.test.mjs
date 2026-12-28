@@ -127,6 +127,22 @@ test('the publisher stays separate from individual and team bylines', async () =
   }
 });
 
+test('Canadian local SEO tools keep English labels, changes and missing counts distinct', async () => {
+  const { compareLocal, localCsv, localNextCheck } = await import('./lib/local-seo.ts');
+  const rows = compareLocal([['3','4'],['0','7'],['',''],['10','7']], 'en');
+  const data = Papa.parse(localCsv(rows, 'en'), { delimiter: ',', skipEmptyLines: true }).data;
+  assert.deepEqual(data[0], ['Metric','Before','After','Change','Change (%)']);
+  assert.deepEqual(data[1], ['Call button clicks on the profile','3','4','1','33.3']);
+  assert.deepEqual(data[2].slice(1), ['0','7','7','']);
+  assert.deepEqual(data[3].slice(1), ['','','','']);
+  assert.deepEqual(data[4].slice(1), ['10','7','-3','-30']);
+  assert.match(localNextCheck(rows), /missed calls/);
+  assert.match(localNextCheck([null,null,null,rows[3]]), /profile/);
+  assert.match(localNextCheck([rows[0],null,null,null]), /enquiries/);
+  assert.throws(() => compareLocal([['','3'],['',''],['',''],['','']], 'en'), /Row 1/);
+  assert.throws(() => compareLocal([['',''],['',''],['',''],['','']], 'en'), /at least/);
+});
+
 test('local visibility compares counters independently, preserving missing values and zeros', async () => {
   const { compareLocal, localCsv } = await import('./lib/local-seo.ts');
   const result = compareLocal([['20','25'],['0','4'],['',''],['10','7']]);
