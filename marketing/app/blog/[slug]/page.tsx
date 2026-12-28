@@ -6,6 +6,8 @@ import { marketingHref } from "@/lib/marketing-href";
 import { withReadingNote } from "@/lib/reading-notes";
 import { positionGuide } from "@/lib/position-guides";
 import { editorialDate } from "@/lib/editorial-dates";
+import { writingGuide } from "@/lib/article-brief";
+import { ArticleBrief } from "@/components/ArticleBrief";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -274,6 +276,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               Lancer l’audit gratuit de mon site <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           )}
+          {post.slug === writingGuide && <ArticleBrief />}
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeRaw]}

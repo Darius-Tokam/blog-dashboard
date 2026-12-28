@@ -7,6 +7,7 @@ const revisions = new Map<string, string>([
   ["/blog", "2026-12-28"],
   ["/blog/audit-seo-automatique-ce-quun-scan-detecte-et-ce-quil-te-laisse-sur-les-bras", "2026-12-28"],
   ["/blog/audit-seo-gratuit-quebec-ce-que-ca-revele", "2026-12-28"],
+  ["/blog/generateur-articles-ia-en-francais-ce-quil-faut-verifier-avant-de-publier", "2026-12-28"],
   ["/blog/meilleur-outil-seo-au-quebec-comment-choisir-selon-ta-situation", "2026-12-28"],
   ["/blog/suivi-de-position-google-au-canada-ce-que-tu-mesures-vraiment", "2026-12-28"],
   ["/blog/suivi-de-position-google-au-canada-la-methode-fiable-pour-savoir-ou-tu-rankes-vraiment", "2026-12-28"],

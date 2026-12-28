@@ -10,6 +10,29 @@ import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
 import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';
 
+test('the French writing guide keeps its address and own revision date', async () => {
+  const { editorialDate } = await import('./lib/editorial-dates.ts');
+  const { writingGuide } = await import('./lib/article-brief.ts');
+  assert.equal(writingGuide, 'generateur-articles-ia-en-francais-ce-quil-faut-verifier-avant-de-publier');
+  assert.equal(editorialDate('/blog/' + writingGuide, '2026-08-18'), '2026-12-28');
+});
+
+test('the brief needs a question and evidence and keeps the actual facts separate', async () => {
+  const { articleBrief } = await import('./lib/article-brief.ts');
+  assert.equal(articleBrief(' ', 'Sur rendez-vous.', 'tu'), null);
+  assert.equal(articleBrief('Quand ?', '\n  ', 'vous'), null);
+  const text = articleBrief('  Quand livrez-vous ? ', '  Mardi\n  Jeudi  ', 'vous');
+  assert.ok(text.includes('Quand livrez-vous ?'));
+  assert.ok(text.includes('Mardi\nJeudi'));
+  assert.match(text, /vouvoiement/);
+  assert.match(text, /Québec/);
+  assert.match(text, /[Nn]’invente/);
+  assert.ok(!text.includes('tutoiement'));
+  const own = articleBrief('Où ?', 'À Alma.', 'tu');
+  assert.match(own, /tutoiement/);
+  assert.ok(!own.includes('Jeudi'));
+});
+
 test('homepage checker sends only the hostname and explains unsupported inputs', () => {
   assert.equal(checkedHost(' HTTPS://www.Gridar.app/ '), 'gridar.app');
   assert.equal(checkedHost('www.exemple.ca'), 'exemple.ca');
