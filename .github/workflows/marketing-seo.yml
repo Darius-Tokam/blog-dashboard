@@ -52,6 +52,16 @@ jobs:
             assert.match(html, /href="\/gridar-canada-2026-12-28.csv"/)
             assert.ok(html.includes('rel="canonical" href="https://www.gridar.app/' + slug + '"'))
           }
+          const home = readFileSync('.next/server/app/index.html', 'utf8')
+          assert.ok(home.match(/data-reveal="static"/g)?.length >= 40)
+          assert.doesNotMatch(home, /data-reveal="waiting"/)
+          assert.match(home, /<noscript>[\s\S]*?href="\/audit#exemple-rapport"/)
+          const guide = home.match(/<nav aria-label="Guides et outils SEO au Canada"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? ''
+          for (const url of ['/seo','/en/seo','/audit','/seo-checker','/suivi-position-google-canada','/tools/google-rank-checker-canada']) {
+            assert.ok(guide.includes('href="' + url + '"'), url)
+            assert.ok(readFileSync('.next/server/app' + url + '.html','utf8').includes('rel="canonical" href="https://www.gridar.app' + url + '"'))
+          }
+          assert.ok(readFileSync('.next/server/app/audit.html', 'utf8').includes('id="exemple-rapport"'))
           for (const path of ['seo', 'en/seo']) {
             const html = readFileSync('.next/server/app/' + path + '.html', 'utf8')
             assert.equal(html.match(/<h1\b/g)?.length, 1)
