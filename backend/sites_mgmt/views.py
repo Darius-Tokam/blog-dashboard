@@ -11867,17 +11867,6 @@ _QC_CITY_LOCATIONS = {
 _QC_DEFAULT_LOCATION = ('Quebec, Canada', 'Quebec')
 
 
-def _resolve_qc_location(raw_city: str):
-    """(location, label, key) for a user-typed QC city, or the province-wide
-    default. `key` is used in the cache key."""
-    key = _strip_accents(raw_city or '').strip().lower()
-    if key in _QC_CITY_LOCATIONS:
-        loc, label = _QC_CITY_LOCATIONS[key]
-        return loc, label, key
-    loc, label = _QC_DEFAULT_LOCATION
-    return loc, label, 'quebec-ca'
-
-
 def _result_host(link: str) -> str:
     """Registrable host of a SERP result URL: strip scheme, path and www."""
     h = (link or '').lower().strip()
@@ -12050,142 +12039,113 @@ def _gbp_diagnosis(domain: str, crawl: dict) -> dict:
     }
 
 
-def _serper_geo_organic(keyword: str, location: str, api_key: str, tries: int = 3):
-    """Largest organic result set from up to `tries` geolocated Serper calls,
-    plus an ok flag.
+_CANADA_CITIES = {
+    **_QC_CITY_LOCATIONS,
+    **{city.lower(): (f'{city}, {province}, Canada', city)
+       for city, province in (
+           ('Calgary', 'Alberta'), ('Edmonton', 'Alberta'),
+           ('Halifax', 'Nova Scotia'), ('Moncton', 'New Brunswick'),
+           ('Ottawa', 'Ontario'), ('Toronto', 'Ontario'),
+           ('Regina', 'Saskatchewan'), ('Saskatoon', 'Saskatchewan'),
+           ("St. John's", 'Newfoundland and Labrador'),
+           ('Charlottetown', 'Prince Edward Island'),
+           ('Vancouver', 'British Columbia'), ('Victoria', 'British Columbia'),
+           ('Winnipeg', 'Manitoba'),
+       )},
+}
 
-    Serper intermittently returns a TRUNCATED SERP (e.g. 3 results instead of
-    100). A single call then misses a genuinely-ranking site. Retrying while
-    the set looks short (<10) and keeping the largest response makes the check
-    a faithful read instead of noise. `ok` is True as soon as one call returns
-    200, so a real empty SERP is distinguishable from an API failure.
-    """
-    best, ok = [], False
-    for _ in range(tries):
-        try:
-            resp = serper_budget.post(
-                'search',
-                json={
-                    'q': keyword,
-                    'gl': 'ca',
-                    'hl': 'fr',
-                    'num': 100,
-                    'location': location,
-                },
-                timeout=15,
-            )
-        except serper_budget.BudgetError:
-            break
-        except Exception:
-            continue
-        if resp.status_code != 200:
-            continue
-        ok = True
-        org = (resp.json() or {}).get('organic') or []
-        if len(org) > len(best):
-            best = org
-        if len(org) >= 10:  # a healthy set; stop early
-            break
-    return best, ok
+
+def _organic_snapshot(keyword, location, language):
+    """One budgeted call at most. Cache the same SERP across checked domains."""
+    from django.utils import timezone
+    params = {'q': keyword, 'gl': 'ca', 'hl': language}
+    if location:
+        params['location'] = location
+    digest = hashlib.sha256(repr(sorted(params.items())).encode()).hexdigest()
+    key = f'public-poscheck:v2:{digest}'
+    snapshot = cache.get(key)
+    if snapshot is not None:
+        return snapshot
+    if not os.environ.get('SERPER_API_KEY') or not cache.add(key + ':busy', 1, 30):
+        return None
+    try:
+        response = serper_budget.post('search', json=params, timeout=15)
+        if response.status_code != 200:
+            return None
+        rows = response.json().get('organic')
+        if not isinstance(rows, list) or not rows:
+            return None
+        results = []
+        for row in rows:
+            link = row.get('link')
+            rank = row.get('position')
+            if not isinstance(link, str) or type(rank) is not int or rank < 1:
+                return None
+            url = urlparse(link)
+            if url.scheme not in ('https', 'http') or not url.hostname or url.username is not None:
+                return None
+            domain = url.hostname.removeprefix('www.')
+            results.append({'url': link, 'domain': domain, 'position': rank,
+                            'title': str(row.get('title') or '')})
+        if len({row['position'] for row in results}) != len(results):
+            return None
+        results.sort(key=lambda row: row['position'])
+        snapshot = (timezone.now().isoformat(), results)
+        cache.set(key, snapshot, timeout=600)
+        return snapshot
+    except (http_requests.RequestException, ValueError, AttributeError, TypeError):
+        return None
+    finally:
+        cache.delete(key + ':busy')
 
 
 class PublicPositionCheckView(APIView):
-    """POST /api/public/position-check/ {url, keyword, city}
-
-    Public lead-gen engine for the free "où je me classe sur Google" tool on
-    gridar.app. Given a URL, a keyword and a Quebec city, returns the site's
-    geolocated Google.ca organic rank (1-100) and the top-3 competitors that
-    show up for that keyword in that city.
-
-    No auth (public), throttled per IP, and cached 10 min per (host, keyword,
-    city) so repeated checks don't re-spend Serper credits.
-    """
-    # authentication_classes = [] kills DRF SessionAuthentication which would
-    # otherwise enforce its own CSRF check on this POST and 403 unauthenticated
-    # visitors. Same pattern as PublicAuditView.
+    """An organic search sample for Canada. Existing Québec forms default to French."""
     authentication_classes = []
-    permission_classes = []  # public
+    permission_classes = []
     throttle_classes = [PublicAuditThrottle]
 
     def post(self, request):
-        raw_url = (request.data.get('url') or '').strip()
-        keyword = (request.data.get('keyword') or '').strip()
-        raw_city = (request.data.get('city') or '').strip()
+        data = request.data
+        if not isinstance(data, dict) or any(not isinstance(data.get(k, ''), str)
+                                              for k in ('url', 'keyword', 'city', 'language')):
+            return Response({'error': 'invalid_request'}, status=400)
+        language = data.get('language', 'fr')
+        raw_city = data.get('city', '').strip()
+        keyword = data.get('keyword', '').strip()
+        host = _normalize_audit_domain(data.get('url', ''))
+        if (language not in ('fr', 'en') or not 1 <= len(keyword) <= 200
+                or not host or len(host) > 253 or not re.fullmatch(r'[\w.-]+', host)
+                or any(not label or len(label) > 63 or label.startswith('-') or label.endswith('-')
+                       for label in host.split('.')) or host.split('.')[-1].isdigit()):
+            return Response({'error': 'invalid_request'}, status=400)
+        city = _strip_accents(raw_city).lower()
+        if city == 'canada' or (not city and language == 'en'):
+            location, city_label = None, 'Canada'
+        elif not city:
+            location, city_label = _QC_DEFAULT_LOCATION
+        elif city in _CANADA_CITIES:
+            location, city_label = _CANADA_CITIES[city]
+        else:
+            return Response({'error': 'invalid_city'}, status=400)
 
-        if not raw_url:
-            return Response(
-                {'error': 'URL manquante. Ex: tondomaine.com'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if not keyword:
-            return Response(
-                {'error': 'Mot-cle manquant.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        host = _normalize_audit_domain(raw_url)
-        if not host:
-            return Response(
-                {'error': 'URL invalide. Ex: tondomaine.com'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        location, city_label, city_key = _resolve_qc_location(raw_city)
-
-        cache_key = f'public-poscheck:v1:{host}:{keyword.lower()}:{city_key}'
-        cached = cache.get(cache_key)
-        if cached:
-            return Response(cached)
-
-        api_key = os.environ.get('SERPER_API_KEY')
-        if not api_key:
-            return Response(
-                {'error': 'Verification temporairement indisponible, reessaie dans un instant.'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-
-        organic, ok = _serper_geo_organic(keyword, location, api_key)
-        if not ok:
-            return Response(
-                {'error': 'Verification temporairement indisponible, reessaie dans un instant.'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-
-        # Find the submitted site by EXACT host match (strip www) so a mere
-        # mention of the domain in another result's path never counts.
-        position = None
-        matched_url = ''
-        for idx, item in enumerate(organic):
-            link = item.get('link') or ''
-            if _result_host(link) == host:
-                position = item.get('position') or (idx + 1)
-                matched_url = link
-                break
-
-        top3 = []
-        for idx, item in enumerate(organic[:3]):
-            link = item.get('link') or ''
-            top3.append({
-                'position': item.get('position') or (idx + 1),
-                'domain': _result_host(link),
-                'url': link,
-                'title': item.get('title') or '',
-            })
-
-        payload = {
-            'found': position is not None,
-            'position': position,
+        snapshot = _organic_snapshot(keyword, location, language)
+        if snapshot is None:
+            return Response({'error': 'unavailable'}, status=503)
+        measured, results = snapshot
+        match = next((item for item in results if item['domain'] == host), None)
+        return Response({
+            'found': match is not None,
+            'position': match['position'] if match else None,
             'keyword': keyword,
             'city': city_label,
+            'language': language,
+            'checked_at': measured,
             'checked_domain': host,
-            'matched_url': matched_url,
-            'total_results': len(organic),
-            'top3': top3,
-        }
-
-        # Cache only successful reads (10 min) to cap Serper spend.
-        cache.set(cache_key, payload, timeout=600)
-        return Response(payload)
+            'matched_url': match['url'] if match else '',
+            'total_results': len(results),
+            'top3': [item for item in results if item['position'] <= 3],
+        })
 
 
 class PublicLeadCaptureView(APIView):

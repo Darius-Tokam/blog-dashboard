@@ -9,6 +9,21 @@ import { cents, compareCosts } from './lib/seo-budget.ts';
 import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
 import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';
+import { markets, rankNote, rankSample } from './lib/canada-rank.ts';
+
+test('Canadian rank snapshots preserve position gaps and only match the requested location and domain', () => {
+  const row = {domain: 'shop.ca', url: 'https://www.shop.ca/repairs', position: 3, title: 'Bike repair'};
+  const sample = {language: 'en', checked_domain: 'shop.ca', checked_at: '2026-12-28T13:10:00Z', city: 'Ottawa',
+    keyword: 'bikes', total_results: 2, found: true, matched_url: row.url, position: 3, top3: [row]};
+  const read = changes => rankSample({...sample, ...changes}, 'shop.ca', 'bikes', 'Ottawa');
+  assert.equal(new Set(markets).size, 17);
+  assert.match(rankNote(read({})), /shop.ca #3/);
+  for (const change of [{city:'Canada'}, {language:'fr'}, {total_results:0}, {position:2}, {keyword:'other'},
+    {matched_url:'https://other.ca/shop.ca'}, {top3:[row, row]}, {top3:[{...row,url:'javascript:alert(1)'}]}]) {
+    assert.equal(read(change), null);
+  }
+  assert.match(rankNote(read({found:false, matched_url:'', position:null, top3:[]})), /absent from this sample/);
+});
 
 test('only the revised diagnostic guides get a new editorial date', async () => {
   const { editorialDate } = await import('./lib/editorial-dates.ts');

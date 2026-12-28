@@ -20,7 +20,9 @@ const description = "Vérifie quelle page de ton site se classe sur Google dans 
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
-  alternates: { canonical: PAGE_URL },
+  alternates: { canonical: PAGE_URL, languages: {
+    "fr-CA": PAGE_URL, "en-CA": "https://www.gridar.app/tools/google-rank-checker-canada",
+  } },
   openGraph: {
     title, description, url: PAGE_URL, type: "website", siteName: "Gridar", locale: "fr_CA",
   },
@@ -129,6 +131,10 @@ export default function SuiviPositionGoogleCanadaPage() {
             Où apparaît ton site quand un client cherche ton service ? Entre ton domaine,
             le mot-clé et une ville du Québec pour trouver la page classée et les premiers résultats.
           </p>
+          <a href="/tools/google-rank-checker-canada" lang="en-CA" hrefLang="en-CA"
+            className="mt-2 inline-flex min-h-11 items-center rounded text-sm text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
+            Check English results across Canada
+          </a>
         </section>
 
         {/* 2. L'OUTIL interactif */}

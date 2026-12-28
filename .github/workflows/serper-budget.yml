@@ -39,5 +39,5 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: python -m pip install -r requirements.txt
       - run: python manage.py check
-      - run: python manage.py test sites_mgmt.tests_homepage_check sites_mgmt.tests_audit_public_score --noinput -v 2
+      - run: python manage.py test sites_mgmt.tests_public_rank sites_mgmt.tests_homepage_check sites_mgmt.tests_audit_public_score --noinput -v 2
       - run: python manage.py test sites_mgmt.tests_serper_budget sites_mgmt.tests_recherche_mots_cles sites_mgmt.tests_compare_mesures sites_mgmt.tests_decouverte_mots_cles sites_mgmt.tests_competitor_gap sites_mgmt.tests_analyser_page sites_mgmt.tests_api_budget --noinput -v 2

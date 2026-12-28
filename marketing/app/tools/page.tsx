@@ -101,6 +101,13 @@ const tools: ToolCard[] = [
     available: true,
   },
   {
+    title: "Google Rank Checker Canada",
+    description: "Vérifie ton rang en anglais au Canada ou dans l’une des 16 villes proposées et enregistre ton relevé daté.",
+    href: "/tools/google-rank-checker-canada",
+    icon: BarChart3,
+    available: true,
+  },
+  {
     title: "Évolution des positions Google",
     description: "Compare deux exports de Search Console pour trouver les requêtes proches du top 3 et vérifier les clics gagnés ou perdus.",
     href: "/tools/comparateur-positions-google",
