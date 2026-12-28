@@ -143,6 +143,12 @@ export default function SuiviPositionGoogleCanadaPage() {
               Suivre tes positions au Canada avec Search Console
             </Link>
           </p>
+          <p className="mt-2 text-center text-sm text-zinc-300">
+            Tu as déjà deux exports ?{" "}
+            <a href="/tools/comparateur-positions-google" className="inline-block rounded text-emerald-300 underline underline-offset-4 motion-safe:transition-transform active:scale-[.97] focus-visible:ring-2">
+              Comparer les positions et les clics par requête
+            </a>
+          </p>
         </section>
 
         {/* 3. BENEFICES */}

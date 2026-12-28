@@ -100,6 +100,13 @@ const tools: ToolCard[] = [
     icon: BarChart3,
     available: true,
   },
+  {
+    title: "Évolution des positions Google",
+    description: "Compare deux exports de Search Console pour trouver les requêtes proches du top 3 et vérifier les clics gagnés ou perdus.",
+    href: "/tools/comparateur-positions-google",
+    icon: TrendingUp,
+    available: true,
+  },
 ];
 
 const guides = [
@@ -144,6 +151,10 @@ export default function ToolsHubPage() {
           <ToolCardComponent key={tool.href} tool={tool} />
         ))}
       </div>
+      <a href="/tools/keyword-rank-tracker" lang="en-CA" hrefLang="en-CA"
+         className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
+        Keyword rank tracker for Canada in English <ArrowRight size={16} aria-hidden="true" />
+      </a>
       <nav aria-label="Guides SEO" className="mt-12 grid gap-8 border-t border-white/10 pt-8 sm:grid-cols-3">
         {guides.map(([heading, links]) => (
           <div key={heading}>

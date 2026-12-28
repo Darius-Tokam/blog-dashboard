@@ -1,10 +1,54 @@
 // node --experimental-strip-types --test seo-regression.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import Papa from 'papaparse';
 import { fetchBlogPosts } from './lib/blog-api.ts';
 import { marketingHref } from './lib/marketing-href.ts';
 import { cents, compareCosts } from './lib/seo-budget.ts';
 import { editions, reviewedLanding } from './lib/canada-landings.ts';
+import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
+
+test('rank report joins exact queries across CSV locales, not their accents or row order', () => {
+  const first = parseReport('\ufeffTop queries,Clicks,Impressions,CTR,Position\r\n"rental, ""ottawa""",2,"1,400",0.1%,5.8\r\nLévis,1,40,2%,3\r\nlevi,0,3,0%,2');
+  const last = parseReport('Requêtes les plus fréquentes;Clics;Impressions;CTR;Position\nlevis;3;33;9%;10\nLÉVIS;1;80;1%;4,9\n"rental, ""ottawa""";9;1 450;0,6%;2,9');
+  const rows = compareReports(first, last);
+  assert.equal(rows.length, 4);
+  assert.equal(rows[0].before.impressions, 1400);
+  assert.equal(rows[0].after.impressions, 1450);
+  assert.equal(rows[0].query, 'rental, "ottawa"');
+  assert.equal(rows[0].gain, 2.9);
+  assert.equal(rows[1].gain, -1.9);
+  assert.equal(rows.filter(r => inView(r, 'near')).length, 2);
+  assert.equal(rows.filter(r => inView(r, 'down')).length, 1);
+  assert.equal(rows.filter(r => inView(r, 'up')).length, 1);
+  assert.equal(rows.filter(r => inView(r, 'missing')).length, 2);
+  assert.equal(rows.find(r => r.query === 'levi').after, undefined);
+  assert.equal(rows.find(r => r.query === 'levis').before, undefined);
+});
+
+test('rank reports reject invalid numbers, pages, ambiguous comparisons and repeated queries', () => {
+  const header = 'Top queries,Clicks,Impressions,Position\n';
+  for (const bad of ['a,0,5,0','a,1,0,3','a,0,5,','a,-1,10,3','a,1,12,NaN','a,1,10,2\nA,1,12,3','a,1,5,2,3']) {
+    assert.throws(() => parseReport(header + bad));
+  }
+  assert.throws(() => parseReport('Top pages,Clicks,Impressions,Position\nabc,10,10,1'));
+  assert.throws(() => parseReport('Query,Clicks,Impressions,Position,Position\nabc,10,10,1,2'));
+  assert.throws(() => parseReport('PK\u0000'));
+  const records = Array.from({ length: 1001 }, (_,i) => i + ',1,2,3');
+  assert.equal(parseReport(header + records.slice(0, 1000).join('\n')).length, 1000);
+  assert.throws(() => parseReport(header + records.join('\n')));
+});
+
+test('rank CSV protects spreadsheet cells and retains zero clicks, absent values and exact boundaries', () => {
+  const rows = compareReports([], parseReport('Query\tClicks\tImpressions\tPosition\n=1+1\t0\t20\t3\n@x\t1\t3\t10.1'));
+  const csv = downloadText(rows, true);
+  assert.ok(csv.includes("\u0022'=1+1\u0022"));
+  assert.ok(csv.includes("\u0022'@x\u0022"));
+  assert.equal(rows.filter(r => inView(r, 'near')).length, 0);
+  const saved = Papa.parse(csv);
+  assert.deepEqual(saved.errors, []);
+  assert.deepEqual(saved.data[1], ["'=1+1", "", "3", "", "", "0", "", "20"]);
+});
 
 test('only documented editorial releases override older CMS dates', async () => {
   const { editorialDate } = await import('./lib/editorial-dates.ts');
