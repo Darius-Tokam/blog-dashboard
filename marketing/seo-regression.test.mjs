@@ -5,7 +5,24 @@ import assert from 'node:assert/strict';
 import Papa from 'papaparse';
 import { fetchBlogPosts } from './lib/blog-api.ts';
 import { marketingHref } from './lib/marketing-href.ts';
-import { cents, compareCosts } from './lib/seo-budget.ts';
+import { cents, compareCosts, articleCost } from './lib/seo-budget.ts';
+
+test('writing quotes compare one published article including time in CAD cents', () => {
+  const quote = {unit:'word', price:'0,20', quantity:'1000', minutes:'30'};
+  assert.deepEqual(articleCost(quote,'60'), {invoice:20000, time:3000, total:23000});
+  assert.deepEqual(articleCost({...quote,unit:'month',price:'60',quantity:'4',minutes:'90'},'60'),
+    {invoice:1500, time:9000, total:10500});
+  assert.deepEqual(articleCost({...quote,unit:'hour',price:'45',quantity:'2,5',minutes:'0'},'0'),
+    {invoice:11250, time:0, total:11250});
+  assert.equal(articleCost({...quote,unit:'month',price:'80',quantity:'3'},'50').total,5167);
+  assert.equal(articleCost({...quote,unit:'article',price:'250',quantity:''},'0').total,25000);
+  for (const change of [{quantity:'0'},{quantity:'3,5'},{minutes:'-1'},{price:'1.2.3'},
+      {minutes:''},{unit:'month',quantity:'0'},{unit:'hour',quantity:'0,00'},
+      {unit:'month',quantity:'0.5'},{unit:'hour',quantity:'9999999'}, {price:'1e2'}]) {
+    assert.equal(articleCost({...quote,...change},'80'),null);
+  }
+  assert.equal(articleCost(quote,''),null);
+});
 import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
 import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';

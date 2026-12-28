@@ -121,6 +121,10 @@ export default async function BlogIndexPage() {
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-3">Tu rédiges sans équipe ?</h2>
             <p className="text-zinc-400 mb-5 max-w-xl mx-auto">
               Pars des questions de tes clients pour choisir un sujet et préparer ton prochain article.
+              {" "}Si tu hésites entre un pigiste et un outil IA,{" "}
+              <Link href="/redaction-seo-quebec" className={`inline-block text-emerald-300 underline underline-offset-4 ${action}`}>
+                compare le coût de rédaction
+              </Link>{" "}en comptant aussi ton temps de relecture.
             </p>
             <div className="flex flex-wrap gap-3 items-center justify-center">
               <Button asChild size="lg" className={`bg-white text-zinc-950 hover:bg-zinc-200 ${action}`}>

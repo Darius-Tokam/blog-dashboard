@@ -22,3 +22,30 @@ export function compareCosts(lines: { amount: string; remove: boolean }[], plan:
   const delta = current - next;
   return { current, removed, next, delta, annual: delta * 12 };
 }
+
+export type Quote = {
+  unit: "word" | "article" | "hour" | "month";
+  price: string;
+  quantity: string;
+  minutes: string;
+};
+
+// Allocate a monthly invoice across published pieces. Round each component
+// to cents before summing so the numbers shown on the card always add up.
+export function articleCost(quote: Quote, hourlyRate: string) {
+  const price = cents(quote.price);
+  const rate = cents(hourlyRate);
+  if (price === null || rate === null || !/^\d{1,5}$/.test(quote.minutes.trim())) return null;
+  const time = Math.round(rate * Number(quote.minutes) / 60);
+  let invoice = price;
+  if (quote.unit === "hour") {
+    const hundredths = cents(quote.quantity);
+    if (!hundredths || hundredths > 999900) return null;
+    invoice = Math.round(price * hundredths / 100);
+  } else if (quote.unit !== "article") {
+    const count = Number(quote.quantity);
+    if (!/^\d{1,6}$/.test(quote.quantity.trim()) || !count) return null;
+    invoice = quote.unit === "month" ? Math.round(price / count) : price * count;
+  }
+  return { invoice, time, total: invoice + time };
+}

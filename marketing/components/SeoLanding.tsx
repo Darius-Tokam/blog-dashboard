@@ -44,6 +44,7 @@ export function SeoLanding({
   lede,
   ctaPrimary,
   ctaSecondary,
+  afterHero,
   benefitsTitle,
   benefits,
   faqTitle,
@@ -62,6 +63,7 @@ export function SeoLanding({
   lede: string;
   ctaPrimary: LandingCta;
   ctaSecondary: LandingCta;
+  afterHero?: ReactNode;
   benefitsTitle: string;
   benefits: Benefit[];
   faqTitle: string;
@@ -97,7 +99,9 @@ export function SeoLanding({
 
       <MarketingHeader trail={trail} />
 
-      <main className="relative z-10">
+      <main className={afterHero
+        ? "relative z-10 [&_h1]:text-balance [&_a]:active:scale-[.97] [&_summary]:active:scale-[.97] [&_summary]:focus-visible:outline-2 [&_summary]:focus-visible:outline-emerald-300 motion-safe:[&_summary]:transition-transform motion-reduce:[&_*]:transition-none"
+        : "relative z-10"}>
         {/* 1. HERO */}
         <section className="max-w-4xl mx-auto px-4 md:px-6 pt-14 pb-8 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/[0.06] px-3 py-1 text-xs text-emerald-300">
@@ -131,6 +135,8 @@ export function SeoLanding({
             </Button>
           </div>
         </section>
+
+        {afterHero}
 
         {/* 2. BÉNÉFICES */}
         <section className="max-w-5xl mx-auto px-4 md:px-6 py-16">
