@@ -45,37 +45,36 @@ function Reveal({
   as?: React.ElementType;
 }) {
   const ref = useRef<HTMLElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  // Keep server-rendered content readable until an observer is actually watching.
+  const [phase, setPhase] = useState<"static" | "waiting" | "shown">("static");
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setVisible(true);
-      return;
-    }
+    if (!node || typeof IntersectionObserver !== "function" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        node.getBoundingClientRect().top < window.innerHeight) return;
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
+          setPhase("shown");
           obs.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+      { threshold: [0, 0.12], rootMargin: "0px 0px -8% 0px" }
     );
     obs.observe(node);
+    setPhase("waiting");
     return () => obs.disconnect();
   }, []);
   return (
     <Tag
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`motion-safe:transition-all motion-safe:duration-[700ms] motion-safe:ease-out ${
-        visible
-          ? "opacity-100 translate-y-0"
-          : "motion-safe:opacity-0 motion-safe:translate-y-6"
+      data-reveal={phase}
+      onFocusCapture={() => { if (phase === "waiting") setPhase("static"); }}
+      style={{ transitionDelay: phase === "shown" ? `${delay}ms` : undefined }}
+      className={`${
+        phase === "waiting"
+          ? "motion-safe:opacity-0 motion-safe:translate-y-6"
+          : "motion-safe:transition-all motion-safe:duration-[700ms] motion-safe:ease-out opacity-100 translate-y-0 focus-within:transition-none"
       } ${className}`}
     >
       {children}
@@ -139,7 +138,7 @@ export default function LandingPage() {
           title="Le SEO fait pour toi."
           titleLine2Prefix="Pour les PME"
           titleHighlight="du Québec"
-          description="Entre ton URL. En 60 secondes, on te sort exactement ce qui t’empêche de ranker sur Google au Québec : tags, schéma, vitesse, mots-clés, contenu manquant."
+          description="Entre ton domaine pour vérifier ta page d’accueil. Repère les problèmes de titres, de balises et de contenu qui peuvent nuire à ta visibilité dans Google."
           animation="subtle"
           action={<HeroAuditInput authedHref={authedHref} />}
           primaryCTA={{
@@ -156,7 +155,7 @@ export default function LandingPage() {
             variant: "ghost",
             size: "lg",
           }}
-          socialProof="Sans carte · Audit complet en 60 secondes · 100% confidentiel"
+          socialProof="Audit gratuit de la page d’accueil · Sans carte"
           images={[
             "/hero/1-input.png",
             "/hero/2-produit.png",
@@ -207,7 +206,8 @@ export default function LandingPage() {
               <span className="text-emerald-400">l'article publié.</span>
             </h2>
             <p className="text-zinc-400 max-w-xl mx-auto">
-              Tu donnes un mot-clé. 90 secondes plus tard, l'article est sur ton domaine, audité et indexé.
+              Choisis un mot-clé. Gridar prépare ton article et vérifie son contenu.
+              Après publication, tu peux suivre son indexation dans Google Search Console.
             </p>
           </Reveal>
           <Reveal delay={150}>
@@ -235,6 +235,42 @@ export default function LandingPage() {
               </Reveal>
             ))}
           </div>
+          <Reveal className="mt-8">
+            <nav aria-label="Guides et outils SEO au Canada" className="grid gap-5 rounded-2xl border border-emerald-400/15 bg-emerald-400/[0.025] px-5 py-5 sm:grid-cols-2 sm:gap-8 sm:px-7">
+              {[
+                {
+                  language: "fr-CA", heading: "Premiers pas en SEO",
+                  links: [
+                    ["/seo", "Comprendre le référencement naturel"],
+                    ["/audit", "Vérifier ma page d’accueil"],
+                    ["/suivi-position-google-canada", "Vérifier ma position au Québec"],
+                  ],
+                },
+                {
+                  language: "en-CA", heading: "SEO in Canada",
+                  links: [
+                    ["/en/seo", "Learn how SEO works"],
+                    ["/seo-checker", "Check my homepage SEO"],
+                    ["/tools/google-rank-checker-canada", "Check my Google rank in Canada"],
+                  ],
+                },
+              ].map(({ language, heading, links }) => (
+                <div key={language} lang={language} className="border-white/10 last:border-t last:pt-5 sm:last:border-l sm:last:border-t-0 sm:last:pl-7 sm:last:pt-0">
+                  <h2 className="mb-2 font-semibold text-zinc-100">{heading}</h2>
+                  <ul className="divide-y divide-white/5">
+                    {links.map(([href, label]) => (
+                      <li key={href}>
+                        <a href={href} hrefLang={language} className="group flex min-h-12 items-center justify-between gap-3 rounded py-2 text-sm font-medium text-emerald-300 hover:text-emerald-200 focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[.97] motion-safe:transition">
+                          {label}
+                          <ArrowRight aria-hidden="true" className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </Reveal>
         </div>
       </section>
 
@@ -741,8 +777,14 @@ function HeroAuditInput({ authedHref }: { authedHref: string }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="relative flex flex-col sm:flex-row gap-2 p-1.5 rounded-2xl border border-white/10 bg-zinc-900/60 backdrop-blur-xl"
+      className="relative flex flex-col sm:flex-row gap-2 p-1.5 rounded-2xl border border-white/10 bg-zinc-900/60 backdrop-blur-xl [@media(scripting:none)]:[&>input]:hidden [@media(scripting:none)]:[&>button]:hidden"
     >
+      <noscript>
+        <p className="px-3 pt-2 text-sm text-zinc-200">Active JavaScript pour lancer un audit.</p>
+        <a href="/audit#exemple-rapport" className="inline-flex min-h-11 items-center rounded px-3 text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
+          Voir un exemple d’audit
+        </a>
+      </noscript>
       <input
         type="text"
         inputMode="url"
@@ -1290,9 +1332,9 @@ const OUTCOMES: { metric: string; title: string; body: string }[] = [
     body: "Brief, écriture, audit, publication. Du sujet à la mise en ligne sur ton WordPress en moins de 10 minutes.",
   },
   {
-    metric: "60 s",
-    title: "Audit complet",
-    body: "Tags, schema, vitesse mobile, positions Google, mots-clés manquants. Tout scanné en moins d'une minute.",
+    metric: "SEO",
+    title: "Audit de l’accueil",
+    body: "Vérifie les titres et les balises de ta page d’accueil. Corrige un problème, puis refais le test.",
   },
   {
     metric: "FR-CA",
@@ -1323,7 +1365,7 @@ const FAQS = [
   },
   {
     q: "Est-ce que le contenu sera détecté comme IA par Google ?",
-    a: "Non si tu nous donnes ta knowledge base personnelle (ta voix, tes anecdotes). Le brief stratégique force Claude à suivre une structure unique par article. On intègre aussi des signaux EEAT (auteur réel, credentials, dates) que Google récompense. On peut aussi scanner via Originality.ai.",
+    a: "Aucun outil ne peut garantir qu’un texte passera inaperçu. Avant de publier, vérifie les faits, ajoute un exemple tiré de ton travail et assure-toi que le lecteur peut résoudre son problème avec la page.",
   },
   {
     q: "Combien d'articles puis-je générer par mois ?",
