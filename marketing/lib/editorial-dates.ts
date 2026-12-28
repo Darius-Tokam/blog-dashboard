@@ -21,6 +21,12 @@ const revisions = new Map<string, string>([
   ["/seo-automatique-quebec", "2026-12-28"],
   ["/suivi-position-google-canada", "2026-12-28"],
   ["/tools", "2026-12-28"],
+  ["/tools/seo-roi-calculator", "2026-12-28"],
+  ["/tools/ai-citation-checker", "2026-12-28"],
+  ["/tools/ai-visibility-checker", "2026-12-28"],
+  ["/tools/keyword-difficulty", "2026-12-28"],
+  ["/tools/competitor-gap", "2026-12-28"],
+  ["/tools/competitor-compare", "2026-12-28"],
 ]);
 
 // Preserve the caller's normal sitemap date for unreviewed pages and newer landings.

@@ -1,25 +1,37 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { CompetitorGapFinder } from "@/components/tools/CompetitorGapFinder";
+import { ToolExample } from "@/components/tools/ToolExample";
+
+const title = "Mots-clés des concurrents et écarts SEO";
+const description =
+  "Cherche les requêtes où un concurrent apparaît sans ton site. Compare jusqu’à deux concurrents de ton choix et décide quelle page améliorer.";
 
 export const metadata: Metadata = {
-  title: "Competitor Gap Finder - Mots-cles manques",
-  description:
-    "Decouvre les mots-cles sur lesquels tes concurrents rankent mais pas toi. Identifie tes opportunites SEO manquees.",
+  title,
+  description,
   alternates: { canonical: "/tools/competitor-gap" },
   openGraph: {
-    title: "Competitor Gap Finder - Gridar",
-    description:
-      "Tes concurrents gagnent sur des mots-cles ou tu es absent. Trouve lesquels gratuitement.",
+    title, description, locale: "fr_CA", siteName: "Gridar",
     url: "https://www.gridar.app/tools/competitor-gap",
     type: "website",
   },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function CompetitorGapPage() {
   return (
-    <Suspense fallback={null}>
+    <>
       <CompetitorGapFinder />
-    </Suspense>
+      <ToolExample
+        title="Faut-il créer une page pour la livraison à Québec ?"
+        steps={[
+          "Une boulangerie de Sainte-Foy vend des gâteaux sur commande. Deux concurrents apparaissent pour « gâteau anniversaire livraison Québec ». Son site reste absent du relevé. Elle vérifie d’abord si elle livre dans les quartiers demandés.",
+          "Elle ouvre la page que Google affiche pour chaque concurrent. L’une explique les frais de livraison, l’autre le délai de commande. Ces informations manquent sur sa propre page de gâteaux.",
+          "Elle ajoute les secteurs desservis, les frais et l’heure limite sur cette page. Si elle propose uniquement la cueillette, elle écarte la requête. L’absence dans un relevé ne suffit pas à justifier un nouvel article.",
+        ]}
+        href="/tools/keyword-difficulty"
+        next="Vérifier une requête pour mon domaine"
+      />
+    </>
   );
 }

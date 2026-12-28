@@ -112,8 +112,9 @@ export function CanIRankChecker() {
     <>
       <ToolImageHero
         imageSrc="/hero-canirank.webp"
-        title="Puis-je ranker sur ce mot-cle?"
-        subtitle="Evalue tes chances reelles d'atteindre la premiere page selon l'autorite de ton domaine et tes concurrents actuels."
+        exampleLink
+        title="Ton site peut-il gagner des places sur ce mot-clé ?"
+        subtitle="Entre ton domaine et une recherche précise. Compare ton rang observé et les termes de ta page d’accueil aux premiers résultats Google."
       >
       <Card className="mb-8">
         <CardContent className="p-4">
@@ -131,10 +132,10 @@ export function CanIRankChecker() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="keyword">Mot-cle vise</Label>
+                <Label htmlFor="keyword">Mot-clé à tester</Label>
                 <Input
                   id="keyword"
-                  placeholder="ex: agence marketing montreal"
+                  placeholder="réparation bottes Sherbrooke"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   disabled={loading}
@@ -145,7 +146,7 @@ export function CanIRankChecker() {
             <Button
               type="submit"
               disabled={loading || !domain.trim() || !keyword.trim()}
-              className="bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold w-full sm:w-auto self-end mt-2"
+              className="min-h-11 h-auto whitespace-normal active:scale-[.97] motion-reduce:transition-none bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold w-full sm:w-auto self-end mt-2"
             >
               {loading ? (
                 <>

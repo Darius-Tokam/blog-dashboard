@@ -116,7 +116,12 @@ export function CompetitorGapFinder() {
 
   return (
     <>
-      <ToolImageHero imageSrc="/hero-gap.webp" title="Tes concurrents gagnent sur des mots-cles ou tu es absent" subtitle="Trouve les opportunites SEO que tes concurrents exploitent mais que tu laisses passer.">
+      <ToolImageHero
+        imageSrc="/hero-gap.webp"
+        exampleLink
+        title="Où tes concurrents apparaissent-ils sur Google ?"
+        subtitle="Repère les recherches où tes concurrents apparaissent et où Gridar n’a pas trouvé ton domaine dans les résultats consultés."
+      >
         {/* Input form */}
         <Card className="mb-8">
         <CardContent className="p-5">
@@ -150,7 +155,7 @@ export function CompetitorGapFinder() {
                       setCompetitor1("");
                       setCompetitor2("");
                     }}
-                    className="text-xs text-zinc-500 hover:text-zinc-300"
+                    className="min-h-11 text-xs text-zinc-300 hover:text-white rounded focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform"
                   >
                     <X className="h-3 w-3 inline mr-1" />
                     Retirer
@@ -158,14 +163,14 @@ export function CompetitorGapFinder() {
                 </div>
                 <Input
                   type="text"
-                  placeholder="concurrent1.com"
+                  aria-label="Premier concurrent" placeholder="concurrent1.com"
                   value={competitor1}
                   onChange={(e) => setCompetitor1(e.target.value)}
                   disabled={loading}
                 />
                 <Input
                   type="text"
-                  placeholder="concurrent2.com"
+                  aria-label="Deuxième concurrent" placeholder="concurrent2.com"
                   value={competitor2}
                   onChange={(e) => setCompetitor2(e.target.value)}
                   disabled={loading}
@@ -175,7 +180,7 @@ export function CompetitorGapFinder() {
               <button
                 type="button"
                 onClick={() => setShowCompetitors(true)}
-                className="flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-300"
+                className="flex items-center gap-1 min-h-11 text-xs text-zinc-300 hover:text-white rounded focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform"
               >
                 <Plus className="h-3 w-3" />
                 Ajouter des concurrents (facultatif)
@@ -185,22 +190,22 @@ export function CompetitorGapFinder() {
             <Button
               type="submit"
               disabled={loading || !domain.trim()}
-              className="w-full bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold"
+              className="w-full min-h-11 h-auto whitespace-normal active:scale-[.97] motion-reduce:transition-none bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Analyse des concurrents...
+                  Analyse en cours…
                 </>
               ) : (
                 <>
                   <Search className="h-4 w-4 mr-2" />
-                  Trouver les opportunites manquees
+                  Trouver les écarts
                 </>
               )}
             </Button>
-            <p className="text-center text-xs text-zinc-500">
-              Si tu ne connais pas tes concurrents, Gridar les detecte
+            <p className="text-center text-xs text-zinc-400">
+              Si tu ne connais pas tes concurrents, Gridar les recherche
               automatiquement.
             </p>
           </form>

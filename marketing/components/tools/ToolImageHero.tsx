@@ -8,6 +8,7 @@ type ToolImageHeroProps = {
   imageSrc: string;
   title: string;
   subtitle: string;
+  exampleLink?: boolean;
   /** La barre d'input de l'outil, posee dans le fondu image -> noir. */
   children?: ReactNode;
 };
@@ -22,6 +23,7 @@ export function ToolImageHero({
   imageSrc,
   title,
   subtitle,
+  exampleLink = false,
   children,
 }: ToolImageHeroProps) {
   const reduce = useReducedMotion();
@@ -74,8 +76,18 @@ export function ToolImageHero({
         <p className="tool-hero-subtitle mx-auto mt-5 max-w-lg text-base leading-relaxed text-zinc-300 md:text-lg">
           {subtitle}
         </p>
+        {exampleLink && (
+          <>
+            <a href="#exemple" className="tool-hero-subtitle mt-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm text-emerald-300 underline underline-offset-4 hover:text-emerald-200 focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform">
+              Voir un exemple
+            </a>
+            <noscript>
+              <p className="mb-3 max-w-md text-sm text-zinc-200">Active JavaScript pour lancer le calcul ou l’analyse. Tu peux déjà consulter l’exemple ci-dessous.</p>
+            </noscript>
+          </>
+        )}
         {children && (
-          <div className="tool-hero-action mt-16 w-full max-w-xl">{children}</div>
+          <div className={exampleLink ? "tool-hero-action mt-4 w-full max-w-xl" : "tool-hero-action mt-16 w-full max-w-xl"}>{children}</div>
         )}
       </div>
     </section>
