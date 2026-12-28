@@ -11492,6 +11492,41 @@ def _enrich_public_audit_payload(domain: str, payload: dict) -> dict:
     return enrich
 
 
+class PublicHomepageCheckView(APIView):
+    """Eight on-page checks only. No ranking, language model, maps or PageSpeed request."""
+    authentication_classes = []
+    permission_classes = []
+    throttle_classes = [PublicAuditThrottle]
+
+    def post(self, request):
+        from django.core.exceptions import ValidationError
+        from django.core.validators import DomainNameValidator
+        from django.utils import timezone
+
+        value = request.data.get("domain") if isinstance(request.data, dict) else None
+        domain = value.strip().lower().removeprefix("www.") if isinstance(value, str) else ""
+        try:
+            DomainNameValidator(accept_idna=False)(domain)
+        except ValidationError:
+            return Response({"error": "domain"}, status=status.HTTP_400_BAD_REQUEST)
+        key = "homepage:v1:" + hashlib.sha256(domain.encode()).hexdigest()
+        saved = cache.get(key)
+        if saved is not None:
+            return Response(saved)
+
+        crawl = _crawl_homepage("https://" + domain)
+        if crawl.get("error") or not (crawl.get("_html") or "").strip():
+            return Response({"error": "unavailable"}, status=422)
+        payload = {
+            "domain": domain,
+            "checked_at": timezone.now().isoformat(),
+            "onpage": _score_onpage(crawl, crawl["_html"]),
+            "crawl": {field: crawl.get(field) or "" for field in ("title", "h1", "meta_description")},
+        }
+        cache.set(key, payload, 300)
+        return Response(payload)
+
+
 class PublicAuditView(APIView):
     """POST /api/public/audit/ {domain}
 

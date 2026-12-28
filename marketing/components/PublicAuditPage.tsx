@@ -285,6 +285,9 @@ export function PublicAuditPage() {
             Voir un exemple de rapport
           </a>
         )}
+        <a href="/seo-checker" lang="en-CA" hrefLang="en-CA" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
+          Homepage SEO checker in English
+        </a>
       </ToolImageHero>
 
       <main className="max-w-5xl mx-auto px-4 pb-12">
