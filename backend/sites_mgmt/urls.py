@@ -24,7 +24,7 @@ from .views import (
     SiteMemoryView, SiteMemoryDetailView, SiteMemoryRebuildView,
     PostFeedbackView, SiteAuditAggregatorView,
     BlogDomainProvisionView, BlogDomainStatusView, BlogDomainRemoveView,
-    PublicAuditView, PublicLeadCaptureView, PublicAuditStatsView,
+    PublicAuditView, PublicHomepageCheckView, PublicLeadCaptureView, PublicAuditStatsView,
     PublicPositionCheckView,
     PublicReportView,
     PublicUnsubscribeView, PublicUnsubscribeOneClickView,
@@ -167,6 +167,7 @@ urlpatterns = [
     path('sites/<int:site_id>/blog-domain/', BlogDomainRemoveView.as_view(), name='blog-domain-remove'),
     # Public audit lead magnet (no auth)
     path('public/audit/', PublicAuditView.as_view(), name='public-audit'),
+    path('public/homepage-check/', PublicHomepageCheckView.as_view(), name='public-homepage-check'),
     path('public/position-check/', PublicPositionCheckView.as_view(), name='public-position-check'),
     path('public/leads/', PublicLeadCaptureView.as_view(), name='public-lead-capture'),
     path('public/audit-stats/', PublicAuditStatsView.as_view(), name='public-audit-stats'),
