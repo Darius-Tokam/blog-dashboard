@@ -1,0 +1,19 @@
+@media print {
+  :global(body):has(.panel),
+  :global(body):has(.panel) * {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+    border-color: #aaa !important;
+  }
+  :global(body):has(.panel) *:not(:has(.panel), .panel, .panel *),
+  .panel :is(button, form, noscript, [role="alert"]) {
+    display: none !important;
+  }
+  .panel { padding: 0; }
+  .panel > div { padding: 14pt; }
+  .panel p, .panel table { font-size: 10pt; line-height: 1.4; }
+  .panel h2 { font-size: 16pt; }
+}

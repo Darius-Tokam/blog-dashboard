@@ -11,6 +11,19 @@ const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
 const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools"];
 
+test("the Canadian report has one public URL and a usable static example", () => {
+  const url="https://www.gridar.app/rapport-seo-automatique";
+  const html=readFileSync(".next/server/app/rapport-seo-automatique.html","utf8").split("<script>self.__next_f.push")[0];
+  assert.equal(urls.filter(item=>item.href===url).length,1);
+  assert.ok(html.includes('rel="canonical" href="'+url+'"'));
+  assert.equal((html.match(/<h1[ >]/g)||[]).length,1);
+  assert.match(html,/Exemple fictif/);
+  assert.match(html,/Atelier de vélos à Lévis/);
+  assert.match(html,/<table/);
+  assert.match(html,/href="\/tools\/comparateur-positions-google"/);
+  assert.match(readFileSync(".next/server/app/blog.html","utf8"),/href="\/rapport-seo-automatique"/);
+});
+
 test("the audit lesson enhances only the original guide and preserves a non-script path", () => {
   const route = "/blog/audit-seo-gratuit-quebec-ce-que-ca-revele";
   const html = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");

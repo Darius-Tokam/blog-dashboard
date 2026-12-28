@@ -6,6 +6,24 @@ import Papa from 'papaparse';
 import { fetchBlogPosts } from './lib/blog-api.ts';
 import { marketingHref } from './lib/marketing-href.ts';
 import { cents, compareCosts, articleCost } from './lib/seo-budget.ts';
+import { periods, metrics } from './lib/seo-report.ts';
+
+test('a report uses two consecutive periods even across a leap day or a new year', () => {
+  assert.deepEqual(periods('2024-03-05'), ['2024-01-10','2024-02-06','2024-02-07','2024-03-05']);
+  assert.deepEqual(periods('2027-01-01'), ['2026-11-07','2026-12-04','2026-12-05','2027-01-01']);
+  for (const date of ['','2024-02-31','not a date']) assert.throws(()=>periods(date));
+});
+
+test('a report distinguishes missing data, zero clicks and undefined CTR', () => {
+  assert.deepEqual(metrics('0','0',''), {clicks:0, impressions:0, ctr:null, position:null});
+  assert.deepEqual(metrics('0','230',''), {clicks:0, impressions:230, ctr:0, position:null});
+  assert.deepEqual(metrics('50','1 000','7,2'), {clicks:50, impressions:1000, ctr:5, position:7.2});
+  assert.equal(metrics('240','2\u202f000','5.2').ctr,12);
+  for (const row of [['','20',''],['0','',''],['-2','4','4'],['5','4','2'],['0','0','8'],
+    ['2','9','0'],['1','20','2,3,4'],['1','1e3',''],['0.4','500',''],['2','3 4','']]) {
+    assert.throws(()=>metrics(...row));
+  }
+});
 
 test('writing quotes compare one published article including time in CAD cents', () => {
   const quote = {unit:'word', price:'0,20', quantity:'1000', minutes:'30'};
