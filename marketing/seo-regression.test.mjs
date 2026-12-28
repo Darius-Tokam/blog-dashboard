@@ -1,5 +1,6 @@
 // node --experimental-strip-types --test seo-regression.test.mjs
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import Papa from 'papaparse';
 import { fetchBlogPosts } from './lib/blog-api.ts';
@@ -7,6 +8,36 @@ import { marketingHref } from './lib/marketing-href.ts';
 import { cents, compareCosts } from './lib/seo-budget.ts';
 import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
+
+test('Canadian search study matches the 48 downloadable observations', () => {
+  const rows = JSON.parse(readFileSync('lib/canada.json', 'utf8'));
+  const file = readFileSync('public/gridar-canada-2026-12-28.csv', 'utf8');
+  const parsed = Papa.parse(file, { header: true, skipEmptyLines: true });
+  assert.deepEqual(parsed.errors, []);
+  assert.equal(parsed.data.length, 48);
+  assert.equal(new Set(rows.map(r => r.key)).size, 12);
+  const overlap = (a,b) => a.filter(x => b.includes(x)).length;
+  let same = 0;
+  const seen = new Set();
+  for (const row of rows) {
+    for (const [side,query,hl] of [['ff',row.fr,'fr'],['fe',row.fr,'en'],['ef',row.en,'fr'],['ee',row.en,'en']]) {
+      const data = parsed.data.find(x => x.query === query && x.hl === hl);
+      assert.equal(data.gl, 'ca');
+      assert.match(data.timestamp_iso, /^2026-12-28T.*-05:00$/);
+      assert.deepEqual(row[side], [data.organic_1, data.organic_2, data.organic_3]);
+      assert.equal(new Set(row[side]).size, 3);
+      seen.add(data);
+    }
+    assert.notEqual(row.ff[0], row.ee[0]);
+    same += Number(overlap(row.ff,row.fe) === 3) + Number(overlap(row.ee,row.ef) === 3);
+  }
+  assert.equal(seen.size, 48);
+  assert.equal(same, 6);
+  assert.equal(rows.filter(r => !overlap(r.ff,r.ee)).length, 11);
+  assert.equal(overlap(rows.find(r => r.key === 'services').ff, rows.find(r => r.key === 'services').ee), 3);
+  assert.equal(rows.filter(r => !overlap(r.ff.map(x => x.replace(/^fr\./,'')),r.ee)).length, 10);
+  assert.equal(rows.find(r => r.key === 'audit').ff[2], 'gridar.app');
+});
 
 test('rank report joins exact queries across CSV locales, not their accents or row order', () => {
   const first = parseReport('\ufeffTop queries,Clicks,Impressions,CTR,Position\r\n"rental, ""ottawa""",2,"1,400",0.1%,5.8\r\nLévis,1,40,2%,3\r\nlevi,0,3,0%,2');

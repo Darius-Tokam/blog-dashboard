@@ -30,6 +30,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/gridar-pour-claude`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/gridar-pour-agent`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE}/tools`, changeFrequency: "weekly", priority: 0.9 },
+    ...["seo-bilingue-canada", "canadian-seo"].map((slug) => ({
+      url: `${SITE}/${slug}`,
+      lastModified: "2026-12-28",
+    })),
     ...["keyword-rank-tracker", "comparateur-positions-google"].map((slug) => ({
       url: `${SITE}/tools/${slug}`,
       lastModified: "2026-12-28",

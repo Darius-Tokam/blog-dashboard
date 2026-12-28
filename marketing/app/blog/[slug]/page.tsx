@@ -288,6 +288,11 @@ export default async function BlogPostPage({ params }: PageProps) {
           >
             {content}
           </ReactMarkdown>
+          {post.slug === "hreflang-fr-ca-en-ca-guide-pratique" && (
+            <a className="mt-6 inline-flex min-h-11 items-center rounded-md focus-visible:ring-2 active:scale-[.97] motion-safe:transition" href="/seo-bilingue-canada">
+              Comparer les trois premiers résultats de 48 recherches bilingues au Canada
+            </a>
+          )}
         </article>
 
         {headings.length > 0 && (

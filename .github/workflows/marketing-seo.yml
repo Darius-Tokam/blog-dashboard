@@ -45,4 +45,11 @@ jobs:
             assert.match(main, /href="#exemple"/, slug)
             assert.doesNotMatch(html, /<div hidden[^>]*id="S:[^"]*"[^>]*>[\s\S]*?<h1\b/, slug)
           }
+          for (const slug of ['canadian-seo', 'seo-bilingue-canada']) {
+            const html = readFileSync('.next/server/app/' + slug + '.html', 'utf8')
+            assert.equal(html.match(/<h1\b/g)?.length, 1, slug)
+            assert.equal(html.match(/<details\b/g)?.length, 12, slug)
+            assert.match(html, /href="\/gridar-canada-2026-12-28.csv"/)
+            assert.ok(html.includes('rel="canonical" href="https://www.gridar.app/' + slug + '"'))
+          }
           JS
