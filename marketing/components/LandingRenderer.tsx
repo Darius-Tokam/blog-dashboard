@@ -209,14 +209,15 @@ export function LandingRenderer({
         )}
         {landing.hero_cta_text && landing.hero_cta_url && (
           <div className="mt-10 flex justify-center">
-            <Link href={marketingHref(landing.hero_cta_url)}>
-              <Button
-                size="lg"
-                className="bg-white text-zinc-950 hover:bg-zinc-200 h-12 px-7 text-base motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
-              >
+            <Button
+              asChild
+              size="lg"
+              className="max-w-full whitespace-normal [overflow-wrap:anywhere] bg-white text-zinc-950 hover:bg-zinc-200 min-h-12 h-auto py-3 px-7 text-base motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 active:scale-[0.97] focus-visible:ring-2"
+            >
+              <Link href={marketingHref(landing.hero_cta_url)}>
                 {landing.hero_cta_text}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         )}
       </section>
@@ -336,14 +337,15 @@ export function LandingRenderer({
                 "Lance maintenant. Sans carte, sans engagement."}
             </p>
             <div className="mt-10">
-              <Link href={marketingHref(landing.cta_bottom_url)}>
-                <Button
-                  size="lg"
-                  className="bg-white text-zinc-950 hover:bg-zinc-200 h-12 px-8 text-base motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
-                >
+              <Button
+                asChild
+                size="lg"
+                className="max-w-full whitespace-normal [overflow-wrap:anywhere] bg-white text-zinc-950 hover:bg-zinc-200 min-h-12 h-auto py-3 px-8 text-base motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 active:scale-[0.97] focus-visible:ring-2"
+              >
+                <Link href={marketingHref(landing.cta_bottom_url)}>
                   {landing.cta_bottom_text}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </section>
