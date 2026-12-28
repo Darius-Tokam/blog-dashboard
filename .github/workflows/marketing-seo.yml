@@ -30,6 +30,11 @@ jobs:
           node --input-type=module <<'JS'
           import { readFileSync } from 'node:fs'
           import { strict as assert } from 'node:assert'
+          const brief = readFileSync('.next/server/app/blog/generateur-articles-ia-en-francais-ce-quil-faut-verifier-avant-de-publier.html', 'utf8')
+          const prompt = brief.match(/<section id="consigne"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? ''
+          assert.match(prompt, /<noscript>[\s\S]*?Ma question[\s\S]*?Faits vérifiés[\s\S]*?<\/noscript>/)
+          assert.doesNotMatch(prompt, /#consigne\s*\{\s*display:\s*none/)
+          assert.match(prompt, /<form\b[\s\S]*?<textarea\b/)
           for (const path of ['index', 'audit']) {
             const html = readFileSync('.next/server/app/' + path + '.html', 'utf8')
             assert.equal(html.match(/<h1\b/g)?.length, 1, path)
