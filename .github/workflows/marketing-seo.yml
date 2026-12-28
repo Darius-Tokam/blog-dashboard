@@ -25,6 +25,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: node --test seo-regression.test.mjs
       - run: npm run build
+      - name: Verify canonical redirects for the generated sitemap
+        run: node --test sitemap-routing.test.mjs
       - name: Verify prerendered headings and forms
         run: |
           node --input-type=module <<'JS'
