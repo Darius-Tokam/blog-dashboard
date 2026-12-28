@@ -75,6 +75,7 @@ export default function Page() {
           <p className="mt-4 max-w-3xl leading-7 text-zinc-300">In Search Console, filter by Canada and the homepage URL. Compare clicks and impressions over two equal periods after Google revisits the page. If you publish in both languages, check the queries for each version separately.</p>
           <div className="mt-3 flex flex-wrap gap-x-6">
             <a className={link} href="/en/seo">Write your first page title and description</a>
+            <a className={link} href="/en/tools">Choose a free SEO tool for Canada</a>
             <a className={link} href="/tools/google-rank-checker-canada">Check your Google rank in Canada</a>
             <a className={link} href="/tools/keyword-rank-tracker">Compare keyword positions and clicks</a>
             <a className={link} href="/canadian-seo">Explore 48 French and English searches</a>

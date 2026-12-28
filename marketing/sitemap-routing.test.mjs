@@ -9,7 +9,22 @@ import { test } from "node:test";
 const require = createRequire(import.meta.url);
 const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada"];
+const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools"];
+
+test("the English tools and their entry points are available in the initial HTML", () => {
+  const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const hub = page("en/tools");
+  assert.match(hub, /<link rel="canonical" href="https:\/\/www\.gridar\.app\/en\/tools"/);
+  assert.match(hub, /<main lang="en-CA"/);
+  assert.equal(hub.match(/<h1\b/g)?.length, 1);
+  assert.equal(hub.match(/<article\b/g)?.length, 6);
+  for (const path of ["seo-checker", "tools/google-rank-checker-canada", "tools/keyword-rank-tracker", "canadian-seo", "tools"]) {
+    assert.ok(hub.includes('href="/' + path + '"'), path);
+  }
+  for (const source of ["en/seo", "seo-checker", "tools"]) {
+    assert.ok(page(source).includes('href="/en/tools"'), source);
+  }
+});
 
 function head(port, path, host) {
   return new Promise((resolve, reject) => {
@@ -62,7 +77,7 @@ test("every sitemap page resolves to www in one step and keeps its query", {time
     assert.equal((await head(port, path, "www.gridar.app")).code, 200);
     assert.equal((await head(port, path, "localhost")).location, undefined);
   }
-  for (const path of ["/login", "/dashboard", "/seo-checker/other"]) {
+  for (const path of ["/login", "/dashboard", "/seo-checker/other", "/en/tools/other"]) {
     const response = await head(port, path, "gridar.app");
     assert.ok(!response.location?.startsWith("https://www.gridar.app/"), path);
   }
