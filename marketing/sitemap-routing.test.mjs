@@ -11,6 +11,21 @@ const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
 const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools"];
 
+test("the audit lesson enhances only the original guide and preserves a non-script path", () => {
+  const route = "/blog/audit-seo-gratuit-quebec-ce-que-ca-revele";
+  const html = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const page = html(route);
+  assert.ok(page.includes('rel="canonical" href="https://www.gridar.app' + route + '"'));
+  assert.equal(page.match(/<h1\b/g)?.length, 1);
+  const lesson = page.match(/<section id="tester-accueil"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  assert.match(lesson, /<form\b[\s\S]*?<input\b[^>]*id="domaine-accueil"/);
+  assert.match(lesson, /<noscript>[\s\S]*?atelier[\s\S]*?<\/noscript>/);
+  assert.match(lesson, /href="\/audit"/);
+  assert.match(lesson, /href="\/audit#exemple-rapport"/);
+  assert.doesNotMatch(lesson, /autorun/);
+  assert.doesNotMatch(html("/blog/faire-un-audit-seo-gratuit-de-ton-site-au-quebec-par-ou-commencer"), /id="tester-accueil"/);
+});
+
 test("the English tools and their entry points are available in the initial HTML", () => {
   const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const hub = page("en/tools");

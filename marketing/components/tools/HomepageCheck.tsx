@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowRight, Check, CircleAlert, Download, LoaderCircle } from "lucide-react";
-import { actionPlan, checkedHost, checkReport, type HomepageReport } from "@/lib/homepage-check";
+import { actionPlan, type HomepageReport } from "@/lib/homepage-check";
+import { useHomepageCheck } from "./useHomepageCheck";
 import { ToolImageHero } from "./ToolImageHero";
 
 const control = "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 active:scale-[.97] motion-safe:transition";
@@ -69,55 +70,13 @@ function Findings({ report }: { report: HomepageReport }) {
 }
 
 export function HomepageCheck() {
-  const [value,setValue] = useState("");
-  const [error,setError] = useState("");
-  const [report,setReport] = useState<HomepageReport | null>(null);
-  const [loading,setLoading] = useState(false);
-  const active = useRef<AbortController | null>(null);
-  const field = useRef<HTMLInputElement>(null);
+  const { value, edit, field, error, loading, report, submit } = useHomepageCheck("en-CA");
   useEffect(() => {
     const root = document.documentElement;
     const previous = root.lang;
     root.lang = "en-CA";
-    return () => { root.lang = previous; active.current?.abort(); };
+    return () => { root.lang = previous; };
   }, []);
-
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (active.current) return;
-    const domain = checkedHost(value);
-    setReport(null);
-    if (!domain) {
-      setError("Enter a domain like example.ca. Remove page paths, spaces and query strings.");
-      field.current?.focus();
-      return;
-    }
-    const request = new AbortController();
-    active.current = request;
-    const timer = setTimeout(() => request.abort(), 22000);
-    setLoading(true);
-    setError("");
-    try {
-      const response = await fetch("/api/public/homepage-check/", {
-        method: "POST", body: JSON.stringify({domain}), headers: {"Content-Type": "application/json"},
-        credentials: "omit", signal: request.signal,
-      });
-      if (!response.ok) {
-        setError(response.status === 429 ? "Too many checks. Wait one minute before trying again."
-          : response.status === 422 ? "We couldn’t read this homepage. Check that the public site opens over HTTPS and try again."
-          : response.status === 400 ? "Check the domain spelling and try again."
-          : "The checker is unavailable. Please try again later.");
-        return;
-      }
-      setReport(checkReport(await response.json(),domain));
-    } catch {
-      setError(request.signal.aborted ? "The check timed out. Try again in a moment." : "We couldn’t get a complete report. Try again in a moment.");
-    } finally {
-      clearTimeout(timer);
-      active.current = null;
-      setLoading(false);
-    }
-  }
 
   return <>
     <ToolImageHero imageSrc="/hero-audit.webp" title="Free SEO checker for your homepage"
@@ -129,7 +88,7 @@ export function HomepageCheck() {
             aria-describedby={error ? "scope problem" : "scope"} aria-invalid={!!error} required maxLength={270}
             className="min-h-12 min-w-0 flex-1 scroll-mt-24 rounded-lg border border-white/20 bg-white/5 px-3 text-base text-white outline-none placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-emerald-300"
             placeholder="example.ca" value={value} disabled={loading}
-            onChange={e=>{setValue(e.target.value); setError(""); setReport(null);}} />
+            onChange={e=>edit(e.target.value)} />
           <button className={control + " cursor-pointer bg-emerald-300 text-zinc-950 hover:bg-emerald-200 disabled:cursor-wait disabled:opacity-80"} disabled={loading} type="submit">
             {loading ? <><LoaderCircle aria-hidden="true" size={17} className="motion-safe:animate-spin"/>Checking…</>
               : <>Check my site<ArrowRight size={17} aria-hidden="true" /></>}
