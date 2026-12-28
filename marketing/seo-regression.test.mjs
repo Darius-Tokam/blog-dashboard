@@ -6,6 +6,23 @@ import { marketingHref } from './lib/marketing-href.ts';
 import { cents, compareCosts } from './lib/seo-budget.ts';
 import { editions, reviewedLanding } from './lib/canada-landings.ts';
 
+test('only documented editorial releases override older CMS dates', async () => {
+  const { editorialDate } = await import('./lib/editorial-dates.ts');
+  const path = '/blog/audit-seo-gratuit-quebec-ce-que-ca-revele';
+  assert.equal(editorialDate(path, '2026-06-06', '2026-06-06T08:01:06Z'), '2026-12-28');
+  assert.equal(editorialDate('/tools'), '2026-12-28');
+  assert.equal(editorialDate('/suivi-position-google-canada'), '2026-12-28');
+  for (const [slug, edition] of editions) {
+    assert.equal(editorialDate('/' + slug, edition.revision), '2026-12-28');
+    assert.equal(editorialDate('/' + slug, '2027-01-03T13:01:00Z'), undefined);
+  }
+  assert.equal(editorialDate(path, '2026-06-06', '2027-02-02T12:30:00Z'), '2027-02-02');
+  assert.equal(editorialDate(path, '2027-01-04'), undefined);
+  assert.equal(editorialDate('/blog/unrelated', '2026-07-12', '2026-10-23T01:00:00Z'), undefined);
+  assert.equal(editorialDate('/gridar-vs-surfer-seo-quel-outil-choisir-au-quebec'), undefined);
+  assert.equal(editorialDate('/blog'), undefined);
+});
+
 test('Canadian costs keep retained work and report both savings and extra costs', () => {
   const lines = ['400', '130', '30', '50'].map((amount,i) => ({amount, remove:i===1 || i===2}));
   assert.deepEqual(compareCosts(lines,'89,99'), {current:61000,removed:16000,next:53999,delta:7001,annual:84012});

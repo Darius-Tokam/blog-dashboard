@@ -1,0 +1,35 @@
+// Site edits outside the CMS (PRs 21 and 23). These are publication days, not build times.
+// Keep dates per URL so editing one guide does not refresh the entire sitemap.
+const revisions = new Map<string, string>([
+  ["/audit-seo-gratuit-quebec", "2026-12-28"],
+  ["/audit-seo-quebec-instantane", "2026-12-28"],
+  ["/audit-technique-site-web", "2026-12-28"],
+  ["/blog/audit-seo-automatique-ce-quun-scan-detecte-et-ce-quil-te-laisse-sur-les-bras", "2026-12-28"],
+  ["/blog/audit-seo-gratuit-quebec-ce-que-ca-revele", "2026-12-28"],
+  ["/blog/meilleur-outil-seo-au-quebec-comment-choisir-selon-ta-situation", "2026-12-28"],
+  ["/blog/suivi-de-position-google-au-canada-ce-que-tu-mesures-vraiment", "2026-12-28"],
+  ["/blog/suivi-de-position-google-au-canada-la-methode-fiable-pour-savoir-ou-tu-rankes-vraiment", "2026-12-28"],
+  ["/blog/suivi-de-position-google-au-canada-la-methode-pour-savoir-ou-tu-ranks-vraiment", "2026-12-28"],
+  ["/calculateur-prix-outils-seo-canada", "2026-12-28"],
+  ["/gridar-vs-ahrefs-quel-outil-seo-pour-le-quebec", "2026-12-28"],
+  ["/logiciel-referencement-automatique", "2026-12-28"],
+  ["/logiciel-seo-local-quebec", "2026-12-28"],
+  ["/logiciel-seo-pme-quebec", "2026-12-28"],
+  ["/logiciel-seo-quebec", "2026-12-28"],
+  ["/referencement-pme-quebec", "2026-12-28"],
+  ["/seo-automatique-quebec", "2026-12-28"],
+  ["/suivi-position-google-canada", "2026-12-28"],
+  ["/tools", "2026-12-28"],
+]);
+
+// Preserve the caller's normal sitemap date for unreviewed pages and newer landings.
+// For a reviewed article the original publication and the last edit are separate.
+export function editorialDate(path: string, original?: string | null, updated?: string | null) {
+  const day = revisions.get(path);
+  if (!day || (original && original.slice(0, 10) > day)) return undefined;
+  if (updated && /^\d{4}-\d{2}-\d{2}T/.test(updated) && Number.isFinite(Date.parse(updated))) {
+    const edited = updated.slice(0, 10);
+    if (edited > day) return edited;
+  }
+  return day;
+}

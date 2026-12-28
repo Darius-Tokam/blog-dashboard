@@ -25,6 +25,7 @@ export type BlogPost = {
   status: string;
   view_count: number;
   published_at: string;
+  updated_at?: string;
   category?: string | null;
   category_slug?: string | null;
 };
