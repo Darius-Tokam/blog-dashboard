@@ -1,0 +1,3 @@
+﻿Type;Début;Fin;Pays;Appareil;Requête;Page dans Search Console;Impressions;Clics;Position moyenne;Ville du relevé local;Date du relevé local;Rang local;Page locale;Résultats examinés;Note
+Exemple fictif;2026-11-02;2026-11-08;Canada;Mobile;réparation vélo;https://example.org/atelier;120;6;9,4;Montréal;2026-11-09;8;https://example.org/atelier;10;Premier relevé
+Exemple fictif;2026-11-09;2026-11-15;Canada;Mobile;réparation vélo;https://example.org/atelier;130;5;8,2;Montréal;2026-11-16;5;https://example.org/atelier;10;Revoir les clics sur 28 jours

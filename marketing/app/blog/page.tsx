@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { GridarMark } from "@/components/GridarMark";
 import { BlogList } from "@/components/BlogList";
 import { fetchBlogPosts } from "@/lib/blog-api";
+import { positionGuide } from "@/lib/position-guides";
 
 export const metadata: Metadata = {
   title: "Blog Gridar - Tactiques SEO concrètes pour PME québécoises",
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function BlogIndexPage() {
-  const posts = await fetchBlogPosts();
+  const posts = (await fetchBlogPosts()).map(positionGuide);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
