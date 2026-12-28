@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { marketingHref } from "@/lib/marketing-href";
 import { withReadingNote } from "@/lib/reading-notes";
 import { positionGuide } from "@/lib/position-guides";
+import { editorialDate } from "@/lib/editorial-dates";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -48,6 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: post.excerpt,
       url: `https://www.gridar.app/blog/${post.slug}`,
       publishedTime: post.published_at || undefined,
+      modifiedTime: editorialDate(`/blog/${post.slug}`, post.published_at, post.updated_at),
       authors: post.author ? [post.author] : undefined,
       images: post.cover_image ? [{ url: post.cover_image }] : undefined,
       locale: "fr_CA",
@@ -68,6 +70,7 @@ function formatDate(iso: string): string {
       year: "numeric",
       month: "long",
       day: "numeric",
+      timeZone: "UTC",
     });
   } catch {
     return iso;
@@ -122,6 +125,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const post = positionGuide(raw);
   const allPosts = posts.map(positionGuide);
   const content = withReadingNote("/blog/" + post.slug, post.content);
+  const revised = editorialDate(`/blog/${post.slug}`, post.published_at, post.updated_at);
   const headings = extractHeadings(content);
   const idx = allPosts.findIndex((p) => p.slug === post.slug);
   const prev = idx > 0 ? allPosts[idx - 1] : undefined;
@@ -133,6 +137,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     headline: post.title,
     description: post.excerpt,
     datePublished: post.published_at,
+    dateModified: revised,
     author: post.author
       ? { "@type": "Person", name: post.author }
       : { "@type": "Organization", name: "Arivex Studio" },
@@ -219,7 +224,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               {post.excerpt}
             </p>
           )}
-          <div className="flex items-center gap-4 text-sm text-zinc-400">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-400">
             {post.author && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
@@ -228,7 +233,9 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {post.author}
               </span>
             )}
-            {post.published_at && <span>{formatDate(post.published_at)}</span>}
+            {revised ? (
+              <time dateTime={revised}>Mis à jour le {formatDate(revised)}</time>
+            ) : post.published_at && <span>{formatDate(post.published_at)}</span>}
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" />
               {readingTime(content)} min de lecture

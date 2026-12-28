@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { fetchBlogPosts } from "@/lib/blog-api";
 import { publicDocSlugs } from "@/lib/docs";
 import { listLandings } from "@/lib/landing-api";
+import { editorialDate } from "@/lib/editorial-dates";
 
 const SITE = "https://www.gridar.app";
 
@@ -85,7 +86,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((p) => ({
     url: `${SITE}/blog/${p.slug}`,
-    lastModified: p.published_at ? new Date(p.published_at) : undefined,
+    lastModified: editorialDate(`/blog/${p.slug}`, p.published_at, p.updated_at)
+      ?? (p.published_at ? new Date(p.published_at) : undefined),
     changeFrequency: "monthly",
     priority: 0.7,
   }));
@@ -95,10 +97,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // money pages, not informational articles.
   const landingRoutes: MetadataRoute.Sitemap = landings.map((l) => ({
     url: `${SITE}/${l.slug}`,
-    lastModified: l.updated_at ? new Date(l.updated_at) : undefined,
+    lastModified: editorialDate(`/${l.slug}`, l.updated_at)
+      ?? (l.updated_at ? new Date(l.updated_at) : undefined),
     changeFrequency: "monthly",
     priority: 0.85,
   }));
 
+  for (const route of staticRoutes) {
+    const modified = editorialDate(new URL(route.url).pathname);
+    if (modified) route.lastModified = modified;
+  }
   return [...staticRoutes, ...postRoutes, ...landingRoutes];
 }
