@@ -219,6 +219,29 @@ test('rank CSV protects spreadsheet cells and retains zero clicks, absent values
   assert.deepEqual(saved.data[1], ["'=1+1", "", "3", "", "", "0", "", "20"]);
 });
 
+test('Québec writing and ranking revisions keep neighbouring articles and newer dates intact', async () => {
+  const { editorialDate } = await import('./lib/editorial-dates.ts');
+  for (const slug of [
+    'balise-title-seo-le-titre-qui-decide-si-on-clique-sur-ton-resultat',
+    'comment-ranker-google-quebec-2026',
+    'comment-ranker-sur-google-au-quebec-le-plan-qui-tient-la-route',
+    'ecrire-du-contenu-seo-en-francais-quebecois-ce-qui-change-vraiment',
+    'generation-darticles-seo-par-ia-ce-qui-marche-vraiment',
+    'le-brief-de-contenu-seo-automatise-ce-quil-fait-a-ta-place-et-ce-quil-ne-fait-pas',
+  ]) {
+    const page = '/blog/' + slug;
+    assert.equal(editorialDate(page, '2026-07-19', '2026-08-06T13:00:00Z'), '2026-12-28', slug);
+    assert.equal(editorialDate(page, '2026-07-19', '2027-01-18T13:00:00Z'), '2027-01-18', slug);
+  }
+  for (const slug of [
+    'generation-darticles-seo-par-ia-ce-que-ca-vaut-vraiment',
+    'comment-ranker-sur-google-au-quebec-le-plan-concret-par-etapes',
+    'contenu-seo-en-francais-quebecois-ecrire-pour-ton-monde-pas-pour-paris',
+  ]) {
+    assert.equal(editorialDate('/blog/' + slug, '2026-07-19'), undefined, slug);
+  }
+});
+
 test('only documented editorial releases override older CMS dates', async () => {
   const { editorialDate } = await import('./lib/editorial-dates.ts');
   const path = '/blog/audit-seo-gratuit-quebec-ce-que-ca-revele';
