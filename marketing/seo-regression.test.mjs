@@ -20,7 +20,7 @@ test('only documented editorial releases override older CMS dates', async () => 
   assert.equal(editorialDate(path, '2027-01-04'), undefined);
   assert.equal(editorialDate('/blog/unrelated', '2026-07-12', '2026-10-23T01:00:00Z'), undefined);
   assert.equal(editorialDate('/gridar-vs-surfer-seo-quel-outil-choisir-au-quebec'), undefined);
-  assert.equal(editorialDate('/blog'), undefined);
+  assert.equal(editorialDate('/blog'), '2026-12-28');
 });
 
 test('Canadian costs keep retained work and report both savings and extra costs', () => {
@@ -75,6 +75,30 @@ test('three distinct Canada guides preserve the source and link to the checker',
     assert.equal(row.split(';').length, rows[0].split(';').length);
     assert.ok(row.startsWith('Exemple fictif;'));
   }
+});
+
+test('archive consistently orders same-day articles independent of API order', async () => {
+  const { newestFirst } = await import('./lib/blog-search.ts');
+  const articles = ['b','a','c'].map(slug => ({slug, published_at: slug === 'c' ? '2026-12-28' : '2026-12-27'}));
+  for (const input of [articles, [...articles].reverse()]) {
+    assert.deepEqual([...input].sort(newestFirst).map(a => a.slug), ['c', 'a', 'b']);
+  }
+});
+
+test('Québec blog search covers untagged summaries, punctuation and combined filters', async () => {
+  const { filterArticles, topicLabel } = await import('./lib/blog-search.ts');
+  const posts = [
+    {title: 'L’audit à Lévis', excerpt: 'Une PME du Québec', tags: []},
+    {title: 'SEO local', excerpt: 'À Québec', tags: ['SEO', 'IA']},
+    {title: 'Rédaction', excerpt: 'D’ici', tags: ['seo']},
+  ];
+  assert.deepEqual(filterArticles(posts, '   ', ''), posts);
+  assert.deepEqual(filterArticles(posts, "Quebec L'audit", ''), [posts[0]]);
+  assert.deepEqual(filterArticles(posts, 'LÉVIS', ''), [posts[0]]);
+  assert.deepEqual(filterArticles(posts, 'quebec', 'SEO'), [posts[1]]);
+  assert.deepEqual(filterArticles(posts, '', topicLabel('seo')), posts.slice(1));
+  assert.deepEqual(filterArticles(posts, 'Lévis', 'IA'), []);
+  assert.deepEqual(filterArticles(posts, 'absent', ''), []);
 });
 
 test('pagination keeps older posts in the sitemap and on the blog', async (t) => {
