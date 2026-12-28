@@ -111,6 +111,10 @@ export default async function BlogIndexPage() {
                   </Link>
                 </details>
               ))}
+              <Link href="/rapport-seo-automatique" className={`flex min-h-12 items-center gap-2 border-t border-white/10 py-3 text-sm font-medium text-emerald-300 hover:underline ${action}`}>
+                Préparer un rapport de référencement sur 28 jours
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              </Link>
             </div>
           </div>
         </section>
