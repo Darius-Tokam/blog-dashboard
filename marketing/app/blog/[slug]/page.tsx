@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isValidElement, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marketingHref } from "@/lib/marketing-href";
@@ -88,6 +89,14 @@ function gradientFor(slug: string): string {
 
 type Heading = { id: string; text: string; level: 2 | 3 };
 
+// Inline code and emphasis produce React elements, not strings. Keep the
+// visible text in the anchor so it matches the table of contents.
+function headingText(child: ReactNode): string {
+  if (typeof child === "string" || typeof child === "number") return String(child);
+  if (Array.isArray(child)) return child.map(headingText).join("");
+  return isValidElement<{ children?: ReactNode }>(child) ? headingText(child.props.children) : "";
+}
+
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -105,7 +114,7 @@ function extractHeadings(md: string): Heading[] {
     const m = line.match(/^(#{2,3})\s+(.+?)\s*$/);
     if (!m) continue;
     const level = m[1].length as 2 | 3;
-    const text = m[2].trim();
+    const text = m[2].trim().replaceAll("`", "");
     out.push({ id: slugify(text), text, level });
   }
   return out;
@@ -273,22 +282,8 @@ export default async function BlogPostPage({ params }: PageProps) {
               // The article header already renders the title. Some legacy
               // Markdown bodies repeat it as an H1 hidden by prose styles.
               h1: () => null,
-              h2: ({ children, ...rest }) => {
-                const text = typeof children === "string"
-                  ? children
-                  : Array.isArray(children)
-                    ? children.join("")
-                    : "";
-                return <h2 id={slugify(String(text))} {...rest}>{children}</h2>;
-              },
-              h3: ({ children, ...rest }) => {
-                const text = typeof children === "string"
-                  ? children
-                  : Array.isArray(children)
-                    ? children.join("")
-                    : "";
-                return <h3 id={slugify(String(text))} {...rest}>{children}</h3>;
-              },
+              h2: ({ children, node: _node, ...attrs }) => <h2 id={slugify(headingText(children))} {...attrs}>{children}</h2>,
+              h3: ({ children, node: _node, ...attrs }) => <h3 id={slugify(headingText(children))} {...attrs}>{children}</h3>,
             }}
           >
             {content}

@@ -47,7 +47,7 @@ const tools: ToolCard[] = [
   {
     title: "Visibilité dans les réponses IA",
     description:
-      "Vérifie si Gemini mentionne ton entreprise ou un concurrent pour la question choisie.",
+      "Découvre si les assistants interrogés mentionnent ton entreprise sur des questions liées à ton activité.",
     href: "/tools/ai-visibility-checker",
     icon: Eye,
     available: true,
@@ -79,7 +79,7 @@ const tools: ToolCard[] = [
   {
     title: "Sources citées par l’IA",
     description:
-      "Repère les pages de ton site citées comme sources dans les réponses analysées.",
+      "Repère les domaines que Gemini propose quand on lui demande des sources sur ton activité.",
     href: "/tools/ai-citation-checker",
     icon: Quote,
     available: true,

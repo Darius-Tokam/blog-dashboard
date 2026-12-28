@@ -148,8 +148,9 @@ export function AiVisibilityChecker() {
     <>
       <ToolImageHero
         imageSrc="/hero-hands.png"
-        title="Es-tu visible dans l'IA de Google?"
-        subtitle="Découvre si l'IA de Google (Gemini) recommande ton entreprise ou tes concurrents."
+        exampleLink
+        title="Les assistants IA mentionnent-ils ton entreprise ?"
+        subtitle="Entre ton domaine. Gridar prépare des questions à partir de ton activité et vérifie quelles marques apparaissent dans les réponses obtenues."
       >
         {/* Input form */}
         <Card>
@@ -161,6 +162,7 @@ export function AiVisibilityChecker() {
             <Input
               type="text"
               inputMode="url"
+              aria-label="Domaine à analyser"
               placeholder="tondomaine.com"
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
@@ -171,7 +173,7 @@ export function AiVisibilityChecker() {
             <Button
               type="submit"
               disabled={loading || !domain.trim()}
-              className="bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold shrink-0"
+              className="min-h-11 h-auto whitespace-normal active:scale-[.97] motion-reduce:transition-none bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold shrink-0"
             >
               {loading ? (
                 <>
@@ -186,8 +188,8 @@ export function AiVisibilityChecker() {
               )}
             </Button>
           </form>
-          <p className="text-center text-xs text-zinc-500 mt-2">
-            Aucune inscription. Resultat en moins de 60 secondes.
+          <p className="text-center text-xs text-zinc-400 mt-2">
+            Premiers résultats sans inscription.
           </p>
         </CardContent>
       </Card>

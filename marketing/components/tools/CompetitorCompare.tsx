@@ -98,7 +98,12 @@ export function CompetitorCompare() {
 
   return (
     <>
-      <ToolImageHero imageSrc="/hero-versus.webp" title="Qui a la meilleure strategie SEO?" subtitle="Compare ton site a ton concurrent principal sur 6 categories mesurees et decouvre comment le depasser.">
+      <ToolImageHero
+        imageSrc="/hero-versus.webp"
+        exampleLink
+        title="Analyse le SEO d’un site concurrent"
+        subtitle="Compare deux entreprises qui proposent le même service dans la même ville. Regarde où leurs résultats diffèrent."
+      >
         <Card className="mb-8">
         <CardContent className="p-4">
           <form onSubmit={runAnalysis} className="flex flex-col gap-4">
@@ -130,7 +135,7 @@ export function CompetitorCompare() {
               <Button
                 type="submit"
                 disabled={loading || !domain.trim() || !competitor.trim()}
-                className="bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold w-full md:w-auto"
+                className="min-h-11 h-auto whitespace-normal active:scale-[.97] motion-reduce:transition-none bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold w-full md:w-auto"
               >
                 {loading ? (
                   <>

@@ -66,6 +66,7 @@ export function AiCitationChecker() {
         throw new Error("Analyse impossible pour le moment.");
       }
       const data = await res.json();
+      if (!data.total_queries_tested) throw new Error("Aucune réponse exploitable de Gemini. Réessaie plus tard.");
       setResult(data);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erreur");
@@ -78,14 +79,16 @@ export function AiCitationChecker() {
     <>
       <ToolImageHero
         imageSrc="/hero-citation.webp"
-        title="Est-ce que l'IA te cite comme source?"
-        subtitle="Verifie si l'IA de Google (Gemini) utilise tes contenus pour generer ses reponses."
+        exampleLink
+        title="Gemini cite-t-il ton domaine ?"
+        subtitle="Gridar pose des questions liées à ton activité et demande à Gemini de nommer trois domaines sources par réponse."
       >
         <Card className="mb-8">
         <CardContent className="p-4">
           <form onSubmit={runAnalysis} className="flex flex-col sm:flex-row gap-2">
             <Input
               type="text"
+              aria-label="Domaine à analyser"
               placeholder="tondomaine.com"
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
@@ -96,7 +99,7 @@ export function AiCitationChecker() {
             <Button
               type="submit"
               disabled={loading || !domain.trim()}
-              className="bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold shrink-0"
+              className="min-h-11 h-auto whitespace-normal active:scale-[.97] motion-reduce:transition-none bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold shrink-0"
             >
               {loading ? (
                 <>
@@ -106,7 +109,7 @@ export function AiCitationChecker() {
               ) : (
                 <>
                   <Quote className="h-4 w-4 mr-2" />
-                  Verifier les citations
+                  Vérifier les citations
                 </>
               )}
             </Button>
