@@ -10,6 +10,49 @@ import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
 import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';
 
+test('the publisher stays separate from individual and team bylines', async () => {
+  const { creditedAuthor } = await import('./lib/blog-api.ts');
+  for (const label of ['API', 'Admin', '  API ', '', null, undefined]) {
+    assert.equal(creditedAuthor(label), undefined);
+  }
+  for (const name of ["L'équipe Gridar", "Équipe Gridar"]) {
+    assert.deepEqual(creditedAuthor(name), { '@type': 'Organization', name });
+  }
+  for (const name of ['Darius Tokam', 'Darius', 'Sam Exemple']) {
+    assert.deepEqual(creditedAuthor(name), { '@type': 'Person', name });
+  }
+});
+
+test('local visibility compares counters independently, preserving missing values and zeros', async () => {
+  const { compareLocal, localCsv } = await import('./lib/local-seo.ts');
+  const result = compareLocal([['20','25'],['0','4'],['',''],['10','7']]);
+  assert.deepEqual(result.map(r => r?.change), [5,4,undefined,-3]);
+  assert.deepEqual(result.map(r => r?.percent), [25,null,undefined,-30]);
+  const rows = Papa.parse(localCsv(result), { delimiter: ';', skipEmptyLines: true }).data;
+  assert.equal(rows.length,5);
+  assert.deepEqual(rows[2].slice(1), ['0','4','4','']);
+  assert.deepEqual(rows[3].slice(1), ['','','','']);
+  assert.deepEqual(rows[4].slice(1), ['10','7','-3','-30']);
+});
+
+test('local comparison refuses partial, malformed and empty pairs', async () => {
+  const { compareLocal } = await import('./lib/local-seo.ts');
+  for (const pair of [['','1'],['3',''],['-1','4'],['1e3','0'],['1.2','4'],['=1','7'],['1000000000','9'],['','']]) {
+    assert.throws(() => compareLocal([pair,['',''],['',''],['','']]));
+  }
+  assert.throws(() => compareLocal([['1','2']]));
+  assert.equal(compareLocal([['3','4'],['',''],['',''],['','']])[0].percent,33.3);
+});
+
+test('only the edited local guides get the new revision date', async () => {
+  const { editorialDate } = await import('./lib/editorial-dates.ts');
+  for (const slug of ['seo-local-au-quebec-optimiser-ta-fiche-google-business-sans-payer-dagence','seo-local-pme-quebec-fiche-google-business']) {
+    assert.equal(editorialDate('/blog/'+slug,'2026-07-19'),'2026-12-28');
+    assert.equal(editorialDate('/blog/'+slug,'2026-07-19','2027-01-09T12:00:00Z'),'2027-01-09');
+  }
+  assert.equal(editorialDate('/blog/seo-local'),undefined);
+});
+
 test('the French writing guide keeps its address and own revision date', async () => {
   const { editorialDate } = await import('./lib/editorial-dates.ts');
   const { writingGuide } = await import('./lib/article-brief.ts');

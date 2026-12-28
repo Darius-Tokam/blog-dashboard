@@ -73,6 +73,15 @@ export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
   return res.json();
 }
 
+// The publishing API supplies "API" when a post has no signature.
+// A system account says nothing about who wrote the article.
+export function creditedAuthor(label?: string | null) {
+  const name = label?.trim();
+  if (!name || name === "API" || name === "Admin") return undefined;
+  const team = name === "Équipe Gridar" || name === "L'équipe Gridar";
+  return { "@type": team ? "Organization" : "Person", name };
+}
+
 export function readingTime(content: string): number {
   if (!content) return 1;
   const words = content.trim().split(/\s+/).length;
