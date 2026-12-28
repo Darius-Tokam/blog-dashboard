@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Audit SEO gratuit avec exemple de rapport",
   description:
     "Teste ta page d’accueil sans inscription. Consulte un exemple de rapport, repère un titre manquant et vérifie la correction sur ton site.",
-  alternates: { canonical: "/audit" },
+  alternates: { canonical: "/audit", languages: { "fr-CA": "/audit", "en-CA": "/seo-checker" } },
   openGraph: {
     title: "Audit SEO gratuit avec exemple de rapport",
     description: "Analyse ta page d’accueil et découvre comment vérifier chaque correction.",

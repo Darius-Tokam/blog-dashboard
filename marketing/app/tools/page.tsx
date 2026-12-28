@@ -151,6 +151,10 @@ export default function ToolsHubPage() {
           <ToolCardComponent key={tool.href} tool={tool} />
         ))}
       </div>
+      <a href="/seo-checker" lang="en-CA" hrefLang="en-CA"
+         className="mt-4 mr-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
+        Free SEO checker in English <ArrowRight size={16} aria-hidden="true" />
+      </a>
       <a href="/tools/keyword-rank-tracker" lang="en-CA" hrefLang="en-CA"
          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
         Keyword rank tracker for Canada in English <ArrowRight size={16} aria-hidden="true" />

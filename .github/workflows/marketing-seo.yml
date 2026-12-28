@@ -52,4 +52,13 @@ jobs:
             assert.match(html, /href="\/gridar-canada-2026-12-28.csv"/)
             assert.ok(html.includes('rel="canonical" href="https://www.gridar.app/' + slug + '"'))
           }
+          for (const path of ['audit','seo-checker']) {
+            const html = readFileSync('.next/server/app/' + path + '.html', 'utf8')
+            assert.equal(html.match(/<h1\b/g)?.length, 1)
+            for (const locale of ['en-CA','fr-CA']) assert.ok(html.toLowerCase().includes('hreflang="' + locale.toLowerCase() + '"'))
+            if (path === 'seo-checker') {
+              assert.match(html, /<form\b[^>]*>[\s\S]*?<input\b[^>]*id="website"/)
+              assert.match(html, /<section id="example"/)
+            }
+          }
           JS

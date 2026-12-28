@@ -8,6 +8,36 @@ import { marketingHref } from './lib/marketing-href.ts';
 import { cents, compareCosts } from './lib/seo-budget.ts';
 import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
+import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';
+
+test('homepage checker sends only the hostname and explains unsupported inputs', () => {
+  assert.equal(checkedHost(' HTTPS://www.Gridar.app/ '), 'gridar.app');
+  assert.equal(checkedHost('www.exemple.ca'), 'exemple.ca');
+  assert.equal(checkedHost('mécanique.ca'), new URL('https://mécanique.ca').hostname);
+  for (const value of ['', 'invalid', 'x x.ca', 'test.ca/login', 'test.ca?id=5', 'test.ca#fragment', 'bad_domain.ca', 'ftp://test.ca', 'user@example.ca', '127.0.0.1']) {
+    assert.equal(checkedHost(value), '', value);
+  }
+});
+
+test('homepage score is tied to the eight checks and keeps real zeros distinct from errors', () => {
+  const domain = 'gridar.app';
+  const checks = ['title_present','title_longueur','meta_description_presente','meta_description_longueur','h1_present','h1_unique','hierarchie','donnees_structurees'];
+  const rows = checks.map((cle,i) => ({cle, reussi: false, poids: [15,10,15,10,15,10,10,15][i]}));
+  const payload = {domain, checked_at:'2026-12-28T17:00:00Z', onpage: {score:0, controles:rows}, crawl:{title:'',h1:'',meta_description:''}};
+  const r = checkReport(payload,domain);
+  assert.equal(r.score,0);
+  assert.equal(r.checks.length,8);
+  assert.equal(r.next.key,'title_present');
+  assert.match(actionPlan(r),/gridar.app/);
+  assert.throws(()=>checkReport({...payload,onpage:null},domain));
+  assert.throws(()=>checkReport(payload,'example.ca'));
+  assert.throws(()=>checkReport({...payload,onpage:{score:0,controles:rows.slice(1)}},domain));
+  assert.throws(()=>checkReport({...payload,onpage:{score:0,controles:rows.map(()=>rows[0])}},domain));
+  rows.forEach(x=>{x.reussi=true});
+  assert.throws(()=>checkReport(payload,domain));
+  payload.onpage.score=100;
+  assert.equal(checkReport(payload,domain).next,undefined);
+});
 
 test('Canadian search study matches the 48 downloadable observations', () => {
   const rows = JSON.parse(readFileSync('lib/canada.json', 'utf8'));
