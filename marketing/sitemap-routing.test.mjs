@@ -8,6 +8,24 @@ import { test } from "node:test";
 
 const require = createRequire(import.meta.url);
 
+test("the six standalone Canadian pages do not preload the session client", () => {
+  const chunks = new Map();
+  function sessionScripts(route) {
+    const html = readFileSync(".next/server/app/" + route + ".html", "utf8");
+    const src = [...html.matchAll(/<script\b[^>]*\bsrc="\/_next\/(static\/chunks\/[\w.~-]+\.js)(?:\?[^"]*)?"/g)];
+    assert.ok(src.length > 0, "No scripts found for " + route);
+    return src.map(([, file]) => {
+      if (!chunks.has(file)) chunks.set(file, readFileSync(".next/" + file, "utf8"));
+      return chunks.get(file);
+    }).some(body => body.includes("/auth/me/") || body.includes("/auth/token/refresh/"));
+  }
+  assert.equal(sessionScripts("index"), true, "The home page still uses the visitor’s session");
+  for (const route of ["seo", "en/seo", "tools/services-seo-canada", "tools/seo-services-canada",
+    "seo-bilingue-canada", "canadian-seo"]) {
+    assert.equal(sessionScripts(route), false, route);
+  }
+});
+
 test("Québec SME and writing guides keep their URLs and their own revision dates", () => {
   for (const slug of [
     "seo-pme-quebecoise-le-plan-realiste-sans-agence",
