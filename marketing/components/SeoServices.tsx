@@ -99,6 +99,7 @@ export function SeoServices({ fr }: { fr: boolean }) {
               [t("Minimum term", "Durée minimale"), t("3 mo.", "3 mois"), t("12 mo.", "12 mois")],
               [t("Minimum cost", "Coût minimal"), a.minimum, b.minimum],
               [t("Left after six months", "Reste après six mois"), a.extra, b.extra],
+              [t("Total budget", "Budget à prévoir"), a.committed, b.committed],
             ].map(([label,first,second]) => <tr key={label} className="border-t border-white/10">
               <th scope="row" className="py-2 pr-1 text-left font-normal text-zinc-300">{label}</th>
               {[first,second].map((amount,i) => <td key={i} className="py-2 text-[13px] sm:text-sm">{typeof amount === "number" ? money(amount) : amount}</td>)}
@@ -108,8 +109,8 @@ export function SeoServices({ fr }: { fr: boolean }) {
             <p>{t("A Montréal shop wants six months of help. Quote A includes a monthly writing fee. Quote B includes writing in its retainer and requires a full year.",
               "Une boutique de Montréal veut six mois d’aide. L’offre A facture la rédaction en supplément chaque mois. L’offre B l’inclut dans son forfait et demande un engagement annuel.")}</p>
             <p className="font-medium text-emerald-200">{t(
-              "B costs $600 less over six months. Stopping then would still leave $5,400 in scheduled payments if the minimum term applies.",
-              "B coûte 600 $ de moins sur six mois. Si la boutique arrête à ce moment et que la durée minimale s’applique, il reste 5 400 $ à payer.")}</p>
+              `If the minimum terms apply, A costs ${money(b.committed - a.committed)} less. Budget ${money(a.committed)} for six months with A or ${money(b.committed)} for a year with B. B saves ${money(a.period - b.period)} in the first six months and requires another ${money(b.extra)} after that.`,
+              `Si les durées minimales s’appliquent, l’offre A coûte ${money(b.committed - a.committed)} de moins. La boutique doit prévoir ${money(a.committed)} pour six mois avec A ou ${money(b.committed)} pour un an avec B. Avec B, elle économise ${money(a.period - b.period)} les six premiers mois, puis doit encore payer ${money(b.extra)}.`)}</p>
             <p>{t("Add the monthly fee and recurring extras. Multiply by the number of months and add setup once. Repeat with the minimum term. The remaining amount covers only months beyond your chosen period.",
               "Additionne le forfait et les suppléments mensuels. Multiplie par le nombre de mois puis ajoute les frais de départ une fois. Refais le calcul pour la durée minimale. Le solde couvre seulement les mois qui dépassent la période choisie.")}</p>
             <p className="text-sm leading-6 text-zinc-400">{t("The calculation assumes fixed fees. It excludes taxes, discounts and early termination charges. Check your actual terms.",
