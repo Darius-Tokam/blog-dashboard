@@ -91,7 +91,12 @@ test("SEO services pages are bilingual, distinct from beginner guides and useful
     assert.ok(html.includes('rel="canonical" href="'+url+'"'));
     assert.ok(html.includes('<main lang="'+lang+'"'));
     assert.equal((html.match(/<h1\b/g)||[]).length,1);
-    assert.match(html, /id="quote-example"/);
+    const example = html.match(/<section id="quote-example"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+    const rows = [...example.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)];
+    const budget = rows.at(-1)?.[1] ?? "";
+    assert.match(budget, lang === "fr-CA" ? /Budget à prévoir/ : /Total budget/);
+    assert.deepEqual([...budget.matchAll(/<td\b[^>]*>(.*?)<\/td>/g)].map(m => m[1].replace(/\D/g,"")), ["7800", "12600"]);
+    assert.match(example, lang === "fr-CA" ? /4\s800\s\$ de moins/ : /\$4,800 less/);
     assert.match(html, /<noscript>/);
     assert.match(html,/do-i-need-seo/);
     for (const [locale,target] of Object.entries(routes))

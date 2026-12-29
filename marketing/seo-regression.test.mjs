@@ -189,13 +189,33 @@ test('a request for Canadian SEO quotes covers comparable costs before adding op
 test('Canadian SEO quotes separate the comparison period from the stated minimum', async () => {
   const { quoteCost, sampleQuotes } = await import('./lib/seo-quotes.ts');
   const [a, b] = sampleQuotes.map(q => quoteCost(q, 6));
-  assert.deepEqual(a, { monthly: 120000, period: 780000, minimum: 420000, extra: 0, term: 3 });
-  assert.deepEqual(b, { monthly: 90000, period: 720000, minimum: 1260000, extra: 540000, term: 12 });
+  assert.deepEqual(a, { monthly: 120000, period: 780000, minimum: 420000, extra: 0, term: 3, committed: 780000 });
+  assert.deepEqual(b, { monthly: 90000, period: 720000, minimum: 1260000, extra: 540000, term: 12, committed: 1260000 });
+  assert.equal(b.period - a.period, -60000);
+  assert.equal(b.committed - a.committed, 480000);
+  const [annualA, annualB] = sampleQuotes.map(q => quoteCost(q, 12));
+  assert.equal(annualB.committed - annualA.committed, -240000);
   assert.equal(quoteCost(sampleQuotes[1], 12).extra, 0);
   assert.equal(quoteCost(sampleQuotes[0], 12).period, 1500000);
   assert.equal(quoteCost(['1 200,90','0.10','0,20','1'], 3).period,120180);
   assert.equal(quoteCost(['250','0','0','1'],6).period,25000);
   assert.equal(quoteCost(['0','0','0','1'],6).period,0);
+});
+
+test('budget covers the longer term with one setup fee and exact cents', async () => {
+  const { quoteCost } = await import('./lib/seo-quotes.ts');
+  for (const months of [3, 6, 12, 24]) {
+    for (let term = 1; term <= 60; term++) {
+      const cost = quoteCost(['1200,90', '2.10', '0,20', String(term)], months);
+      assert.equal(cost.committed, 120090 + 230 * Math.max(months, term));
+      assert.equal(cost.committed, cost.period + cost.extra);
+    }
+  }
+  const a = quoteCost(['0','100','0','3'],6);
+  const b = quoteCost(['0','50','0','12'],6);
+  assert.notEqual(a.period,b.period);
+  assert.equal(a.committed,b.committed);
+  assert.equal(quoteCost(['4.51','0','0','60'],3).committed,451);
 });
 
 test('a missing fee, an invalid minimum or an ambiguous amount is never treated as zero', async () => {

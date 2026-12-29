@@ -55,25 +55,39 @@ export function SeoQuotes({ fr }: { fr: boolean }) {
     requestAnimationFrame(() => summary.current?.focus());
   }
   const periodLabel = months + t(" months", " mois");
-  const values = [
+  const longerTerm = result.some(value => value.term > months);
+  const budget = t("Total budget", "Budget à prévoir");
+  const values: [string, keyof Cost][] = [
     [t("Each month", "Par mois"), "monthly"],
     [t("Over ", "Sur ") + periodLabel, "period"],
     [t("Minimum cost", "Coût minimal"), "minimum"],
     [t("Still due after ", "Reste après ") + periodLabel, "extra"],
-  ] as const;
-  const difference = result.length === 2 ? result[0].period - result[1].period : 0;
-  const note = result.length < 2
-    ? t("Add a second quote to compare.", "Ajoute une deuxième offre pour comparer.")
-    : difference === 0
-      ? t("Same cost over ", "Même coût sur ") + periodLabel + "."
-      : names[difference < 0 ? 0 : 1] + t(" costs ", " coûte ") + money(Math.abs(difference)) + t(" less over ", " de moins sur ") + periodLabel + ".";
+  ];
+  if (longerTerm) values.push([budget, "committed"]);
+  const basis = longerTerm
+    ? t(" if minimum terms apply.", " si les durées minimales s’appliquent.")
+    : t(" over ", " sur ") + periodLabel + ".";
+  function summaryText() {
+    if (!result.length) return "";
+    if (result.length === 1) return budget + " · " + money(result[0].committed);
+    const difference = result[0].committed - result[1].committed;
+    if (!difference) return t("Same total cost", "Même coût total") + basis;
+    const offer = difference < 0 ? "A" : "B";
+    const gap = money(Math.abs(difference));
+    return t(`Quote ${offer} costs ${gap} less`, `L’offre ${offer} coûte ${gap} de moins`) + basis;
+  }
+  const note = summaryText();
+  const detail = longerTerm ? t(
+    "Each budget covers the longer of your chosen period and the minimum term. It includes setup once.",
+    "Si le contrat dépasse la période choisie, le budget inclut les mois obligatoires restants. Les frais de départ comptent une seule fois.") : "";
+  const prompt = result.length === 1 ? t("Add a second quote to compare.", "Ajoute une deuxième offre pour comparer.") : "";
   const output = result.length ? [
     (sample ? t("Fictional example", "Exemple fictif") + " · " : "") + t("SEO quotes", "Devis SEO") + " · CAD · " + periodLabel,
     ...result.flatMap((value, i) => [
       "", names[i], ...labels.map((label, j) => label + " · " + pair[i][j]),
       ...values.map(([key, prop]) => key + " · " + money(value[prop])),
     ]),
-    "", note, t("Before tax, assuming constant monthly costs. Check the cancellation terms.", "Avant taxes, à tarif mensuel constant. Vérifie les conditions d’annulation."),
+    "", note, ...(detail ? [detail] : []), t("Before tax, assuming constant monthly costs. Check the cancellation terms.", "Avant taxes, à tarif mensuel constant. Vérifie les conditions d’annulation."),
   ].join("\n") : "";
   useEffect(() => {
     if (!output) return;
@@ -123,17 +137,19 @@ export function SeoQuotes({ fr }: { fr: boolean }) {
         {sample && <span className="mb-1 block text-sm font-medium text-emerald-300">{t("Fictional example", "Exemple fictif")}</span>}
         {note}
       </h2>
+      {detail && <p className="mt-2 text-sm leading-6 text-zinc-300">{detail}</p>}
+      {prompt && <p className="mt-2 text-sm leading-6 text-zinc-300">{prompt}</p>}
       <div className="my-3 grid gap-3 sm:grid-cols-2">
         {result.map((value,i) => <section key={names[i]} className="min-w-0 rounded-xl bg-black/30 p-3 text-sm">
           <h3 className="font-medium text-emerald-300">{names[i]} · {value.term}{t(value.term === 1 ? " month min." : " months min.", " mois min.")}</h3>
           <dl>{values.map(([key,prop]) => <div key={prop} className="mt-3 flex flex-wrap justify-between gap-x-2">
-            <dt className="text-zinc-300">{key}</dt><dd className="font-semibold tabular-nums">{money(value[prop])}</dd>
+            <dt className={prop === "committed" ? "font-medium text-emerald-300" : "text-zinc-300"}>{key}</dt><dd className="font-semibold tabular-nums">{money(value[prop])}</dd>
           </div>)}</dl>
         </section>)}
       </div>
-      {result.some(value => value.extra > 0) && <p className="text-sm leading-6 text-amber-200">{t(
-        "The minimum term outlasts your comparison period. Check the cancellation terms before you choose.",
-        "La durée minimale dépasse ta période de comparaison. Vérifie les conditions d’annulation avant de choisir.")}</p>}
+      {longerTerm && <p className="text-sm leading-6 text-amber-200">{t(
+        "Check the cancellation terms before you choose.",
+        "Vérifie les conditions d’annulation avant de choisir.")}</p>}
       {download && <a className={button + " mt-3 border border-white/15 text-emerald-300 hover:bg-white/5"}
         download={fr ? "devis-seo.txt" : "seo-quotes.txt"} href={download}>
         <Download size={16} aria-hidden />{t("Save comparison", "Télécharger le calcul")}

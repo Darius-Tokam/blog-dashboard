@@ -26,9 +26,11 @@ export function quoteCost([setup, retainer, extras, minimum]: Quote, months: num
   if (!/^\d{1,2}$/.test(minimum.trim()) || term < 1 || term > 60) throw new RangeError("term");
   const once = cents(setup);
   const monthly = cents(retainer) + cents(extras);
+  const period = once + monthly * months;
+  const extra = monthly * Math.max(0, term - months);
   return {
-    monthly, period: once + monthly * months, minimum: once + monthly * term,
-    extra: monthly * Math.max(0, term - months), term,
+    monthly, period, minimum: once + monthly * term, extra, term,
+    committed: period + extra,
   };
 }
 
