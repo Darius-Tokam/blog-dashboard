@@ -7,6 +7,7 @@ import { BlogList } from "@/components/BlogList";
 import { fetchBlogPosts } from "@/lib/blog-api";
 import { newestFirst } from "@/lib/blog-search";
 import { positionGuide } from "@/lib/position-guides";
+import { cad, quoteCost, quoteRoutes, sampleQuotes } from "@/lib/seo-quotes";
 
 const title = "Référencement naturel au Québec | Guides SEO de Gridar";
 const description =
@@ -47,6 +48,7 @@ const steps = [
 ];
 
 const action = "transition active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300";
+const seasonalQuote = quoteCost(sampleQuotes[1], 6);
 
 export default async function BlogIndexPage() {
   const posts = (await fetchBlogPosts())
@@ -114,6 +116,28 @@ export default async function BlogIndexPage() {
                   </Link>
                 </details>
               ))}
+              <details id="devis-atelier" className="group border-t border-white/10">
+                <summary className={`flex cursor-pointer items-center gap-3 py-4 font-semibold list-none [&::-webkit-details-marker]:hidden hover:text-emerald-300 ${action}`}>
+                  <span aria-hidden="true" className="font-mono text-sm font-normal text-zinc-400">04</span>
+                  Combien coûte une saison avec une agence&nbsp;?
+                  <ChevronDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-emerald-300 group-open:rotate-180 motion-safe:transition-transform" />
+                </summary>
+                <p className="pt-2 text-sm leading-relaxed text-zinc-300">
+                  L’atelier envisage l’offre B du comparateur pour la saison d’avril à septembre. Dans cet exemple fictif, il paie {cad(true, seasonalQuote.period)} pour
+                  six mois de SEO, frais de départ inclus. Le contrat dure un an. Il reste donc {cad(true, seasonalQuote.extra)} à payer
+                  après la saison, pour un total de {cad(true, seasonalQuote.committed)} avant taxes.
+                </p>
+                <div className="my-2 flex flex-wrap gap-x-5">
+                  <a href={quoteRoutes["fr-CA"] + "#quote-example"} hrefLang="fr-CA"
+                     className={`inline-flex min-h-11 items-center rounded text-sm font-medium text-emerald-300 hover:underline ${action}`}>
+                    Comparer deux devis SEO en dollars canadiens
+                  </a>
+                  <a href={quoteRoutes["en-CA"] + "#quote-example"} lang="en-CA" hrefLang="en-CA"
+                     className={`inline-flex min-h-11 items-center rounded text-sm font-medium text-emerald-300 hover:underline ${action}`}>
+                    Compare Canadian SEO quotes in English
+                  </a>
+                </div>
+              </details>
               <Link href="/rapport-seo-automatique" className={`flex min-h-12 items-center gap-2 border-t border-white/10 py-3 text-sm font-medium text-emerald-300 hover:underline ${action}`}>
                 Préparer un rapport de référencement sur 28 jours
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0" />

@@ -310,6 +310,23 @@ export function PublicAuditPage() {
                 </li>
               ))}
             </ol>
+            <div className="mb-6 border-l-2 border-emerald-400/50 pl-4 sm:pl-6">
+              <h3 className="text-balance font-semibold">Quel titre verra le client sur Google&nbsp;?</h3>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                Le H1 accueille le visiteur sur la page. Google peut reprendre le titre HTML dans ses résultats ou choisir un autre texte.
+                Pour cet atelier, essaie « Réparation de vélos à Québec | Vélo du Parc ». Dans la description, précise le délai et le tarif si la page les indique.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-x-6 text-sm font-medium text-emerald-300">
+                <a href="/seo#atelier" hrefLang="fr-CA"
+                   className="inline-flex min-h-11 items-center rounded-md hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform">
+                  Rédiger mon titre et ma description
+                </a>
+                <a href="/en/seo#atelier" lang="en-CA" hrefLang="en-CA"
+                   className="inline-flex min-h-11 items-center rounded-md hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform">
+                  Practise writing a page title in English
+                </a>
+              </div>
+            </div>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
               Ce contrôle porte sur la page d’accueil. Pour savoir si Google a indexé une fiche produit ou un article, inspecte son URL dans Google Search Console.
             </p>
