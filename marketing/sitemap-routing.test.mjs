@@ -82,12 +82,52 @@ test("the English tools and their entry points are available in the initial HTML
   assert.match(hub, /<link rel="canonical" href="https:\/\/www\.gridar\.app\/en\/tools"/);
   assert.match(hub, /<main lang="en-CA"/);
   assert.equal(hub.match(/<h1\b/g)?.length, 1);
-  assert.equal(hub.match(/<article\b/g)?.length, 6);
+  assert.equal(hub.match(/<article\b/g)?.length, 8);
+  assert.equal(hub.match(/type="radio"/g)?.length, 8);
+  assert.match(hub, /<title>8 Free SEO Tools for Canada \| Gridar<\/title>/);
+  for (const id of ["rank", "index", "clicks", "homepage", "demand", "speed", "local", "quotes"]) {
+    assert.ok(hub.includes('aria-describedby="' + id + '-answer"'), id);
+    assert.ok(hub.includes('href="#' + id + '"') && hub.includes('id="' + id + '"'), id);
+  }
   for (const path of ["seo-checker", "tools/google-rank-checker-canada", "tools/keyword-rank-tracker", "canadian-seo", "tools"]) {
     assert.ok(hub.includes('href="/' + path + '"'), path);
   }
   for (const source of ["en/seo", "seo-checker", "tools"]) {
     assert.ok(page(source).includes('href="/en/tools"'), source);
+  }
+});
+
+test("Canadian tools list the service calculators separately from local results and software fees", () => {
+  const read = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const fr = read("tools");
+  const en = read("en/tools");
+  for (const [hub, target] of [[fr, "tools/services-seo-canada"], [fr, "calculateur-prix-outils-seo-canada"],
+                               [en, "tools/seo-services-canada"], [en, "tools/local-seo"]]) {
+    assert.ok(hub.includes('href="/' + target + '"'), target);
+    assert.ok(read(target).includes('rel="canonical" href="https://www.gridar.app/' + target + '"'), target);
+  }
+  for (const [id, path] of [["quotes", "tools/seo-services-canada"], ["local", "tools/local-seo"]]) {
+    const href = 'href="/' + path + '"';
+    assert.ok(en.split('<section id="compare"')[0].includes(href));
+    assert.ok(en.split('<article id="' + id + '"')[1]?.split("</article>")[0].includes(href));
+  }
+  assert.ok(!fr.includes('href="/tools/seo-services-canada"'));
+  assert.ok(!en.includes('href="/tools/services-seo-canada"'));
+});
+
+test("article links follow the same order as the public blog index in both directions", () => {
+  const read = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const cards = [...read("/blog").matchAll(/<a\b[^>]*\bhref="(\/blog\/[^"]+)"[^>]*>\s*<article\b/g)].map(m => m[1]);
+  const published = urls.map(u => u.pathname).filter(path => path.startsWith("/blog/"));
+  assert.ok(cards.length > 1);
+  assert.deepEqual([...cards].sort(), [...published].sort());
+  for (const [index, path] of cards.entries()) {
+    const nav = [...read(path).matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/gi)]
+      .flatMap(m => [...m[1].matchAll(/<a\b[^>]*\bhref="(\/blog\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]);
+    const expected = [];
+    if (index > 0) expected.push(["Précédent", cards[index-1]]);
+    if (index + 1 < cards.length) expected.push(["Suivant", cards[index+1]]);
+    assert.deepEqual(nav.map(m => [m[2].replace(/<[^>]+>/g," ").trim().split(/\s+/)[0],m[1]]), expected, path);
   }
 });
 

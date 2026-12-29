@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import { ArrowDown, ArrowUpRight, ChartNoAxesCombined, FileSearch, Gauge, Globe2, MapPin, Search, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChartNoAxesCombined, FileSearch, Gauge, Globe2, MapPin, Phone, ReceiptText, Search, TrendingUp } from "lucide-react";
 import { GridarMark } from "@/components/GridarMark";
 import data from "@/lib/canada.json";
+import { quoteRoutes } from "@/lib/seo-quotes";
 
 const url = "https://www.gridar.app/en/tools";
-const title = "6 Free SEO Tools for Canada | Gridar";
-const description = "Choose a free SEO tool for a Canadian Google ranking, a missing page, a traffic drop or a slow site. Compare what you need and what each check tells you.";
+const description = "Check your Google ranking in Canada, investigate lost traffic, compare local enquiries or calculate the cost of SEO quotes in Canadian dollars.";
 const link = "inline-flex min-h-11 items-center gap-2 rounded-md py-2 font-medium text-emerald-300 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[.97] motion-safe:transition";
 const serif = { fontFamily: "var(--font-fraunces), Georgia, serif" };
 const heading = "text-balance text-3xl font-medium tracking-tight text-white md:text-4xl";
 const example = data.find(row => row.key === "consultant")!;
-
-export const metadata: Metadata = {
-  title: { absolute: title }, description, alternates: { canonical: url },
-  openGraph: { type: "website", title, description, siteName: "Gridar", locale: "en_CA", url },
-  twitter: { card: "summary_large_image", title, description },
-};
 
 const tools = [
   {
@@ -67,7 +61,30 @@ const tools = [
     steps: "Choose Mobile. Identify the largest visible element reported for Largest Contentful Paint. If it is a large photo, try a smaller image and repeat the test under similar conditions.",
     limit: "Lab results vary between runs. Real visitor data may be unavailable for a new page.",
   },
+  {
+    id: "local", goal: "Check local leads", icon: Phone, name: "Local SEO Check", provider: "Gridar",
+    href: "/tools/local-seo", action: "Compare two periods",
+    answer: "Compare taps on the call button with the enquiries your team received at one location.",
+    input: "Two equal periods of Google Business Profile activity and your own enquiry counts.",
+    steps: "Choose one location. Compare call button clicks with enquiries your team recorded. If clicks rose while enquiries fell, check missed calls and opening hours.",
+    limit: "A tap does not confirm a phone call. These counts cannot tell you your position on Maps.",
+  },
+  {
+    id: "quotes", goal: "Compare SEO quotes", icon: ReceiptText, name: "SEO Services in Canada", provider: "Gridar",
+    href: quoteRoutes["en-CA"], action: "Compare costs in CAD",
+    answer: "See what a lower monthly fee costs once you include setup, extras and the minimum term.",
+    input: "One or two SEO quotes in Canadian dollars before tax, plus the minimum number of months.",
+    steps: "Choose how long you need help. Enter each quote’s fees and minimum term. Compare the cost over that period, then check what you would still owe if you stopped.",
+    limit: "The calculation assumes fixed fees. Check cancellation clauses and which services each quote covers.",
+  },
 ];
+
+const title = tools.length + " Free SEO Tools for Canada | Gridar";
+export const metadata: Metadata = {
+  title: { absolute: title }, description, alternates: { canonical: url },
+  openGraph: { type: "website", title, description, siteName: "Gridar", locale: "en_CA", url },
+  twitter: { card: "summary_large_image", title, description },
+};
 
 export default function Page() {
   return <div lang="en-CA">
@@ -91,7 +108,7 @@ export default function Page() {
           <p className="tool-hero-subtitle mt-4 max-w-lg leading-7 text-zinc-300 md:text-lg md:leading-8">
             Lost clicks even though your ranking held steady? Pick a task to find the right check.
           </p>
-          <a className={link + " tool-hero-action md:mt-3"} href="#compare">Compare all six tools <ArrowDown size={17} aria-hidden /></a>
+          <a className={link + " tool-hero-action md:mt-3"} href="#compare">Compare all {tools.length} tools <ArrowDown size={17} aria-hidden /></a>
         </div>
         <fieldset className="hero-reveal min-w-0 rounded-3xl border border-white/15 bg-zinc-900 p-4 sm:p-6">
           <legend className="float-left mb-4 w-full text-lg font-semibold text-white">What do you want to do?</legend>
@@ -120,8 +137,7 @@ export default function Page() {
 
       <section id="compare" className="hero-reveal scroll-mt-6 border-t border-white/10 pt-10">
         <h2 style={serif} className={heading}>What each tool can tell you</h2>
-        <p className="mt-3 max-w-2xl leading-7 text-zinc-300">All six checks are free. For indexing and click history, you need access to the site’s Search Console data.</p>
-        <a className={link + " mt-1"} href="/tools/local-seo">Run a local SEO check for one business location <ArrowUpRight className="size-4 shrink-0" aria-hidden /></a>
+        <p className="mt-3 max-w-2xl leading-7 text-zinc-300">All checks are free. For indexing and click history, you need access to the site’s Search Console data.</p>
         <div className="mt-7 grid gap-4 md:grid-cols-2">
           {tools.map(({id, name, icon: Icon, provider, input, steps, limit, href, action}) => (
             <article key={id} id={id} tabIndex={-1} className="hero-reveal flex scroll-mt-6 flex-col rounded-2xl border border-white/10 bg-white/[.03] p-5 focus-visible:outline-emerald-300 target:border-emerald-300 sm:p-7">

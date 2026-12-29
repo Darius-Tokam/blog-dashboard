@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { quoteRoutes } from "@/lib/seo-quotes";
 import {
+  Calculator,
+  ReceiptText,
   Eye,
   Search,
   BarChart3,
@@ -112,6 +115,22 @@ const tools: ToolCard[] = [
     description: "Compare deux exports de Search Console pour trouver les requêtes proches du top 3 et vérifier les clics gagnés ou perdus.",
     href: "/tools/comparateur-positions-google",
     icon: TrendingUp,
+    available: true,
+  },
+  {
+    title: "Devis de services SEO au Canada",
+    description:
+      "Compare deux offres en dollars canadiens. Vérifie ce qu’il te restera à payer si ton mandat se termine avant la fin de l’engagement.",
+    href: quoteRoutes["fr-CA"],
+    icon: ReceiptText,
+    available: true,
+  },
+  {
+    title: "Budget des logiciels SEO",
+    description:
+      "Additionne tes abonnements, puis coche ceux que tu pourrais arrêter. Compare tes dépenses sur un mois et sur un an.",
+    href: "/calculateur-prix-outils-seo-canada",
+    icon: Calculator,
     available: true,
   },
 ];
