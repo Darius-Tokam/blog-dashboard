@@ -495,12 +495,14 @@ test('December 29 edits preserve publication dates and later CMS revisions', asy
   for (const path of [
     '/blog', '/referencement-pme-quebec', '/logiciel-referencement-automatique',
     '/blog/prix-abonnement-seo-pme-quebec-a-quoi-tattendre-vraiment',
+    '/blog/prix-outil-seo-canada-2026',
+    '/blog/prix-dun-outil-seo-au-canada-combien-ca-coute-vraiment-et-pour-quoi',
   ]) {
     assert.equal(editorialDate(path, '2026-08-18', '2026-08-18T04:03:59Z'), '2026-12-29', path);
     assert.equal(editorialDate(path, '2026-08-18', '2027-01-10T13:01:00Z'), '2027-01-10', path);
     assert.equal(editorialDate(path, '2027-01-10'), undefined, path);
   }
-  assert.equal(editorialDate('/blog/prix-outil-seo-canada-2026', '2026-08-18'), undefined);
+  assert.equal(editorialDate('/blog/unknown-price-guide', '2026-08-18'), undefined);
   assert.equal(editorialDate('/logiciel-seo-pme-quebec'), '2026-12-28');
 });
 
@@ -686,6 +688,13 @@ test('all local guide references resolve to an existing guide, including folder 
 test('editorial notes keep unknown pages intact and never repeat an existing link', async () => {
   const { readingNotes, withReadingNote } = await import('./lib/reading-notes.ts');
   assert.equal(withReadingNote('/blog/other', 'Original'), 'Original');
+  for (const path of [
+    '/blog/prix-outil-seo-canada-2026',
+    '/blog/prix-dun-outil-seo-au-canada-combien-ca-coute-vraiment-et-pour-quoi',
+  ]) {
+    // These guides now own their examples and their related links in the CMS.
+    assert.equal(withReadingNote(path, 'Rapport'), 'Rapport');
+  }
   for (const [path, note] of Object.entries(readingNotes)) {
     const dest = note.match(/\]\((\/[^)]+)\)\.$/)[1];
     assert.notEqual(path, dest);
