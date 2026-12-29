@@ -7,6 +7,46 @@ import { fetchBlogPosts } from './lib/blog-api.ts';
 import { marketingHref } from './lib/marketing-href.ts';
 import { cents, compareCosts, articleCost } from './lib/seo-budget.ts';
 import { periods, metrics } from './lib/seo-report.ts';
+import { parseChecks, compareSearches, searchExample } from './lib/seo-competitors.ts';
+import { marketLabel } from './lib/canada-rank.ts';
+
+test('Canadian SEO competitors count searches once per host and keep the best page', () => {
+  const result = compareSearches(searchExample);
+  assert.deepEqual(result.sites.slice(0,2).map(s=>[s.host,s.hits.length,s.firsts]), [
+    ['seobility.net',3,2],['seositecheckup.com',3,1]
+  ]);
+  assert.equal(result.sites.length,5);
+  const repeated=compareSearches('one | www.Example.ca/a | example.ca/b | en.example.ca\ntwo\texample.ca/c?t=private\tb.ca\tc.ca');
+  assert.equal(repeated.sites[0].hits.length,2);
+  assert.equal(repeated.sites[0].hits[0].page,'example.ca/a');
+  assert.equal(repeated.sites[0].hits[1].page,'example.ca/c');
+  assert.equal(repeated.sites.length,4);
+  for (const value of ['one|a.ca|b.ca|c.ca','a|a.ca|b.ca|c.ca\n A |e.ca|f.ca|g.ca',
+    'a|a.ca|b.ca|c.ca\nb|c.ca|b.ca', 'a|a.ca|b.ca|c.ca\nb|a.ca|a.ca|user@example.org',
+    'a|a.ca|b.ca|c.ca\nb|a.ca|a.ca|javascript:alert(1)',searchExample.repeat(25)]) {
+    assert.throws(()=>compareSearches(value));
+  }
+});
+
+test('the actual rank checker text export round-trips for each market, with or without a matching page',()=>{
+  const labels=markets.map(marketLabel);
+  const sample={checked_domain:'a.ca',checked_at:'2026-12-28T13:34:15+00:00',keyword:'bikes',city:'Ottawa',
+    found:true,position:1,matched_url:'https://a.ca/bikes',total_results:8,
+    top3:['a.ca/bikes','b.ca','c.ca'].map((v,i)=>({position:i+1,url:'https://'+v}))};
+  for(const city of markets) {
+    const found=rankNote({...sample,city}).replaceAll('\n','\r\n');
+    const missed=rankNote({...sample,city,keyword:'e-bikes',found:false,matched_url:'',position:null,
+      top3:[...sample.top3.slice(1),{position:1,url:'https://d.ca'}].sort((a,b)=>a.position-b.position)});
+    const data=parseChecks([found,missed],labels);
+    assert.equal(data.market,marketLabel(city));
+    assert.equal(compareSearches(data.text).sites[0].hits.length,2);
+  }
+  const first=rankNote(sample), next=rankNote({...sample,keyword:'repairs'});
+  for (const bad of [next.replace('Ottawa','Toronto'), next.replace('2026-12-28','2026-11-28'),
+      next.replace('#3 ','#2 '), next.replace('Ottawa','N/A'), next.replace('English','French'),next.split('\n').slice(0,-1).join('\n')]) {
+    assert.throws(()=>parseChecks([first,bad],labels));
+  }
+});
 
 test('a report uses two consecutive periods even across a leap day or a new year', () => {
   assert.deepEqual(periods('2024-03-05'), ['2024-01-10','2024-02-06','2024-02-07','2024-03-05']);

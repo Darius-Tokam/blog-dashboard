@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/audit`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/seo-checker`, lastModified: "2026-12-28", changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/tools/google-rank-checker-canada`, lastModified: "2026-12-28", changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE}/tools/seo-competitor-analysis`, lastModified: "2026-12-29", changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/mcp`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/gridar-pour-chatgpt`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/gridar-pour-claude`, changeFrequency: "monthly", priority: 0.8 },

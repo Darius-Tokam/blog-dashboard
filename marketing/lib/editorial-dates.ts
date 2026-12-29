@@ -1,6 +1,8 @@
 // Site edits outside the CMS. These are publication days, not build times.
 // Keep dates per URL so editing one guide does not refresh the entire sitemap.
 const revisions = new Map<string, string>([
+  ["/en/tools", "2026-12-29"],
+  ["/tools/google-rank-checker-canada", "2026-12-29"],
   ["/audit-seo-gratuit-quebec", "2026-12-28"],
   ["/audit-seo-quebec-instantane", "2026-12-28"],
   ["/audit-technique-site-web", "2026-12-28"],

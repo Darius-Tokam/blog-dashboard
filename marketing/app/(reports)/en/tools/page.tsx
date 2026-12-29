@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import { ArrowDown, ArrowUpRight, ChartNoAxesCombined, FileSearch, Gauge, Globe2, MapPin, Phone, ReceiptText, Search, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChartNoAxesCombined, FileSearch, Gauge, GitCompare, Globe2, MapPin, Phone, ReceiptText, Search, TrendingUp } from "lucide-react";
 import { GridarMark } from "@/components/GridarMark";
 import data from "@/lib/canada.json";
 import { quoteRoutes } from "@/lib/seo-quotes";
@@ -77,6 +77,14 @@ const tools = [
     steps: "Choose how long you need help. Enter each quote’s fees and minimum term. Compare the cost over that period, then check what you would still owe if you stopped.",
     limit: "The calculation assumes fixed fees. Check cancellation clauses and which services each quote covers.",
   },
+  {
+    id: "competitors", goal: "Find competitors", icon: GitCompare, name: "SEO Competitor Analysis", provider: "Gridar",
+    href: "/tools/seo-competitor-analysis", action: "Compare top results",
+    answer: "See which websites appear in the top three for several searches in the same market.",
+    input: "Two to twenty searches with three organic results each, or saved Gridar snapshots.",
+    steps: "Choose phrases for the same customer need. Paste the results or select the snapshot files together. Open a recurring website’s results to compare its ranking pages.",
+    limit: "Frequency only describes your sample. It cannot tell you how many visitors a website gets.",
+  },
 ];
 
 const title = tools.length + " Free SEO Tools for Canada | Gridar";
@@ -112,7 +120,7 @@ export default function Page() {
         </div>
         <fieldset className="hero-reveal min-w-0 rounded-3xl border border-white/15 bg-zinc-900 p-4 sm:p-6">
           <legend className="float-left mb-4 w-full text-lg font-semibold text-white">What do you want to do?</legend>
-          <div className="grid clear-both grid-cols-2 gap-2">
+          <div className="grid clear-both grid-cols-2 gap-2 [&>label:last-of-type:nth-of-type(odd)]:col-span-2">
             {tools.map(({id, goal, icon: Icon, name, answer, href, action}, i) => (
               <Fragment key={id}>
                 <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-black/25 px-3 py-2 text-sm font-medium text-zinc-300 hover:border-emerald-300/70 has-checked:border-emerald-300 has-checked:bg-emerald-300/10 has-checked:text-emerald-200 has-focus-visible:ring-2 has-focus-visible:ring-white active:scale-[.97] motion-safe:transition [&:has(:checked)+div]:block">
@@ -138,7 +146,7 @@ export default function Page() {
       <section id="compare" className="hero-reveal scroll-mt-6 border-t border-white/10 pt-10">
         <h2 style={serif} className={heading}>What each tool can tell you</h2>
         <p className="mt-3 max-w-2xl leading-7 text-zinc-300">All checks are free. For indexing and click history, you need access to the site’s Search Console data.</p>
-        <div className="mt-7 grid gap-4 md:grid-cols-2">
+        <div className="mt-7 grid gap-4 md:grid-cols-2 md:[&>article:last-child:nth-child(odd)]:col-span-2">
           {tools.map(({id, name, icon: Icon, provider, input, steps, limit, href, action}) => (
             <article key={id} id={id} tabIndex={-1} className="hero-reveal flex scroll-mt-6 flex-col rounded-2xl border border-white/10 bg-white/[.03] p-5 focus-visible:outline-emerald-300 target:border-emerald-300 sm:p-7">
               <p className="flex items-center gap-2 text-sm text-emerald-300"><Icon size={17} aria-hidden />{provider}</p>
