@@ -8,6 +8,22 @@ import { test } from "node:test";
 
 const require = createRequire(import.meta.url);
 
+test("Québec SME and writing guides keep their URLs and their own revision dates", () => {
+  for (const slug of [
+    "seo-pme-quebecoise-le-plan-realiste-sans-agence",
+    "outil-de-redaction-seo-pour-tpe-ce-dont-tu-as-besoin-quand-tu-es-trois",
+  ]) {
+    const url = "https://www.gridar.app/blog/" + slug;
+    const nodes = xml.split("</url>").filter(node => node.includes("<loc>" + url + "</loc>"));
+    assert.equal(nodes.length, 1, slug);
+    const day = nodes[0].match(/<lastmod>(\d{4}-\d{2}-\d{2})/)?.[1];
+    assert.ok(day && day >= "2026-12-29", slug);
+    const page = readFileSync(".next/server/app/blog/" + slug + ".html", "utf8");
+    assert.ok(page.includes('rel="canonical" href="' + url + '"'), slug);
+    assert.equal(page.match(/<h1\b/g)?.length, 1);
+  }
+});
+
 test("French cost, revenue and tool pages lead to the time estimate without JavaScript", () => {
   const read = path => readFileSync(".next/server/app/" + path + ".html", "utf8")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
