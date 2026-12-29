@@ -9,7 +9,28 @@ import { test } from "node:test";
 const require = createRequire(import.meta.url);
 const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo"];
+const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo", "/tools/services-seo-canada", "/tools/seo-services-canada"];
+
+test("SEO services pages are bilingual, distinct from beginner guides and useful without JavaScript", () => {
+  const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const routes = { "fr-CA": "tools/services-seo-canada", "en-CA": "tools/seo-services-canada" };
+  for (const [lang,path] of Object.entries(routes)) {
+    const html=page(path);
+    const url="https://www.gridar.app/"+path;
+    assert.equal(urls.filter(u=>u.href===url).length,1);
+    assert.ok(html.includes('rel="canonical" href="'+url+'"'));
+    assert.ok(html.includes('<main lang="'+lang+'"'));
+    assert.equal((html.match(/<h1\b/g)||[]).length,1);
+    assert.match(html, /id="quote-example"/);
+    assert.match(html, /<noscript>/);
+    assert.match(html,/do-i-need-seo/);
+    for (const [locale,target] of Object.entries(routes))
+      assert.ok(html.toLowerCase().includes('hreflang="'+locale.toLowerCase()+'" href="https://www.gridar.app/'+target+'"'));
+    for (const source of lang==="fr-CA"?["seo","seo-bilingue-canada"]:["en/seo","canadian-seo"]) {
+      assert.ok(page(source).includes('href="/'+path+'"'),source);
+    }
+  }
+});
 
 test("local SEO in Canada is discoverable and readable without scripts", () => {
   const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
