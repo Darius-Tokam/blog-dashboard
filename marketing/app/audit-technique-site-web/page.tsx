@@ -5,229 +5,178 @@ import { Bug, FileSearch, Gauge, Link2, Repeat, Search } from "lucide-react";
 import { SeoLanding, type Benefit, type FaqItem } from "@/components/SeoLanding";
 
 const PAGE_URL = "https://www.gridar.app/audit-technique-site-web";
+const title = "Audit technique de site web après une refonte";
+const description =
+  "Une page manque dans Google après une refonte ? Pars du message de Search Console pour vérifier la redirection, la canonique ou le blocage et tester la correction.";
 
-// Cible mesurée le 2026-08-30 par la pipeline de découverte : Google suggère
-// "audit technique site web" et trois variantes, le SERP est commercial et
-// gridar.app en est absent. Occupé par digitad.ca, seoptimer.com, eskimoz.fr,
-// evolvingweb.com et seranking.com.
-//
-// Ne cannibalise pas /audit : les SERP de "audit seo gratuit" et de "audit
-// technique site web" ne partagent qu'un résultat sur dix. Deux intentions.
 export const metadata: Metadata = {
-  title: { absolute: "Audit technique site web : ce qu'il révèle | Gridar" },
-  description:
-    "Un audit technique regarde ce que Google voit, pas ce que vous voyez. Indexation, rendu, redirections, liens morts : ce qu'il révèle et dans quel ordre corriger.",
+  title: { absolute: title + " | Gridar" },
+  description,
   alternates: { canonical: PAGE_URL },
-  openGraph: {
-    title: "Audit technique site web : ce qu'il révèle et dans quel ordre corriger",
-    description:
-      "Indexation bloquée, rendu dépendant du JavaScript, redirections en chaîne, liens morts. Les problèmes qui annulent tout le reste.",
-    url: PAGE_URL,
-    type: "website",
-    siteName: "Gridar",
-    locale: "fr_CA",
-  },
+  openGraph: { title, description, url: PAGE_URL, type: "website", siteName: "Gridar", locale: "fr_CA" },
+  twitter: { card: "summary_large_image", title, description },
   robots: { index: true, follow: true },
 };
 
-const FAQ: FaqItem[] = [
+const CHECKS = [
   {
-    question: "C'est quoi un audit technique de site web ?",
-    answer:
-      "C'est l'examen de tout ce qui, dans la construction du site, empêche un moteur de le lire, de le comprendre ou de le classer. On ne juge pas le contenu ni le design : on vérifie que les pages répondent, qu'elles sont indexables, que le contenu existe sans exécuter de JavaScript, que les redirections ne partent pas en chaîne et que les liens internes pointent quelque part. C'est la couche en dessous du référencement, celle qui décide si le reste sert à quelque chose.",
+    label: "Google ne connaît pas cette URL",
+    action: "Ouvre la fiche depuis une autre page du site. Vérifie que le lien mène directement à la bonne adresse et que cette adresse figure dans le sitemap. Corrige en priorité une fiche accessible uniquement par la recherche interne.",
+    proof: "Depuis la catégorie, suis le lien vers la fiche. Vérifie que le test en ligne de la fiche réussit. La découverte par Google reste à confirmer.",
   },
   {
-    question: "Quelle différence avec un audit SEO ?",
-    answer:
-      "L'audit SEO couvre aussi les mots-clés, le contenu, la concurrence et les liens externes. L'audit technique se limite à ce que la machine voit. La distinction compte parce que l'ordre des travaux en dépend : tant qu'une page est bloquée à l'indexation, améliorer son texte ne produit rien. On règle la technique d'abord parce qu'elle est la moins chère et qu'elle conditionne tout le reste.",
+    label: "Page détectée, en attente d’exploration",
+    action: "Google connaît l’adresse. Vérifie si le serveur renvoie régulièrement des erreurs 5xx et si le lien de la catégorie mène à une série de redirections. Donne au lecteur un lien direct vers la version publique.",
+    proof: "Cherche une date de dernière exploration dans l’inspection de l’URL. Tant que la date manque, le test en ligne te renseigne seulement sur l’accès actuel.",
   },
   {
-    question: "Que faut-il corriger en premier ?",
-    answer:
-      "Dans cet ordre : ce qui empêche l'indexation, ce qui empêche le rendu, ce qui casse la navigation, puis le reste. Une page en noindex par erreur coûte la page entière. Un contenu qui n'apparaît qu'après exécution du JavaScript coûte une partie du texte. Une balise de titre trop longue coûte quelques clics. Un rapport qui liste ces trois problèmes sur le même plan vous fait perdre du temps.",
+    label: "Page explorée, actuellement non indexée",
+    action: "Compare la date de visite à la dernière mise à jour. Si Google a déjà vu la nouvelle version, ouvre le HTML exploré et compare le contenu principal avec celui de la fiche la plus proche. Une fiche de service devrait préciser son périmètre et les conditions propres à cette offre.",
+    proof: "Vérifie que les éléments distinctifs apparaissent dans le rendu. Si tout est accessible, le message seul ne permet pas d’attribuer une cause au choix de Google.",
   },
   {
-    question: "À quelle fréquence refaire l'audit technique ?",
-    answer:
-      "Après chaque changement structurel, et au moins deux fois par an. Une refonte, une migration, un changement de thème ou l'ajout d'un module introduisent des régressions invisibles depuis le navigateur : une redirection perdue, un fichier robots.txt écrasé, une balise canonique qui pointe ailleurs. Ces régressions ne se voient pas à l'oeil et se paient en trafic quelques semaines plus tard.",
+    label: "Google retient une autre adresse canonique",
+    action: "Décide quelle adresse doit recevoir les visiteurs. Compare les deux pages, la balise canonique, le sitemap et les liens du menu. Si la bonne version est déjà retenue, garde l’autre comme variante. Pour un déplacement définitif, redirige l’ancienne adresse vers son équivalent.",
+    proof: "Après une nouvelle exploration, compare la canonique sélectionnée par Google à celle que tu as déclarée. Le test en ligne seul ne donne pas ce choix.",
   },
   {
-    question: "Faut-il un développeur pour appliquer les corrections ?",
-    answer:
-      "Pour une partie, oui, parce que corriger une redirection ou une balise demande un accès au site ou à son CMS. Le rôle de l'audit est de rendre cette demande précise : quelle page, quel problème, quelle correction attendue. Une demande formulée ainsi coûte quelques minutes à un développeur, là où « le SEO ne marche pas » coûte une réunion.",
+    label: "Accès bloqué ou instruction noindex",
+    action: "Vérifie d’abord si la page doit être publique. Préserve la protection des espaces privés. Pour une page publique, examine la règle robots.txt qui limite l’exploration, puis cherche noindex dans le HTML et l’en-tête HTTP X-Robots-Tag. Google doit pouvoir lire la page pour voir cette instruction.",
+    proof: "Le test en ligne de la page destinée à Google doit indiquer que l’exploration et l’indexation sont autorisées. Vérifie ensuite le verdict dans l’index.",
   },
   {
-    question: "L'audit est-il vraiment gratuit ?",
-    answer:
-      "Oui, sans inscription ni carte. Vous entrez une adresse, l'outil explore le site et rend un rapport daté que vous pouvez partager par lien. Ce qui relève de l'abonnement, c'est la répétition automatique de cet audit dans le temps et le suivi des corrections. Le premier passage, celui qui vous dit si vous avez un problème, ne coûte rien.",
+    label: "Redirection, erreur 404 ou erreur serveur",
+    action: "Dans ton navigateur, ouvre l’onglet Réseau, conserve le journal et recharge l’ancienne adresse. Pour une page déplacée, vise un seul saut permanent vers la page équivalente. Si la fiche a disparu sans équivalent, retire les liens vers elle et garde une réponse 404 ou 410. En cas de 5xx, rétablis le service avant de changer le texte.",
+    proof: "Une page active doit fournir le contenu attendu et répondre en 200. Une ancienne adresse redirigée peut rester exclue de l’index. Inspecte sa destination.",
   },
 ];
+
+function Diagnostic() {
+  return (
+    <section id="diagnostic" aria-labelledby="diagnostic-title" className="mx-auto max-w-3xl scroll-mt-24 px-4 pt-6 md:px-6">
+      <h2 id="diagnostic-title" className="text-2xl font-bold tracking-tight text-zinc-50 md:text-3xl">
+        Que dit Google sur ta page ?
+      </h2>
+      <p className="mt-3 leading-relaxed text-zinc-300">
+        Dans <a className="text-emerald-300 underline underline-offset-4 hover:text-emerald-200 focus-visible:outline-2" href="https://search.google.com/search-console">Search Console</a>,
+        inspecte l’adresse complète de la fiche. Note la date de dernière exploration, puis ouvre le cas qui correspond au résultat.
+      </p>
+      <div className="mt-6 space-y-3">
+        {CHECKS.map(({ label, action, proof }) => (
+          <details key={label} className="group rounded-xl border border-white/10 bg-white/[0.02] open:border-emerald-400/40">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-5 py-4 font-semibold text-zinc-100 hover:bg-white/[0.03]">
+              {label}
+              <span aria-hidden="true" className="text-xl text-emerald-400 group-open:rotate-45 motion-safe:transition-transform">+</span>
+            </summary>
+            <div className="space-y-3 px-5 pb-5 leading-relaxed text-zinc-300">
+              <p>{action}</p>
+              <p><strong className="text-emerald-300">Contrôle</strong> • {proof}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 const BENEFITS: Benefit[] = [
+  { icon: Repeat, title: "Chemin de la page", text: "Note l’adresse de départ, les codes HTTP et la destination finale. Vérifie aussi les liens du menu." },
+  { icon: Bug, title: "Droit de lecture", text: "Ouvre la page sans connexion à ton compte. Une fiche publique qui exige une session mérite une vérification." },
+  { icon: FileSearch, title: "Contenu rendu", text: "Cherche le nom du service et son tarif dans le rendu de Google. Un écran de chargement à leur place justifie un test du JavaScript." },
+  { icon: Link2, title: "Adresse de référence", text: "Compare la canonique déclarée au lien de la catégorie et à l’URL du sitemap. Repère les différences de domaine et de langue." },
+  { icon: Search, title: "Présence dans Google", text: "Relève le verdict d’indexation et sa date. Une page accessible aujourd’hui peut encore attendre une visite de Google." },
+  { icon: Gauge, title: "Résultat au Canada", text: "Dans le rapport Performances, filtre par page et par pays. Compare les impressions et les clics sur deux périodes de même durée." },
+];
+
+const FAQ: FaqItem[] = [
   {
-    icon: Search,
-    title: "Ce que Google voit, pas votre navigateur",
-    text: "L'exploration lit vos pages comme un robot : sans vos cookies, sans votre session, et sans attendre le JavaScript.",
+    question: "Comment faire un audit technique de site web après une refonte ?",
+    answer: "Pars d’une adresse qui recevait des visites avant la refonte. Vérifie son trajet jusqu’à la page actuelle, inspecte cette destination dans Google et compare les dates. Répète le test sur une autre page du même modèle avant de généraliser la correction.",
   },
   {
-    icon: Bug,
-    title: "L'indexation d'abord",
-    text: "Une page en noindex par erreur coûte la page entière. C'est le premier problème cherché, avant tout le reste.",
+    question: "Pourquoi le test en ligne réussit-il alors que la page reste hors de Google ?",
+    answer: "Le test en ligne examine la page au moment de la demande. Le résultat initial de l’inspection décrit ce que Google a conservé. Une réponse 200 et une exploration autorisée ne garantissent ni indexation ni position.",
   },
   {
-    icon: Repeat,
-    title: "Les redirections en chaîne",
-    text: "Trois sauts pour atteindre une page gaspillent le passage du robot et ralentissent le visiteur. Elles se voient rarement à l'oeil.",
+    question: "Faut-il retirer toutes les redirections ?",
+    answer: "Garde les redirections qui conduisent les visiteurs d’anciennes adresses vers leurs équivalents. Mets à jour les liens internes pour qu’ils atteignent directement la page finale.",
   },
   {
-    icon: Link2,
-    title: "Les liens morts nommés",
-    text: "Chaque lien interne est suivi et son code de réponse relevé. Un lien vers une page en erreur coûte deux fois.",
-  },
-  {
-    icon: Gauge,
-    title: "Ordonné par conséquence",
-    text: "Pas un score sur cent qui mélange une balise trop longue et une page invisible. Une liste courte, la plus coûteuse en tête.",
-  },
-  {
-    icon: FileSearch,
-    title: "Un rapport partageable",
-    text: "Un lien à jeton que votre développeur ouvre sans compte, avec le détail exact de ce qu'il y a à corriger.",
+    question: "Que vérifie l’audit gratuit de Gridar ?",
+    answer: "Le test public analyse la page d’accueil du domaine. Pour une fiche produit ou une page de service, inspecte son adresse dans Search Console. Pour inventorier tous les liens cassés, il faut explorer le site au complet.",
   },
 ];
 
-const serviceJsonLd = {
+const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Service",
-  name: "Audit technique de site web",
-  serviceType: "Audit technique SEO",
-  description:
-    "Exploration d'un site web pour relever ce qui empêche un moteur de le lire : indexation bloquée, rendu dépendant du JavaScript, redirections en chaîne, liens morts et balises hors bornes. Rapport daté et partageable, sans inscription.",
+  "@type": "WebPage",
+  name: title,
+  description,
   url: PAGE_URL,
-  provider: { "@type": "Organization", name: "Gridar", url: "https://www.gridar.app" },
-  areaServed: { "@type": "AdministrativeArea", name: "Québec, Canada" },
-  offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+  inLanguage: "fr-CA",
+  publisher: { "@type": "Organization", name: "Gridar", url: "https://www.gridar.app" },
 };
 
 export default function AuditTechniqueSiteWebPage() {
   return (
     <SeoLanding
       trail="Audit technique"
-      badge="Audit gratuit, sans inscription"
+      badge="Diagnostic SEO par URL"
       badgeIcon={FileSearch}
-      h1="Audit technique site web : ce que Google voit et que vous ne voyez pas"
-      lede="Votre site s'affiche parfaitement dans votre navigateur. Ça ne dit rien de ce qu'un moteur en lit. L'audit technique compare les deux, et l'écart est souvent la vraie raison pour laquelle rien ne décolle."
-      ctaPrimary={{ href: "/audit", label: "Lancer l'audit gratuit" }}
-      ctaSecondary={{ href: "/tools", label: "Voir les outils gratuits" }}
-      benefitsTitle="Ce que l'exploration relève"
+      h1="Audit technique de site web après une refonte"
+      lede="Ton accueil fonctionne, mais une fiche de service a disparu de Google ? Vérifie l’adresse exacte de la fiche pour savoir quoi corriger et comment contrôler le résultat."
+      ctaPrimary={{ href: "#diagnostic", label: "Vérifier ma fiche" }}
+      ctaSecondary={{ href: "/audit", label: "Tester mon accueil" }}
+      afterHero={<Diagnostic />}
+      benefitsTitle="Les six vérifications à garder dans ton rapport"
       benefits={BENEFITS}
-      faqTitle="Questions fréquentes sur l'audit technique d'un site web"
+      faqTitle="Questions sur l’audit technique"
       faq={FAQ}
-      finalCtaTitle="Une adresse suffit"
-      finalCtaText="L'audit explore votre site et rend un rapport daté, partageable par lien, sans inscription ni carte. Vous saurez en quelques minutes si votre problème est technique."
-      finalCtaPrimary={{ href: "/audit", label: "Auditer mon site" }}
-      finalCtaSecondary={{ href: "/login", label: "Ouvrir un compte" }}
-      jsonLd={serviceJsonLd}
+      finalCtaTitle="La page à tester est ton accueil ?"
+      finalCtaText="Entre ton domaine pour lancer le diagnostic gratuit de l’accueil. Tu peux aussi lire le rapport d’un atelier vélo avant de commencer."
+      finalCtaPrimary={{ href: "/audit", label: "Tester mon accueil" }}
+      finalCtaSecondary={{ href: "/audit#exemple-rapport", label: "Voir le rapport type" }}
+      jsonLd={jsonLd}
     >
-      <h2>Pourquoi votre navigateur vous ment</h2>
+      <h2>Un cas au Québec avec deux adresses pour une seule page</h2>
       <p>
-        Vous ouvrez votre site, tout s&apos;affiche, les images chargent, le menu
-        fonctionne. Vous en concluez logiquement que le site va bien. Sauf que vous le
-        visitez avec votre session, vos cookies, votre connexion rapide et un navigateur
-        qui exécute tout le JavaScript avant que vous ne regardiez.
+        Le 29 décembre 2026, nous avons vérifié la <Link href="/audit-seo-gratuit-quebec">page d’audit gratuit au Québec</Link> de Gridar.
+        Dans Search Console, Google retenait encore l’adresse sans www. La dernière visite affichée pour la version avec www remontait au 1er juillet.
       </p>
+      <ol>
+        <li><strong>Ancienne adresse.</strong> Sans www, le serveur a répondu en 308 et envoyé le navigateur directement vers la version avec www.</li>
+        <li><strong>Page actuelle.</strong> Avec www, elle a répondu en 200. Sa balise canonique indiquait bien cette même adresse.</li>
+        <li><strong>Décision.</strong> Nous avons gardé la redirection. Pour confirmer le changement dans Google, il faudra relever la date de la prochaine exploration et la canonique choisie.</li>
+      </ol>
       <p>
-        Un moteur ne fait rien de tout ça de la même façon. Il arrive sans session, il lit
-        d&apos;abord le code source brut, il suit les instructions du fichier robots.txt et
-        des balises d&apos;indexation, et il attribue à votre site un budget d&apos;
-        exploration limité. Chaque redirection inutile, chaque lien mort, chaque page
-        dupliquée consomme ce budget sans rien produire.
-      </p>
-      <p>
-        L&apos;audit technique consiste à regarder le site depuis cette position-là. Le
-        résultat surprend souvent : des pages entières invisibles, du contenu qui
-        n&apos;existe qu&apos;après exécution du JavaScript, une balise canonique qui
-        renvoie tout vers l&apos;accueil depuis une mise à jour de thème.
+        Google explique le rôle des <a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects?hl=fr">redirections permanentes</a>,
+        les <a href="https://support.google.com/webmasters/answer/7440203?hl=fr">motifs d’exclusion</a> et les
+        {" "}<a href="https://support.google.com/webmasters/answer/9012289?hl=fr">limites du test en ligne</a>.
       </p>
 
-      <h2>Les quatre familles de problèmes, par ordre de coût</h2>
+      <h2>Quelle correction demander à ton agence ?</h2>
       <p>
-        <strong>Un. Ce qui empêche l&apos;indexation.</strong> Une balise noindex laissée
-        après une refonte, une règle de blocage trop large dans le robots.txt, une page
-        derrière une authentification. Le coût est total : la page n&apos;existe pas pour
-        le moteur, quel que soit son contenu. C&apos;est le premier problème à chercher et
-        souvent le plus rapide à corriger.
+        Imagine un atelier de Québec qui a déplacé sa page de réparation de vélos. Le lien du menu mène encore à l’ancienne fiche. Voici une demande que l’équipe peut tester.
       </p>
+      <blockquote>
+        Après la refonte, le lien « Réparation » du menu ouvre /atelier et affiche une erreur 404.
+        La fiche existe à /services/reparation. Peux-tu mettre à jour le menu et rediriger l’ancienne adresse en 301 ou 308 vers la nouvelle ?
+        Pour valider, vérifie que le menu ouvre directement la fiche en 200 et que l’ancien favori y arrive en un seul saut.
+      </blockquote>
       <p>
-        <strong>Deux. Ce qui empêche le rendu.</strong> Un contenu injecté par JavaScript
-        après le chargement peut être lu, mais avec retard et de façon moins fiable. Sur un
-        site dont le texte principal dépend entièrement du rendu côté client, une partie du
-        contenu ne pèse rien. Le test est simple : lire le code source brut et chercher son
-        propre texte dedans.
-      </p>
-      <p>
-        <strong>Trois. Ce qui casse la navigation.</strong> Redirections en chaîne, boucles,
-        liens internes vers des pages en erreur, pages orphelines qu&apos;aucun lien
-        n&apos;atteint. Le coût est double : le robot gaspille son passage et le visiteur
-        tombe dans le vide. Ces problèmes sont invisibles depuis le site et se détectent
-        seulement en suivant chaque lien.
-      </p>
-      <p>
-        <strong>Quatre. Le reste.</strong> Titres et descriptions hors bornes, images sans
-        texte alternatif, balises structurées incomplètes. Ça compte, et ça ne compte
-        qu&apos;une fois les trois premières familles réglées. Un rapport qui met ces
-        quatre familles sur le même plan vous fait commencer par la moins rentable.
+        Si tu demandes un devis, précise le nombre de modèles touchés et qui vérifiera les corrections.
+        Le <Link href="/tools/services-seo-canada#request">modèle de demande de devis SEO au Canada</Link> aide à comparer les travaux inclus.
       </p>
 
-      <h2>Le piège du score sur cent</h2>
+      <h2>Si la page est déjà indexée</h2>
       <p>
-        Presque tous les outils d&apos;audit rendent un score global. Il rassure et il
-        égare, parce qu&apos;il additionne des problèmes sans commune mesure. Une page
-        bloquée à l&apos;indexation et une balise de titre de soixante-dix caractères
-        entrent dans le même calcul, alors que la première coûte une page entière et la
-        seconde quelques clics.
+        Filtre les performances sur le Canada et sur l’adresse exacte. Si les impressions se maintiennent et que les clics baissent, regarde les recherches concernées et
+        {" "}<Link href="/seo#atelier">compare ton titre avec la question du lecteur</Link>. Si la position varie selon la ville, reprends le
+        {" "}<Link href="/suivi-position-google-canada">suivi des positions au Canada</Link> avec la même requête et le même lieu.
       </p>
       <p>
-        Pire, le score pousse à optimiser le score. On corrige quarante petites choses pour
-        passer de 62 à 78, et on laisse en place le seul problème qui coûtait vraiment.
-        Une liste courte, ordonnée par conséquence réelle, vaut mieux qu&apos;une jauge.
-      </p>
-
-      <p>
-        Si le rapport mentionne un titre absent, <Link href="/audit-seo-quebec-instantane">vérifiez
-        le titre et le H1 lus sur votre accueil</Link> et comparez-les au texte affiché dans le navigateur.
-      </p>
-      <h2>Quand refaire l&apos;audit</h2>
-      <p>
-        Après chaque changement structurel, sans exception. Une refonte, une migration, un
-        changement de thème ou l&apos;ajout d&apos;un module introduisent des régressions
-        que personne ne voit depuis le navigateur : une redirection perdue, un robots.txt
-        écrasé par la configuration par défaut, une balise canonique générée
-        automatiquement vers la mauvaise page.
-      </p>
-      <p>
-        Ces régressions se paient en trafic quelques semaines plus tard, quand plus
-        personne ne fait le lien avec la mise en ligne. Un audit juste après le déploiement
-        coûte dix minutes et évite ce scénario. En dehors des changements, deux passages
-        par an suffisent à attraper la dérive lente.
-      </p>
-
-      <h2>Transformer le rapport en demande précise</h2>
-      <p>
-        La valeur d&apos;un audit ne tient pas au nombre de problèmes trouvés mais à la
-        précision de ce que vous pouvez demander ensuite. « Le SEO ne marche pas » déclenche
-        une réunion. « La page /services/plomberie renvoie un noindex depuis la mise à jour
-        du 12, voici l&apos;URL » déclenche une correction dans l&apos;heure.
-      </p>
-      <p>
-        C&apos;est pour ça que le rapport est partageable par lien : votre développeur ou
-        votre agence l&apos;ouvre sans compte, voit la liste ordonnée et sait exactement quoi
-        toucher. Lancez-le sur l&apos;<Link href="/audit">audit gratuit</Link>, puis
-        vérifiez l&apos;effet des corrections avec le{" "}
-        <Link href="/suivi-position-google-canada">suivi de position</Link>. Si le problème
-        n&apos;est pas technique, la page{" "}
-        <Link href="/referencement-pme-quebec">référencement PME Québec</Link> décrit les
-        deux autres cas de figure.
+        Pour choisir entre une correction sur tout le site et la reprise d’une seule fiche, vois comment
+        {" "}<Link href="/referencement-pme-quebec">prioriser le référencement d’une PME au Québec</Link>.
       </p>
     </SeoLanding>
   );

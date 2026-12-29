@@ -8,6 +8,25 @@ import { test } from "node:test";
 
 const require = createRequire(import.meta.url);
 
+test("technical audit keeps the URL checks separate from the homepage scanner without JavaScript", () => {
+  const html = readFileSync(".next/server/app/audit-technique-site-web.html", "utf8");
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main);
+  assert.equal(main.match(/<h1\b/g)?.length, 1);
+  const diagnostic = main.match(/<section id="diagnostic"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(diagnostic);
+  assert.equal(diagnostic.match(/<details\b/g)?.length, 6);
+  assert.equal(diagnostic.match(/<summary\b/g)?.length, 6);
+  assert.match(diagnostic, /https:\/\/search\.google\.com\/search-console/);
+  assert.match(diagnostic, /noindex/);
+  assert.match(diagnostic, /canonique/);
+  assert.doesNotMatch(diagnostic, /<form\b/);
+  assert.match(main, /href="\/audit"[^>]*>Tester mon accueil/);
+  assert.match(main, /href="\/seo#atelier"/);
+  assert.match(main, /href="\/tools\/services-seo-canada#request"/);
+  assert.doesNotMatch(main, /Chaque lien interne est suivi/);
+});
+
 test("the shared public footer exposes both Canadian guides and quote tools in the initial HTML", () => {
   const targets = [
     ["/seo", "fr-CA"],
