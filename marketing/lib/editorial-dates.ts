@@ -1,6 +1,9 @@
-// Site edits outside the CMS. These are publication days, not build times.
+// Verified revision days, including CMS edits with stale timestamps.
 // Keep dates per URL so editing one guide does not refresh the entire sitemap.
 const revisions = new Map<string, string>([
+  ["/blog/balise-canonique-rel-canonical-eviter-contenu-duplique", "2026-12-29"],
+  ["/blog/robotstxt-le-fichier-qui-dit-a-google-ou-aller-et-ou-ne-pas-aller", "2026-12-29"],
+  ["/blog/sitemap-xml-le-soumettre-a-google-sans-te-compliquer-la-vie", "2026-12-29"],
   ["/blog/combien-de-temps-avant-que-ton-seo-donne-des-resultats", "2026-12-29"],
   ["/blog/hreflang-pour-site-bilingue-au-canada-servir-la-bonne-langue-a-google", "2026-12-29"],
   ["/blog/migrer-ton-site-web-sans-perdre-ton-referencement-le-guide-etape-par-etape", "2026-12-29"],
@@ -65,23 +68,14 @@ const revisions = new Map<string, string>([
   ["/tools/competitor-compare", "2026-12-28"],
 ]);
 
-// These corrections live in the CMS. Old cached copies must keep the original
-// publication date until the corresponding update reaches the article feed.
-const cmsGuides = new Set([
-  "/blog/balise-canonique-rel-canonical-eviter-contenu-duplique",
-  "/blog/robotstxt-le-fichier-qui-dit-a-google-ou-aller-et-ou-ne-pas-aller",
-  "/blog/sitemap-xml-le-soumettre-a-google-sans-te-compliquer-la-vie",
-]);
-
 // Preserve the caller's normal sitemap date for unreviewed pages and newer landings.
 // For a reviewed article the original publication and the last edit are separate.
 export function editorialDate(path: string, original?: string | null, updated?: string | null) {
   const day = revisions.get(path);
-  if (day && original && original.slice(0, 10) > day) return undefined;
+  if (!day || (original && original.slice(0, 10) > day)) return undefined;
   if (updated && /^\d{4}-\d{2}-\d{2}T/.test(updated) && Number.isFinite(Date.parse(updated))) {
     const edited = updated.slice(0, 10);
-    if (day && edited > day) return edited;
-    if (!day && cmsGuides.has(path) && edited >= "2026-12-29" && original && edited > original.slice(0, 10)) return edited;
+    if (edited > day) return edited;
   }
   return day;
 }
