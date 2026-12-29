@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { marketingHref } from "@/lib/marketing-href";
 import { withReadingNote } from "@/lib/reading-notes";
 import { positionGuide } from "@/lib/position-guides";
+import { newestFirst } from "@/lib/blog-search";
 import { editorialDate } from "@/lib/editorial-dates";
 import { writingGuide } from "@/lib/article-brief";
 import { ArticleBrief } from "@/components/ArticleBrief";
@@ -140,7 +141,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   const post = positionGuide(raw);
-  const allPosts = posts.map(positionGuide);
+  const allPosts = posts.map(positionGuide).sort(newestFirst);
   const content = withReadingNote("/blog/" + post.slug, post.content);
   const revised = editorialDate(`/blog/${post.slug}`, post.published_at, post.updated_at);
   const headings = extractHeadings(content);
@@ -365,11 +366,11 @@ export default async function BlogPostPage({ params }: PageProps) {
               {prev ? (
                 <Link
                   href={`/blog/${prev.slug}`}
-                  className="group rounded-xl border border-white/10 p-5 hover:border-emerald-400/40 transition-colors bg-zinc-900/40"
+                  className="group rounded-xl border border-white/10 p-5 hover:border-emerald-400/40 bg-zinc-900/40 motion-safe:transition active:scale-[.97] focus-visible:ring-2 focus-visible:ring-emerald-300"
                 >
                   <div className="text-xs text-zinc-500 mb-1.5 inline-flex items-center gap-1 uppercase tracking-wider font-mono">
                     <ArrowLeft className="h-3 w-3" />
-                    Precedent
+                    Précédent
                   </div>
                   <div className="font-semibold leading-snug group-hover:text-emerald-300 transition-colors">
                     {prev.title}
@@ -381,7 +382,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               {next && (
                 <Link
                   href={`/blog/${next.slug}`}
-                  className="group rounded-xl border border-white/10 p-5 hover:border-emerald-400/40 transition-colors bg-zinc-900/40 text-right"
+                  className="group rounded-xl border border-white/10 p-5 hover:border-emerald-400/40 bg-zinc-900/40 text-right motion-safe:transition active:scale-[.97] focus-visible:ring-2 focus-visible:ring-emerald-300"
                 >
                   <div className="text-xs text-zinc-500 mb-1.5 inline-flex items-center gap-1 justify-end uppercase tracking-wider font-mono">
                     Suivant
