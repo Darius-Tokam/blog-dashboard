@@ -361,6 +361,20 @@ test('Québec writing and ranking revisions keep neighbouring articles and newer
   }
 });
 
+test('December 29 edits preserve publication dates and later CMS revisions', async () => {
+  const { editorialDate } = await import('./lib/editorial-dates.ts');
+  for (const path of [
+    '/blog', '/referencement-pme-quebec', '/logiciel-referencement-automatique',
+    '/blog/prix-abonnement-seo-pme-quebec-a-quoi-tattendre-vraiment',
+  ]) {
+    assert.equal(editorialDate(path, '2026-08-18', '2026-08-18T04:03:59Z'), '2026-12-29', path);
+    assert.equal(editorialDate(path, '2026-08-18', '2027-01-10T13:01:00Z'), '2027-01-10', path);
+    assert.equal(editorialDate(path, '2027-01-10'), undefined, path);
+  }
+  assert.equal(editorialDate('/blog/prix-outil-seo-canada-2026', '2026-08-18'), undefined);
+  assert.equal(editorialDate('/logiciel-seo-pme-quebec'), '2026-12-28');
+});
+
 test('only documented editorial releases override older CMS dates', async () => {
   const { editorialDate } = await import('./lib/editorial-dates.ts');
   const path = '/blog/audit-seo-gratuit-quebec-ce-que-ca-revele';
@@ -375,7 +389,7 @@ test('only documented editorial releases override older CMS dates', async () => 
   assert.equal(editorialDate(path, '2027-01-04'), undefined);
   assert.equal(editorialDate('/blog/unrelated', '2026-07-12', '2026-10-23T01:00:00Z'), undefined);
   assert.equal(editorialDate('/gridar-vs-surfer-seo-quel-outil-choisir-au-quebec'), undefined);
-  assert.equal(editorialDate('/blog'), '2026-12-28');
+  assert.equal(editorialDate('/blog'), '2026-12-29');
 });
 
 test('Canadian costs keep retained work and report both savings and extra costs', () => {
