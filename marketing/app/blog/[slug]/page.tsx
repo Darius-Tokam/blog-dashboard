@@ -269,7 +269,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                      prose-h3:text-xl prose-h3:font-semibold prose-h3:mt-8 prose-h3:mb-3
                      prose-p:text-zinc-300 prose-p:leading-relaxed
                      prose-strong:text-zinc-100
-                     prose-code:before:content-none prose-code:after:content-none
+                     prose-code:before:content-none prose-code:after:content-none prose-code:[overflow-wrap:anywhere]
                      prose-code:bg-white/5 prose-code:border prose-code:border-white/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-emerald-300 prose-code:text-[0.9em] prose-code:font-mono
                      prose-pre:bg-zinc-900 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-xl
                      prose-a:text-emerald-300 prose-a:no-underline hover:prose-a:text-emerald-200 hover:prose-a:underline
