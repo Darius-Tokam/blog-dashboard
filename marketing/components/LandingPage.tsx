@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { quoteRoutes } from "@/lib/seo-quotes";
 import { Button } from "@/components/ui/button";
 import { Hero10 } from "@/components/ui/hero-10";
 import { FloatingPathsBackground } from "@/components/ui/floating-paths";
@@ -244,6 +245,7 @@ export default function LandingPage() {
                     ["/seo", "Comprendre le référencement naturel"],
                     ["/audit", "Vérifier ma page d’accueil"],
                     ["/suivi-position-google-canada", "Vérifier ma position au Québec"],
+                    [quoteRoutes["fr-CA"], "Comparer deux devis SEO au Canada"],
                   ],
                 },
                 {
@@ -252,6 +254,7 @@ export default function LandingPage() {
                     ["/en/seo", "Learn how SEO works"],
                     ["/seo-checker", "Check my homepage SEO"],
                     ["/tools/google-rank-checker-canada", "Check my Google rank in Canada"],
+                    [quoteRoutes["en-CA"], "Compare SEO quotes in Canada"],
                   ],
                 },
               ].map(({ language, heading, links }) => (

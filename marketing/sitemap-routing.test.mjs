@@ -113,6 +113,31 @@ test("the Canadian report has one public URL and a usable static example", () =>
   assert.match(readFileSync(".next/server/app/blog.html","utf8"),/href="\/rapport-seo-automatique"/);
 });
 
+test("Canadian resources link directly to both quote tools and title workshops before hydration", () => {
+  const html = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const nav = html("/index").match(/<nav aria-label="Guides et outils SEO au Canada"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+  const guide = html("/blog/audit-seo-gratuit-quebec-ce-que-ca-revele");
+  const lesson = guide.match(/<section id="tester-accueil"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  const link = (block, href, lang) => {
+    const tags = [...block.matchAll(/<a\b[^>]*>/g)].map(m => m[0]);
+    const matches = tags.filter(tag => tag.includes('href="' + href + '"'));
+    assert.equal(matches.length, 1, href);
+    assert.ok(matches[0].toLowerCase().includes('hreflang="' + lang.toLowerCase() + '"'), href);
+  };
+  for (const [lang, seo, quote] of [
+    ["fr-CA", "/seo", "/tools/services-seo-canada"],
+    ["en-CA", "/en/seo", "/tools/seo-services-canada"],
+  ]) {
+    link(nav, seo, lang);
+    link(nav, quote, lang);
+    link(lesson, seo + "#atelier", lang);
+    assert.match(html(seo), /<section\b[^>]*id="atelier"/);
+    for (const path of [seo, quote]) {
+      assert.ok(html(path).includes('rel="canonical" href="https://www.gridar.app' + path + '"'));
+    }
+  }
+});
+
 test("the audit lesson enhances only the original guide and preserves a non-script path", () => {
   const route = "/blog/audit-seo-gratuit-quebec-ce-que-ca-revele";
   const html = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
