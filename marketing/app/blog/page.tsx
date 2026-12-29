@@ -94,9 +94,14 @@ export default async function BlogIndexPage() {
               <a href="#articles" className={`inline-flex gap-2 items-center mt-4 py-2 text-sm font-medium text-emerald-300 hover:text-emerald-200 ${action}`}>
                 Parcourir les articles <ArrowDown className="size-4" aria-hidden="true" />
               </a>
-              <a href="/seo" className="mt-1 flex min-h-11 w-fit items-center rounded text-sm text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
-                Débuter en SEO avec un exemple
-              </a>
+              <nav aria-label="Guides SEO pour débuter" className="mt-1 flex flex-wrap gap-x-5">
+                <a href="/seo" lang="fr-CA" hrefLang="fr-CA" className={`flex min-h-11 items-center rounded text-sm text-emerald-300 hover:underline ${action}`}>
+                  Débuter en SEO avec un exemple
+                </a>
+                <a href="/en/seo" lang="en-CA" hrefLang="en-CA" className={`flex min-h-11 items-center rounded text-sm text-emerald-300 hover:underline ${action}`}>
+                  SEO guide in English
+                </a>
+              </nav>
               <Link href="/referencement-pme-quebec" className={`flex min-h-11 w-fit items-center rounded text-sm text-emerald-300 hover:underline ${action}`}>
                 Choisir la première correction SEO pour ta PME
               </Link>

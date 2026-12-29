@@ -215,6 +215,16 @@ test("the Canadian report has one public URL and a usable static example", () =>
 test("the blog and audit examples lead to the matching English and French exercises in server HTML", () => {
   const html = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const blog = html("/blog");
+  const guides = blog.match(/<nav aria-label="Guides SEO pour débuter"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+  assert.equal(guides.match(/<a\b/g)?.length, 2);
+  for (const [locale, path] of [["fr-CA", "/seo"], ["en-CA", "/en/seo"]]) {
+    const tags = [...guides.matchAll(/<a\b[^>]*>/g)].map(m => m[0]).filter(tag => tag.includes('href="' + path + '"'));
+    assert.equal(tags.length, 1, path);
+    assert.ok(tags[0].includes('lang="' + locale + '"'));
+    assert.ok(tags[0].toLowerCase().includes('hreflang="' + locale.toLowerCase() + '"'));
+    assert.ok(!/nofollow/i.test(tags[0]));
+    assert.ok(html(path).includes('<main lang="' + locale + '"'));
+  }
   const pricing = blog.match(/<details id="devis-atelier"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? "";
   const audit = html("/audit").match(/<section id="exemple-rapport"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
   assert.equal(blog.match(/<details\b/g)?.length, 4);
