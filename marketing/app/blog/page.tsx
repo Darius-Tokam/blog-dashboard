@@ -95,6 +95,9 @@ export default async function BlogIndexPage() {
               <a href="/seo" className="mt-1 flex min-h-11 w-fit items-center rounded text-sm text-emerald-300 hover:underline focus-visible:ring-2 active:scale-[.97] motion-safe:transition">
                 Débuter en SEO avec un exemple
               </a>
+              <Link href="/referencement-pme-quebec" className={`flex min-h-11 w-fit items-center rounded text-sm text-emerald-300 hover:underline ${action}`}>
+                Choisir la première correction SEO pour ta PME
+              </Link>
             </div>
             <div className="rounded-2xl border border-emerald-400/20 bg-zinc-900/50 px-5 md:px-7">
               <h2 className="pt-5 pb-3 text-xs uppercase font-mono tracking-wider text-emerald-300">Exemple · Un atelier à Lévis</h2>
