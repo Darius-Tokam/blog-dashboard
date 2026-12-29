@@ -34,6 +34,20 @@ export function quoteCost([setup, retainer, extras, minimum]: Quote, months: num
   };
 }
 
+// The extra is charged on the cheaper quote alone, for every billable month.
+export function monthlyExtraLimit(costs: readonly ReturnType<typeof quoteCost>[], period: number) {
+  if (costs.length !== 2) return null;
+  const gap = costs[1].committed - costs[0].committed;
+  if (!gap) return null;
+  const index = gap > 0 ? 0 : 1;
+  const months = Math.max(period, costs[index].term);
+  return {
+    offer: index === 0 ? "A" : "B", months,
+    cents: Math.ceil(Math.abs(gap) / months),
+    tie: gap % months === 0,
+  };
+}
+
 export function quoteRequest(fr: boolean, area: string, questions: readonly string[]) {
   const region = area.trim().replace(/\s+/g, " ");
   const market = region ? (fr ? "Marché visé · " : "Target market · ") + region + "\n" : "";
