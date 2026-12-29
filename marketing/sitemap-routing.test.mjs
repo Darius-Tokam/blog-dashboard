@@ -11,6 +11,25 @@ const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
 const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo", "/tools/services-seo-canada", "/tools/seo-services-canada", "/tools/seo-competitor-analysis"];
 
+test("French comparison explains the losing query and points to the Search Console guide before hydration", () => {
+  const guide = "/blog/suivi-de-position-google-au-canada-la-methode-fiable-pour-savoir-ou-tu-rankes-vraiment";
+  const compare = "/tools/comparateur-positions-google";
+  const en = "/tools/keyword-rank-tracker";
+  const body = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const french = body(compare);
+  assert.equal(french.split('href="' + guide + '"').length, 2);
+  assert.match(french, /réparation de vélo/);
+  assert.match(french, /310 à 328/);
+  assert.match(french, /18 à 11/);
+  assert.ok(!body(en).includes(guide));
+  for (const path of [guide, compare]) {
+    const location = "<loc>https://www.gridar.app" + path + "</loc>";
+    assert.equal(xml.split(location).length, 2);
+    const date = xml.split(location)[1].split("</url>")[0].match(/<lastmod>(\d{4}-\d{2}-\d{2})/);
+    assert.ok(date && date[1] >= "2026-12-29", path);
+  }
+});
+
 test("Québec SMEs can choose a next step from the blog without JavaScript", () => {
   const pme = "referencement-pme-quebec";
   const html = page => readFileSync(".next/server/app/" + page + ".html", "utf8");
