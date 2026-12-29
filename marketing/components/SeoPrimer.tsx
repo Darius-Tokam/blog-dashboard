@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { ArrowDown, Globe2, Search, FileText, MousePointer2 } from "lucide-react";
 import { GridarMark } from "@/components/GridarMark";
 import { SearchDraft } from "@/components/tools/SearchDraft";
+import { quoteRoutes } from "@/lib/seo-quotes";
 import data from "@/lib/canada.json";
 
 const base = "https://www.gridar.app";
@@ -176,6 +177,7 @@ export function SeoPrimer({ fr }: { fr: boolean }) {
             "Google peut mettre des jours ou des semaines à refléter une modification. Un relevé de position montre une seule recherche. Search Console calcule une moyenne sur des impressions réelles. Note la date du changement et attends de nouvelles impressions avant de conclure.")}</p>
           <div className="mt-5 flex flex-wrap gap-x-6">
             {!fr && <a className={link} href="/en/tools">Compare six free SEO tools for Canada</a>}
+            <a className={link} href={quoteRoutes[fr ? "fr-CA" : "en-CA"]}>{t("Compare SEO service quotes in Canada", "Comparer deux devis de services SEO au Canada")}</a>
             <a className={link} href={fr ? "/audit" : "/seo-checker"}>{t("Check your homepage", "Vérifier ton accueil")}</a>
             <a className={link} href={fr ? "/suivi-position-google-canada" : "/tools/google-rank-checker-canada"}>{t("Check a Canadian ranking", "Vérifier une position au Québec")}</a>
             <a className={link} href={fr ? "/tools/comparateur-positions-google" : "/tools/keyword-rank-tracker"}>{t("Compare two exports", "Comparer deux exports")}</a>

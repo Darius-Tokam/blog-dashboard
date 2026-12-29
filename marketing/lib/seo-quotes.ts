@@ -1,0 +1,40 @@
+export type Quote = readonly [string, string, string, string];
+
+export const sampleQuotes: readonly [Quote, Quote] = [
+  ["600", "950", "250", "3"],
+  ["1800", "900", "0", "12"],
+];
+
+export const quoteRoutes = {
+  "fr-CA": "/tools/services-seo-canada",
+  "en-CA": "/tools/seo-services-canada",
+};
+
+function cents(raw: string) {
+  const value = raw.trim();
+  if (!/^(?:\d{1,7}|\d{1,3}(?:[ \u00a0\u202f]\d{3}){1,2})(?:[.,]\d{1,2})?$/.test(value))
+    throw new RangeError("amount");
+  const [whole, fraction = ""] = value.replace(/\s/g, "").split(/[.,]/);
+  if (whole.length > 7) throw new RangeError("amount");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+}
+
+// Integer CAD cents. The setup fee is paid once, even when the term exceeds the horizon.
+export function quoteCost([setup, retainer, extras, minimum]: Quote, months: number) {
+  if (!Number.isInteger(months) || months < 1 || months > 60) throw new RangeError("period");
+  const term = Number(minimum);
+  if (!/^\d{1,2}$/.test(minimum.trim()) || term < 1 || term > 60) throw new RangeError("term");
+  const once = cents(setup);
+  const monthly = cents(retainer) + cents(extras);
+  return {
+    monthly, period: once + monthly * months, minimum: once + monthly * term,
+    extra: monthly * Math.max(0, term - months), term,
+  };
+}
+
+export function cad(fr: boolean, cents: number) {
+  const digits = cents % 100 ? 2 : 0;
+  return new Intl.NumberFormat(fr ? "fr-CA" : "en-CA", {
+    style: "currency", currency: "CAD", minimumFractionDigits: digits, maximumFractionDigits: digits,
+  }).format(cents / 100);
+}

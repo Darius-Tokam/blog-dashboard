@@ -127,6 +127,27 @@ test('the publisher stays separate from individual and team bylines', async () =
   }
 });
 
+test('Canadian SEO quotes separate the comparison period from the stated minimum', async () => {
+  const { quoteCost, sampleQuotes } = await import('./lib/seo-quotes.ts');
+  const [a, b] = sampleQuotes.map(q => quoteCost(q, 6));
+  assert.deepEqual(a, { monthly: 120000, period: 780000, minimum: 420000, extra: 0, term: 3 });
+  assert.deepEqual(b, { monthly: 90000, period: 720000, minimum: 1260000, extra: 540000, term: 12 });
+  assert.equal(quoteCost(sampleQuotes[1], 12).extra, 0);
+  assert.equal(quoteCost(sampleQuotes[0], 12).period, 1500000);
+  assert.equal(quoteCost(['1 200,90','0.10','0,20','1'], 3).period,120180);
+  assert.equal(quoteCost(['250','0','0','1'],6).period,25000);
+  assert.equal(quoteCost(['0','0','0','1'],6).period,0);
+});
+
+test('a missing fee, an invalid minimum or an ambiguous amount is never treated as zero', async () => {
+  const { quoteCost } = await import('./lib/seo-quotes.ts');
+  for (const money of ['', ' ', '1,234', '-1', '0.125', '1 2', '1e3', '1,000.00', '30 CAD', 'Infinity']) {
+    assert.throws(() => quoteCost(['0',money,'10','3'], 6));
+  }
+  for (const term of ['0','-1','6.3','', '5e1','61']) assert.throws(() => quoteCost(['0','100','0',term], 6));
+  for (const months of [-1,0,1.5,61,NaN]) assert.throws(() => quoteCost(['0','150','0','6'], months));
+});
+
 test('Canadian local SEO tools keep English labels, changes and missing counts distinct', async () => {
   const { compareLocal, localCsv, localNextCheck } = await import('./lib/local-seo.ts');
   const rows = compareLocal([['3','4'],['0','7'],['',''],['10','7']], 'en');

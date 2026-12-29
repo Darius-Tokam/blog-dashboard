@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE}/${slug}`,
       lastModified: "2026-12-28",
     })),
-    ...["keyword-rank-tracker", "comparateur-positions-google", "local-seo"].map((slug) => ({
+    ...["keyword-rank-tracker", "comparateur-positions-google", "local-seo", "services-seo-canada", "seo-services-canada"].map((slug) => ({
       url: `${SITE}/tools/${slug}`,
       lastModified: "2026-12-28",
       changeFrequency: "monthly" as const,

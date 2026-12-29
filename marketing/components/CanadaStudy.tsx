@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { quoteRoutes } from "@/lib/seo-quotes";
 import { ArrowDown, ArrowRight, Download, Globe2 } from "lucide-react";
 import { GridarMark } from "./GridarMark";
 import { ToolImageHero } from "./tools/ToolImageHero";
@@ -95,6 +96,9 @@ export function CanadaStudy({ fr }: { fr: boolean }) {
             <a className={action} href={fr ? "/seo" : "/en/seo"}>{t("What is SEO? Learn the basics", "Comprendre les bases du SEO")}</a>
             {!fr && <a href="/tools/google-rank-checker-canada" className={action}>Check your Google rank in Canada</a>}
             {!fr && <a href="/seo-checker" className={action}>Run a free homepage SEO check</a>}
+            <a href={quoteRoutes[fr ? "fr-CA" : "en-CA"]} className={action}>
+              {t("Compare quotes for bilingual SEO work", "Comparer des soumissions pour un mandat SEO bilingue")}
+            </a>
           </div>
         </section>
         <section id="method" className="hero-reveal max-w-3xl space-y-4 pt-10 leading-7 text-zinc-300">
