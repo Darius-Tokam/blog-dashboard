@@ -9,7 +9,7 @@ import { test } from "node:test";
 const require = createRequire(import.meta.url);
 const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo", "/tools/services-seo-canada", "/tools/seo-services-canada"];
+const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo", "/tools/services-seo-canada", "/tools/seo-services-canada", "/tools/seo-competitor-analysis"];
 
 test("Québec SMEs can choose a next step from the blog without JavaScript", () => {
   const pme = "referencement-pme-quebec";
@@ -115,10 +115,20 @@ test("the English tools and their entry points are available in the initial HTML
   assert.match(hub, /<link rel="canonical" href="https:\/\/www\.gridar\.app\/en\/tools"/);
   assert.match(hub, /<main lang="en-CA"/);
   assert.equal(hub.match(/<h1\b/g)?.length, 1);
-  assert.equal(hub.match(/<article\b/g)?.length, 8);
-  assert.equal(hub.match(/type="radio"/g)?.length, 8);
-  assert.match(hub, /<title>8 Free SEO Tools for Canada \| Gridar<\/title>/);
-  for (const id of ["rank", "index", "clicks", "homepage", "demand", "speed", "local", "quotes"]) {
+  assert.equal(hub.match(/<article\b/g)?.length, 9);
+  assert.equal(hub.match(/type="radio"/g)?.length, 9);
+  assert.match(hub, /<title>9 Free SEO Tools for Canada \| Gridar<\/title>/);
+  const competitor = "tools/seo-competitor-analysis";
+  const analysis = page(competitor);
+  assert.equal(analysis.match(/<h1\b/g)?.length, 1);
+  assert.match(analysis, /<main lang="en-CA"/);
+  assert.ok(analysis.includes('rel="canonical" href="https://www.gridar.app/'+competitor+'"'));
+  assert.ok(analysis.includes("seobility.net/en/seocheck/") && analysis.includes("seo website checker"));
+  assert.ok(analysis.includes("hero-reveal") && analysis.includes("tool-hero-word"));
+  for (const html of [hub,page("tools/google-rank-checker-canada")]) {
+    assert.ok(html.includes('href="/'+competitor+'"'));
+  }
+  for (const id of ["rank", "index", "clicks", "homepage", "demand", "speed", "local", "quotes", "competitors"]) {
     assert.ok(hub.includes('aria-describedby="' + id + '-answer"'), id);
     assert.ok(hub.includes('href="#' + id + '"') && hub.includes('id="' + id + '"'), id);
   }

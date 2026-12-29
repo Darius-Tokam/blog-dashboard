@@ -58,6 +58,7 @@ export default function Page() {
           <h2 className={heading} style={serif}>Did your position change over time?</h2>
           <p className="mt-4 max-w-3xl leading-7 text-zinc-300">Save the snapshot and repeat the check next week. For a longer view, open Performance in Google Search Console. Filter by Canada, select Web and export the Queries table for two equal periods. Compare clicks alongside average position.</p>
           <div className="mt-4 flex flex-wrap gap-x-6">
+            <a href="/tools/seo-competitor-analysis" className={link}>Find competitors across saved snapshots</a>
             <a href="/tools/keyword-rank-tracker" className={link}>Compare two Search Console exports</a>
             <a href="/en/seo" className={link}>How search engines rank a page</a>
             <a href="/seo-checker" className={link}>Check your homepage SEO</a>
