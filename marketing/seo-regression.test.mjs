@@ -163,7 +163,7 @@ test('Canadian rank snapshots preserve position gaps and only match the requeste
   assert.match(rankNote(read({found:false, matched_url:'', position:null, top3:[]})), /absent from this sample/);
 });
 
-test('indexing tutorials use their CMS revision only after the reviewed copy is saved', async () => {
+test('verified indexing edits survive stale CMS timestamps and respect later updates', async () => {
   const { editorialDate } = await import('./lib/editorial-dates.ts');
   for (const path of [
     '/blog/balise-canonique-rel-canonical-eviter-contenu-duplique',
@@ -171,9 +171,10 @@ test('indexing tutorials use their CMS revision only after the reviewed copy is 
     '/blog/sitemap-xml-le-soumettre-a-google-sans-te-compliquer-la-vie',
   ]) {
     const revision = date => editorialDate(path, '2026-06-27', date);
-    assert.equal(revision('2026-06-28T01:00:00Z'), undefined);
-    assert.equal(revision(null), undefined);
-    assert.equal(revision('invalid'), undefined);
+    assert.equal(revision('2026-06-28T01:00:00Z'), '2026-12-29');
+    assert.equal(revision('2026-07-26T11:43:35Z'), '2026-12-29');
+    assert.equal(revision(null), '2026-12-29');
+    assert.equal(revision('invalid'), '2026-12-29');
     assert.equal(revision('2026-12-29T17:00:00Z'), '2026-12-29');
     assert.equal(revision('2027-01-07T19:00:00Z'), '2027-01-07');
     assert.equal(editorialDate(path, '2027-01-03', '2026-12-29T17:00:00Z'), undefined);
