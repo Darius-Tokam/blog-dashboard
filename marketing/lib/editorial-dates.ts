@@ -1,6 +1,12 @@
 // Site edits outside the CMS. These are publication days, not build times.
 // Keep dates per URL so editing one guide does not refresh the entire sitemap.
 const revisions = new Map<string, string>([
+  ["/blog/combien-de-temps-avant-que-ton-seo-donne-des-resultats", "2026-12-29"],
+  ["/blog/hreflang-pour-site-bilingue-au-canada-servir-la-bonne-langue-a-google", "2026-12-29"],
+  ["/blog/migrer-ton-site-web-sans-perdre-ton-referencement-le-guide-etape-par-etape", "2026-12-29"],
+  ["/blog/optimiser-tes-balises-title-et-meta-description-sans-te-compliquer-la-vie", "2026-12-29"],
+  ["/blog/sous-domaine-ou-sous-dossier-seo", "2026-12-29"],
+  ["/blog/structure-url-seo-permaliens", "2026-12-29"],
   ["/", "2026-12-29"],
   ["/audit", "2026-12-29"],
   ["/tools/services-seo-canada", "2026-12-29"],
