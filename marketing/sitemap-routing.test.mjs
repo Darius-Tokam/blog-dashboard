@@ -7,6 +7,25 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 
 const require = createRequire(import.meta.url);
+
+test("French cost, revenue and tool pages lead to the time estimate without JavaScript", () => {
+  const read = path => readFileSync(".next/server/app/" + path + ".html", "utf8")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const route = "logiciel-referencement-automatique";
+  const calculator = read(route);
+  assert.equal(calculator.split('id="calcul"').length, 2);
+  for (const [path, context] of [
+    ["tools", "Choisir un logiciel"],
+    ["tools/seo-roi-calculator", "Et si tes ventes restent stables ?"],
+    ["calculateur-prix-outils-seo-canada", "80 minutes par mois"],
+  ]) {
+    const body = read(path);
+    const link = 'href="/' + route + '#calcul"';
+    assert.equal(body.split(link).length, 2, path);
+    assert.ok(body.includes(context) && body.indexOf(context) < body.indexOf(link), path);
+    assert.ok(body.includes('rel="canonical" href="https://www.gridar.app/' + path + '"'));
+  }
+});
 const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
 const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo", "/tools/services-seo-canada", "/tools/seo-services-canada", "/tools/seo-competitor-analysis", "/tools/seo-roi-canada"];
