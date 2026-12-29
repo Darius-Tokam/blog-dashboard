@@ -38,6 +38,10 @@ Si tu abandonnes uniquement le suivi à 30 $, le même changement coûte **59,99
 
 Si tu rémunères quelqu’un à l’heure, multiplie le temps de relecture par le taux convenu. Inscris uniquement la part que tu paies en plus du forfait. Si cette relecture est déjà incluse dans la facture, la compter deux fois fausserait la comparaison.
 
+Pour couvrir les **59,99 $ de plus** de l’exemple, il faut gagner environ **80 minutes par mois** si ton heure vaut 45 $. Compte aussi le temps passé à corriger les textes.
+
+[Estime la valeur du temps gagné](/logiciel-referencement-automatique#calcul) avec tes propres chiffres.
+
 Pour relier ces dépenses aux ventes, utilise le [calculateur de rendement SEO](/tools/seo-roi-calculator). Pour évaluer la couverture des outils, consulte la [comparaison entre Gridar et Ahrefs](/gridar-vs-ahrefs-quel-outil-seo-pour-le-quebec).`,
     questions: [
       ["Puis-je comparer un forfait annuel et un forfait mensuel ?", "Oui. Ramène chaque dépense à un mois et garde la même base avant taxes. Si un engagement court encore, ajoute les frais de sortie à ton budget de transition."],

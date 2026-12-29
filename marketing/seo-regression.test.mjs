@@ -509,10 +509,12 @@ test('only documented editorial releases override older CMS dates', async () => 
   const path = '/blog/audit-seo-gratuit-quebec-ce-que-ca-revele';
   assert.equal(editorialDate(path, '2026-06-06', '2026-06-06T08:01:06Z'), '2026-12-29');
   assert.equal(editorialDate('/'), '2026-12-29');
-  assert.equal(editorialDate('/tools'), '2026-12-28');
+  assert.equal(editorialDate('/tools'), '2026-12-29');
+  assert.equal(editorialDate('/tools/seo-roi-calculator'), '2026-12-29');
   assert.equal(editorialDate('/suivi-position-google-canada'), '2026-12-28');
   for (const [slug, edition] of editions) {
-    assert.equal(editorialDate('/' + slug, edition.revision), '2026-12-28');
+    const expected = slug === 'calculateur-prix-outils-seo-canada' ? '2026-12-29' : '2026-12-28';
+    assert.equal(editorialDate('/' + slug, edition.revision), expected, slug);
     assert.equal(editorialDate('/' + slug, '2027-01-03T13:01:00Z'), undefined);
   }
   assert.equal(editorialDate(path, '2026-06-06', '2027-02-02T12:30:00Z'), '2027-02-02');

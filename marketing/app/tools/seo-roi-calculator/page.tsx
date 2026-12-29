@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SeoRoiCalculator } from "@/components/tools/SeoRoiCalculator";
 import { ToolExample } from "@/components/tools/ToolExample";
 
@@ -31,7 +32,20 @@ export default function SeoRoiCalculatorPage() {
         ]}
         href="/calculateur-prix-outils-seo-canada"
         next="Calculer le coût mensuel de mes outils SEO"
-      />
+      >
+        <div className="mb-5 max-w-2xl text-base leading-relaxed text-zinc-300">
+          <h3 className="mb-2 text-lg font-semibold text-white">Et si tes ventes restent stables ?</h3>
+          <p>
+            Préparer ton rapport mensuel te prend une heure au lieu de trois, relecture comprise.
+            À 45 $ l’heure, les deux heures gagnées valent 90 $. Déduis les 50 $ du logiciel.
+            La valeur nette du temps gagné atteint 40 $ CA par mois. Garde ce montant à part des ventes.
+          </p>
+          <Link href="/logiciel-referencement-automatique#calcul"
+            className="mt-2 inline-flex min-h-11 items-center rounded-md text-sm font-medium text-emerald-300 underline underline-offset-4 hover:text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 active:scale-[0.97] motion-safe:transition-transform">
+            Calculer la valeur du temps gagné
+          </Link>
+        </div>
+      </ToolExample>
     </>
   );
 }

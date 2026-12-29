@@ -147,6 +147,7 @@ const guides = [
     ["logiciel-seo-local-quebec", "Référencement local"],
     ["logiciel-seo-quebec", "Logiciel SEO en français"],
     ["calculateur-prix-outils-seo-canada", "Coût des outils au Canada"],
+    ["logiciel-referencement-automatique#calcul", "Valeur du temps gagné avec un logiciel SEO"],
   ]],
   ["Comparer les approches", [
     ["gridar-vs-ahrefs-quel-outil-seo-pour-le-quebec", "Gridar et Ahrefs"],
