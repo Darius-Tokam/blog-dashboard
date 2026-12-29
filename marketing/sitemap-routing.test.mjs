@@ -8,6 +8,29 @@ import { test } from "node:test";
 
 const require = createRequire(import.meta.url);
 
+test("the shared public footer exposes both Canadian guides and quote tools in the initial HTML", () => {
+  const targets = [
+    ["/seo", "fr-CA"],
+    ["/tools/services-seo-canada", "fr-CA"],
+    ["/en/seo", "en-CA"],
+    ["/tools/seo-services-canada", "en-CA"],
+  ];
+  for (const route of ["docs/faq", "api-docs", "logiciel-referencement-automatique", "suivi-position-google-canada"]) {
+    const html = readFileSync(".next/server/app/" + route + ".html", "utf8");
+    const nav = html.match(/<footer\b[^>]*>[\s\S]*?<nav aria-label="SEO au Canada"[^>]*>([\s\S]*?)<\/nav>/);
+    assert.ok(nav, "Missing Canada links on " + route);
+    const links = [...nav[1].matchAll(/<a\s([^>]+)>([^<]+)<\/a>/g)];
+    assert.equal(links.length, targets.length);
+    for (const [dest, lang] of targets) {
+      const matches = links.filter(([, attrs]) => attrs.includes('href="' + dest + '"'));
+      assert.equal(matches.length, 1, route + " to " + dest);
+      assert.ok(matches[0][1].toLowerCase().includes('hreflang="' + lang.toLowerCase() + '"'));
+      assert.ok(matches[0][2].trim().length > 0);
+      assert.doesNotMatch(matches[0][1], /nofollow|aria-hidden/);
+    }
+  }
+});
+
 test("the six standalone Canadian pages do not preload the session client", () => {
   const chunks = new Map();
   function sessionScripts(route) {
