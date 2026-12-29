@@ -401,6 +401,29 @@ test('Québec writing and ranking revisions keep neighbouring articles and newer
   }
 });
 
+test('Canadian tool worksheet compares the same work and preserves the neighbouring guide', async () => {
+  const { editorialDate } = await import('./lib/editorial-dates.ts');
+  const guide = '/blog/outil-seo-francais-canada';
+  const next = '/blog/outil-seo-en-francais-au-canada-comment-choisir-sans-te-tromper-de-marche';
+  assert.equal(editorialDate(guide, '2026-06-14'), '2026-12-29');
+  assert.equal(editorialDate(guide, '2026-06-14', '2027-01-12T00:00:00Z'), '2027-01-12');
+  assert.equal(editorialDate(next, '2026-07-19'), undefined);
+  const csv = readFileSync(new URL('./public/grille-outil-seo-canada.csv', import.meta.url), 'utf8');
+  const {data, errors} = Papa.parse(csv, {delimiter:';', skipEmptyLines:true});
+  assert.deepEqual(errors, []);
+  assert.equal(data.length, 14);
+  assert.deepEqual(data[0].slice(-2), ['Outil A', 'Outil B']);
+  assert.equal(new Set(data.map(row => row[0])).size, data.length);
+  for (const row of data.slice(1)) {
+    assert.equal(row.length, 4);
+    assert.ok(row[0] && row[1]);
+    assert.deepEqual(row.slice(2), ['', '']);
+    assert.ok(row.every(cell => !/^[=+@-]/.test(cell)));
+  }
+  assert.ok(data.some(row => row[0].includes('CAD')));
+  assert.ok(data.some(row => row[0].includes('appareil')));
+});
+
 test('December 29 edits preserve publication dates and later CMS revisions', async () => {
   const { editorialDate } = await import('./lib/editorial-dates.ts');
   for (const path of [

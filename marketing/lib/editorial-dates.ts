@@ -21,6 +21,7 @@ const revisions = new Map<string, string>([
   ["/blog/generation-darticles-seo-par-ia-ce-qui-marche-vraiment", "2026-12-28"],
   ["/blog/google-search-console-le-guide-du-debutant-pour-enfin-comprendre-tes-donnees", "2026-12-28"],
   ["/blog/le-brief-de-contenu-seo-automatise-ce-quil-fait-a-ta-place-et-ce-quil-ne-fait-pas", "2026-12-28"],
+  ["/blog/outil-seo-francais-canada", "2026-12-29"],
   ["/blog/prix-abonnement-seo-pme-quebec-a-quoi-tattendre-vraiment", "2026-12-29"],
   ["/blog/seo-bilingue-au-quebec-le-hreflang-qui-evite-que-google-melange-tes-versions", "2026-12-28"],
   ["/blog/generateur-articles-ia-en-francais-ce-quil-faut-verifier-avant-de-publier", "2026-12-28"],
