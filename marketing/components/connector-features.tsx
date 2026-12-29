@@ -6,31 +6,31 @@ export const CONNECTOR_FEATURES: ConnectorFeature[] = [
   {
     icon: Search,
     title: "Auditer un site",
-    desc: "Score SEO complet, vitesse mobile, balises, contenu manquant, en 30 secondes.",
+    desc: "Repère les points à vérifier et les données qui manquent au diagnostic.",
   },
   {
     icon: TrendingUp,
     title: "Suivre les positions Google",
-    desc: "Ou tu ranques sur Google.ca, geolocalise au Quebec, par mot-cle.",
+    desc: "Lis la dernière position enregistrée par mot-clé et la date du relevé.",
   },
   {
     icon: Eye,
-    title: "Mesurer la visibilite IA",
-    desc: "Savoir si l'IA de Google recommande une entreprise ou ses concurrents.",
+    title: "Mesurer la visibilité IA",
+    desc: "Vérifie quelles marques figurent dans les réponses analysées.",
   },
   {
     icon: Users,
     title: "Analyser les concurrents",
-    desc: "Les mots-cles ou les concurrents rankent, les ecarts a combler.",
+    desc: "Compare les recherches où apparaissent ton site et ceux de tes concurrents.",
   },
   {
     icon: Layers,
-    title: "Batir des clusters de contenu",
-    desc: "Cartographier les sujets et le maillage interne d'un site.",
+    title: "Organiser le contenu",
+    desc: "Regroupe les articles par sujet et repère les liens internes utiles.",
   },
   {
     icon: Zap,
-    title: "Indexer plus vite",
-    desc: "Soumettre les pages via IndexNow et suivre la couverture Search Console.",
+    title: "Vérifier l’indexation",
+    desc: "Distingue les pages connues de Google de celles qui figurent dans son index.",
   },
 ];
