@@ -1,7 +1,7 @@
 // Run after next build. Exercise the installed Next proxy with real HTTP headers.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { request } from "node:http";
 import { createRequire } from "node:module";
 import { test } from "node:test";
@@ -402,6 +402,21 @@ function head(port, path, host) {
   });
 }
 
+test("each guide includes a native, collapsed mobile directory with a current page", () => {
+  const docs = urls.filter(url => url.pathname === "/docs" || url.pathname.startsWith("/docs/"));
+  assert.ok(docs.length > 1);
+  for (const { pathname } of docs) {
+    const html = readFileSync(".next/server/app" + pathname + ".html", "utf8");
+    const directory = html.match(/<details\b([^>]*)>([\s\S]*?)<\/details>/);
+    assert.ok(directory, pathname);
+    assert.doesNotMatch(directory[1], /\bopen\b/);
+    assert.match(directory[2], /<summary\b[^>]*>[\s\S]*?Sommaire des guides/);
+    const active = directory[2].match(/<a\b[^>]*aria-current="page"[^>]*>/g);
+    assert.equal(active?.length, 1);
+    assert.ok(active[0].includes('href="' + pathname + '"'), pathname);
+  }
+});
+
 test("every sitemap page resolves to www in one step and keeps its query", {timeout: 60000}, async t => {
   assert.ok(urls.length > 0);
   const pages = new Set(urls.map(url => url.pathname));
@@ -421,6 +436,28 @@ test("every sitemap page resolves to www in one step and keeps its query", {time
     });
   });
   const query = "?ref=canada&lang=en";
+  const sources = readdirSync("docs", { recursive: true }).filter(file => file.endsWith(".md"));
+  assert.ok(sources.length > 0);
+  for (const file of sources) {
+    const source = "/docs/" + file.replaceAll("\\", "/");
+    const target = source.replace(/\.md$/, "").replace(/\/README$/, "");
+    assert.ok(pages.has(target), target);
+    assert.ok(!pages.has(source), source);
+    assert.equal((await head(port, target, "www.gridar.app")).code, 200, target);
+    for (const host of ["gridar.app", "www.gridar.app"]) {
+      for (const suffix of ["", "/"]) {
+        const res = await head(port, source + suffix + query, host);
+        assert.equal(res.code, 308, host + source + suffix);
+        assert.equal(res.location, "https://www.gridar.app" + target + query, source);
+      }
+    }
+  }
+  for (const missing of ["/docs/no-such-guide", "/docs/connect/no-such-guide.md"]) {
+    const res = await head(port, missing, "www.gridar.app");
+    assert.equal(res.code, 404, missing);
+    assert.equal(res.location, undefined);
+  }
+  t.diagnostic(sources.length + " documentation sources checked");
   const failures = [];
   for (const url of urls) {
     assert.equal(url.origin, "https://www.gridar.app");

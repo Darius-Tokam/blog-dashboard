@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { listDocRoutes } from "./lib/docs";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.gridar.app";
 
@@ -43,7 +44,15 @@ const nextConfig: NextConfig = {
   // same-origin so the httpOnly auth cookie lives on gridar.app and no
   // CORS preflight hits the hot path.
   async redirects() {
+    // Previously crawled Markdown links should land on their own HTML guide.
+    // Only redirect files we actually publish, including directory indexes.
+    const docs = await listDocRoutes();
     return [
+      ...docs.flatMap(({ source, slug }) => ["", "/"].map(suffix => ({
+        source: "/docs/" + source + suffix,
+        destination: "https://www.gridar.app/docs" + (slug ? "/" + slug : ""),
+        permanent: true,
+      }))),
       { source: "/articles", destination: "https://www.gridar.app/blog", permanent: true },
       { source: "/articles/", destination: "https://www.gridar.app/blog", permanent: true },
       { source: "/tools/seo-audit", destination: "https://www.gridar.app/audit", permanent: true },

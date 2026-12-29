@@ -44,9 +44,16 @@ function fileToSlug(filePath: string): string {
   return trimmed === "README" ? "" : trimmed;
 }
 
-export async function listDocSlugs(): Promise<string[]> {
+export async function listDocRoutes() {
   const files = await walk(DOCS_DIR);
-  return files.map(fileToSlug);
+  return files.map(file => ({
+    source: path.relative(DOCS_DIR, file).replace(/\\/g, "/"),
+    slug: fileToSlug(file),
+  }));
+}
+
+export async function listDocSlugs(): Promise<string[]> {
+  return (await listDocRoutes()).map(({ slug }) => slug);
 }
 
 export async function readDoc(slug: string) {
@@ -63,22 +70,22 @@ export async function readDoc(slug: string) {
 }
 
 export const DOCS_NAV: { label: string; slug: string; section?: boolean }[] = [
-  { label: "Demarrer", slug: "", section: true },
+  { label: "Démarrer", slug: "", section: true },
   { label: "Vue d'ensemble", slug: "" },
-  { label: "Demarrage rapide", slug: "getting-started" },
-  { label: "Parametres du site", slug: "site-settings" },
+  { label: "Démarrage rapide", slug: "getting-started" },
+  { label: "Paramètres du site", slug: "site-settings" },
 
   { label: "Connecter ton site", slug: "connect", section: true },
   { label: "Comparaison des modes", slug: "connect" },
   { label: "WordPress", slug: "connect/wordpress" },
   { label: "Shopify", slug: "connect/shopify" },
   { label: "Webflow", slug: "connect/webflow" },
-  { label: "Heberge (sous-domaine)", slug: "connect/hosted" },
+  { label: "Hébergé (sous-domaine)", slug: "connect/hosted" },
   { label: "Externe (API-pull)", slug: "connect/external" },
 
   { label: "Workflows", slug: "generate-article", section: true },
-  { label: "Generer un article", slug: "generate-article" },
-  { label: "Editeur d'articles", slug: "editor" },
+  { label: "Générer un article", slug: "generate-article" },
+  { label: "Éditeur d’articles", slug: "editor" },
   { label: "Articles multilingues", slug: "translation" },
   { label: "Gestion des images", slug: "images" },
 
@@ -88,17 +95,17 @@ export const DOCS_NAV: { label: string; slug: string; section?: boolean }[] = [
   { label: "Google Search Console", slug: "gsc" },
 
   { label: "Compte et facturation", slug: "plans-credits", section: true },
-  { label: "Plans, credits et quotas", slug: "plans-credits" },
+  { label: "Plans, crédits et quotas", slug: "plans-credits" },
   { label: "Multi-sites", slug: "multi-domain" },
   { label: "API REST publique", slug: "api" },
   { label: "Integrations (MCP, n8n)", slug: "integrations" },
 
   { label: "Recettes pratiques", slug: "use-cases", section: true },
-  { label: "11 use cases", slug: "use-cases" },
+  { label: "11 cas d’usage", slug: "use-cases" },
 
   { label: "Aide", slug: "faq", section: true },
   { label: "FAQ", slug: "faq" },
-  { label: "Depannage", slug: "troubleshooting" },
+  { label: "Dépannage", slug: "troubleshooting" },
   { label: "Changelog", slug: "changelog" },
 ];
 

@@ -6,6 +6,9 @@ type PageProps = {
   params: Promise<{ slug: string[] }>;
 };
 
+// The full documentation ships at build time. Unknown slugs must return 404.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const slugs = await listDocSlugs();
   return slugs

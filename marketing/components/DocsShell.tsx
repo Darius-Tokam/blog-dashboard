@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ExternalLink } from "lucide-react";
+import { BookOpen, ChevronDown, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -17,54 +17,67 @@ type Props = {
 
 export function DocsShell({ slug, doc }: Props) {
   const content = doc?.content;
+  const navigation = (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-400/80">
+          Documentation
+        </span>
+        <a
+          href="https://github.com/Darius-Tokam/blog-dashboard/tree/main/marketing/docs"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[11px] text-zinc-400 hover:text-zinc-200 active:scale-[0.97] transition-transform focus-visible:ring-2 focus-visible:ring-emerald-400 inline-flex items-center gap-1"
+        >
+          GitHub <ExternalLink className="h-3 w-3" />
+        </a>
+      </div>
+      <nav aria-label="Guides Gridar" className="space-y-0.5 text-sm">
+        {DOCS_NAV.map((item, i) => {
+          if (item.section) {
+            return (
+              <div
+                key={`s-${i}`}
+                className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mt-5 mb-2 first:mt-0 px-2"
+              >
+                {item.label}
+              </div>
+            );
+          }
+          const isActive = slug === item.slug;
+          return (
+            <Link
+              key={item.slug || "index"}
+              href={`/docs${item.slug ? `/${item.slug}` : ""}`}
+              aria-current={isActive ? "page" : undefined}
+              className={`block px-2 py-3 lg:py-1.5 rounded text-sm transition-[color,background-color,scale] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-emerald-400 motion-reduce:transition-none ${
+                isActive
+                  ? "bg-emerald-500/10 text-emerald-300 font-medium border border-emerald-500/20"
+                  : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+              }`}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <MarketingHeader trail="Docs" />
 
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 grid lg:grid-cols-[260px_1fr] gap-8 py-10">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 grid lg:grid-cols-[260px_1fr] gap-6 py-5 lg:gap-8 lg:py-10">
         <aside className="lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-400/80">
-              Documentation
-            </span>
-            <a
-              href="https://github.com/TokDar2410621/blog-dashboard/tree/main/marketing/docs"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] text-zinc-500 hover:text-zinc-200 inline-flex items-center gap-1"
-            >
-              GitHub <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
-          <nav className="space-y-0.5 text-sm">
-            {DOCS_NAV.map((item, i) => {
-              if (item.section) {
-                return (
-                  <div
-                    key={`s-${i}`}
-                    className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mt-5 mb-2 first:mt-0 px-2"
-                  >
-                    {item.label}
-                  </div>
-                );
-              }
-              const isActive = slug === item.slug;
-              return (
-                <Link
-                  key={item.slug || "index"}
-                  href={`/docs${item.slug ? `/${item.slug}` : ""}`}
-                  className={`block px-2 py-1.5 rounded text-sm transition-colors ${
-                    isActive
-                      ? "bg-emerald-500/10 text-emerald-300 font-medium border border-emerald-500/20"
-                      : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <details key={slug} className="group lg:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 text-sm font-medium text-emerald-300 transition-transform active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-emerald-400 motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+              <BookOpen aria-hidden className="h-4 w-4" />
+              Sommaire des guides
+              <ChevronDown aria-hidden className="ml-auto h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+            </summary>
+            <div className="mt-4">{navigation}</div>
+          </details>
+          <div className="hidden lg:block">{navigation}</div>
         </aside>
 
         <main className="min-w-0">
@@ -131,7 +144,7 @@ export function DocsShell({ slug, doc }: Props) {
               <Link href="/docs">
                 <Button className="bg-white text-zinc-950 hover:bg-zinc-200">
                   <BookOpen className="h-4 w-4 mr-2" />
-                  Retour a l&apos;index
+                  Retour à l&apos;index
                 </Button>
               </Link>
             </div>
