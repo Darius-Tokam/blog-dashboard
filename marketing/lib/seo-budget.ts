@@ -7,6 +7,23 @@ export function cents(value: string): number | null {
   return Number(units) * 100 + Number(fraction.padEnd(2, "0"));
 }
 
+// Keep all amounts in cents. A six-digit order count keeps the product safe.
+export function seoReturn(budget: string, price: string, variable: string, additional: string) {
+  const spend = cents(budget);
+  const ticket = cents(price);
+  const cost = cents(variable);
+  if (!spend || !ticket || cost === null || !/^\d{1,6}$/.test(additional.trim())) return null;
+  const sales = Number(additional);
+  const margin = ticket - cost;
+  const contribution = sales * margin;
+  const net = contribution - spend;
+  return {
+    spend, sales, margin, revenue: sales * ticket, contribution, net,
+    breakEven: margin > 0 ? Math.ceil(spend / margin) : null,
+    roi: net / spend,
+  };
+}
+
 export function compareCosts(lines: { amount: string; remove: boolean }[], plan: string) {
   const price = cents(plan);
   if (price === null) return null;

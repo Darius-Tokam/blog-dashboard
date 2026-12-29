@@ -5,10 +5,37 @@ import assert from 'node:assert/strict';
 import Papa from 'papaparse';
 import { fetchBlogPosts } from './lib/blog-api.ts';
 import { marketingHref } from './lib/marketing-href.ts';
-import { cents, compareCosts, articleCost } from './lib/seo-budget.ts';
+import { cents, compareCosts, articleCost, seoReturn } from './lib/seo-budget.ts';
 import { periods, metrics } from './lib/seo-report.ts';
 import { parseChecks, compareSearches, searchExample } from './lib/seo-competitors.ts';
 import { marketLabel } from './lib/canada-rank.ts';
+
+test('SEO ROI counts only additional sales at their contribution after variable costs', () => {
+  const result = seoReturn("7800", "500", "200", "30");
+  assert.deepEqual(result, { spend: 780000, margin: 30000, sales: 30, revenue: 1500000,
+    contribution: 900000, net: 120000, breakEven: 26, roi: 120000 / 780000 });
+  assert.equal(seoReturn("7800", "500", "200", "26").net, 0);
+  assert.equal(seoReturn("7800,01", "500", "200", "26").breakEven, 27);
+  assert.equal(seoReturn("7800.01", "500", "200", "26").net, -1);
+  assert.equal(seoReturn("1.20", "0.30", "0.20", "12").breakEven, 12);
+  assert.equal(seoReturn("100", "50", "0", "0").roi, -1);
+  assert.equal(seoReturn("10", "20", "20", "5").breakEven, null);
+  assert.equal(seoReturn("10", "20", "25", "5").breakEven, null);
+  assert.equal(seoReturn("10", "20", "25", "5").net, -3500);
+  assert.ok(Number.isSafeInteger(seoReturn("9999999.99","9999999.99","0","999999").net));
+});
+
+test('SEO ROI rejects invalid numbers without changing the units or rounding input', () => {
+  for (const v of ["", "-2", "1e3", "$4", "1,200", "10.005", "10000000"]) {
+    assert.equal(seoReturn(v, "500", "200", "1"), null);
+    assert.equal(seoReturn("10", v, "200", "1"), null);
+    assert.equal(seoReturn("10", "500", v, "1"), null);
+  }
+  for (const v of ["", "-2", "2.5", "1,000", "1000000", "1e2"])
+    assert.equal(seoReturn("10", "30", "5", v), null);
+  assert.equal(seoReturn("0", "500", "100", "10"), null);
+  assert.equal(seoReturn("100", "0", "100", "10"), null);
+});
 
 test('Canadian SEO competitors count searches once per host and keep the best page', () => {
   const result = compareSearches(searchExample);

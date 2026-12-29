@@ -176,7 +176,8 @@ export function SeoPrimer({ fr }: { fr: boolean }) {
           <p className={text}>{t("Google may take days or weeks to reflect a change. A single position check captures one search. Search Console reports averages across real impressions. Keep the date of each edit and give the page time to collect new impressions.",
             "Google peut mettre des jours ou des semaines à refléter une modification. Un relevé de position montre une seule recherche. Search Console calcule une moyenne sur des impressions réelles. Note la date du changement et attends de nouvelles impressions avant de conclure.")}</p>
           <div className="mt-5 flex flex-wrap gap-x-6">
-            {!fr && <a className={link} href="/en/tools">Compare six free SEO tools for Canada</a>}
+            {!fr && <a className={link} href="/en/tools">Compare free SEO tools for Canada</a>}
+            {!fr && <a className={link} href="/tools/seo-roi-canada">How many extra bookings cover your SEO costs?</a>}
             <a className={link} href={quoteRoutes[fr ? "fr-CA" : "en-CA"]}>{t("Compare SEO service quotes in Canada", "Comparer deux devis de services SEO au Canada")}</a>
             <a className={link} href={fr ? "/audit" : "/seo-checker"}>{t("Check your homepage", "Vérifier ton accueil")}</a>
             <a className={link} href={fr ? "/suivi-position-google-canada" : "/tools/google-rank-checker-canada"}>{t("Check a Canadian ranking", "Vérifier une position au Québec")}</a>
