@@ -10,7 +10,7 @@ const revisions = new Map<string, string>([
   ["/tools/google-rank-checker-canada", "2026-12-29"],
   ["/audit-seo-gratuit-quebec", "2026-12-28"],
   ["/audit-seo-quebec-instantane", "2026-12-28"],
-  ["/audit-technique-site-web", "2026-12-28"],
+  ["/audit-technique-site-web", "2026-12-29"],
   ["/blog", "2026-12-29"],
   ["/blog/audit-seo-automatique-ce-quun-scan-detecte-et-ce-quil-te-laisse-sur-les-bras", "2026-12-28"],
   ["/blog/audit-seo-gratuit-quebec-ce-que-ca-revele", "2026-12-29"],
