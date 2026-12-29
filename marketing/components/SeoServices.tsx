@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUpRight, Globe2, MapPin, ShoppingBag } from "lucide-rea
 import { GridarMark } from "@/components/GridarMark";
 import { SeoQuotes } from "@/components/tools/SeoQuotes";
 import { QuoteRequest } from "@/components/tools/QuoteRequest";
-import { cad, quoteCost, quoteRoutes, sampleQuotes } from "@/lib/seo-quotes";
+import { cad, monthlyExtraLimit, quoteCost, quoteRoutes, sampleQuotes } from "@/lib/seo-quotes";
 
 const base = "https://www.gridar.app";
 const link = "inline-flex min-h-11 items-center gap-2 rounded-md py-2 font-medium text-emerald-300 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[.97] motion-safe:transition";
@@ -11,6 +11,7 @@ const serif = { fontFamily: "var(--font-fraunces), Georgia, serif" };
 const heading = "text-balance text-3xl font-medium tracking-tight text-white md:text-4xl";
 const paragraph = "mt-4 max-w-3xl leading-7 text-zinc-300";
 const [a,b] = sampleQuotes.map(quote => quoteCost(quote,6));
+const limit = monthlyExtraLimit([a,b], 6);
 
 export function servicesMetadata(fr: boolean): Metadata {
   const title = fr ? "Services SEO au Canada | Comparer deux devis en dollars CA" : "SEO Services in Canada | Compare Agency Quotes in CAD";
@@ -113,6 +114,13 @@ export function SeoServices({ fr }: { fr: boolean }) {
               `Si les durées minimales s’appliquent, l’offre A coûte ${money(b.committed - a.committed)} de moins. La boutique doit prévoir ${money(a.committed)} pour six mois avec A ou ${money(b.committed)} pour un an avec B. Avec B, elle économise ${money(a.period - b.period)} les six premiers mois, puis doit encore payer ${money(b.extra)}.`)}</p>
             <p>{t("Add the monthly fee and recurring extras. Multiply by the number of months and add setup once. Repeat with the minimum term. The remaining amount covers only months beyond your chosen period.",
               "Additionne le forfait et les suppléments mensuels. Multiplie par le nombre de mois puis ajoute les frais de départ une fois. Refais le calcul pour la durée minimale. Le solde couvre seulement les mois qui dépassent la période choisie.")}</p>
+            {limit && <div id="extras" className="scroll-mt-24 border-l-2 border-emerald-400 pl-4">
+              <h3 className="font-semibold text-white">{t("How much could extra work cost?", "Quels suppléments annuleraient l’économie ?")}</h3>
+              <p className="mt-1">{t(
+                `A quotes ${money(a.committed)} for six months. B quotes ${money(b.committed)} for a year. Suppose only A bills separately for technical fixes. Divide the ${money(b.committed - a.committed)} gap by six. At an extra ${money(limit.cents)} a month, both contracts cost the same. Ask who will make the fixes and how many hours the fee includes.`,
+                `A propose ${money(a.committed)} pour six mois et B, ${money(b.committed)} pour un an. Si seule l’agence A facture les corrections techniques à part, divise l’écart de ${money(b.committed - a.committed)} par six. À ${money(limit.cents)} de plus par mois, les deux contrats coûtent autant. Demande qui fera les corrections et combien d’heures le forfait inclut.`)}</p>
+              <a href="#quotes" className={link}>{t("Check my quotes", "Vérifier mes devis")}</a>
+            </div>}
             <p className="text-sm leading-6 text-zinc-400">{t("The calculation assumes fixed fees. It excludes taxes, discounts and early termination charges. Check your actual terms.",
               "Le calcul suppose des tarifs fixes. Il exclut les taxes, les rabais et les frais de résiliation. Vérifie les conditions du devis.")}</p>
           </div>

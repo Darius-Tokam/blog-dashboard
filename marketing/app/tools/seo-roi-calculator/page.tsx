@@ -34,6 +34,22 @@ export default function SeoRoiCalculatorPage() {
         next="Calculer le coût mensuel de mes outils SEO"
       >
         <div className="mb-5 max-w-2xl text-base leading-relaxed text-zinc-300">
+          <h3 className="mb-2 text-lg font-semibold text-white">Ton budget inclut-il les corrections ?</h3>
+          <p>
+            Si l’agence ajoute 150 $ par mois pour modifier les pages, le budget annuel passe de 24 000 $ à 25 800 $.
+            À ventes égales, les 25 395 $ de revenus supplémentaires du premier scénario laissent un manque de 405 $,
+            avant même le coût des produits.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-x-5">
+            <Link href="/tools/services-seo-canada#extras" className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-emerald-300 underline underline-offset-4 hover:text-emerald-200 focus-visible:ring-2 active:scale-[0.97] motion-safe:transition-transform">
+              Comparer deux soumissions SEO en dollars canadiens
+            </Link>
+            <Link href="/tools/seo-services-canada#extras" hrefLang="en-CA" lang="en-CA" className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-emerald-300 underline underline-offset-4 hover:text-emerald-200 focus-visible:ring-2 active:scale-[0.97] motion-safe:transition-transform">
+              Compare quotes in English
+            </Link>
+          </div>
+        </div>
+        <div className="mb-5 max-w-2xl text-base leading-relaxed text-zinc-300">
           <h3 className="mb-2 text-lg font-semibold text-white">Et si tes ventes restent stables ?</h3>
           <p>
             Préparer ton rapport mensuel te prend une heure au lieu de trois, relecture comprise.

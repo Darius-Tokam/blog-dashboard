@@ -192,6 +192,16 @@ test("SEO services pages are bilingual, distinct from beginner guides and useful
     assert.match(budget, lang === "fr-CA" ? /Budget à prévoir/ : /Total budget/);
     assert.deepEqual([...budget.matchAll(/<td\b[^>]*>(.*?)<\/td>/g)].map(m => m[1].replace(/\D/g,"")), ["7800", "12600"]);
     assert.match(example, lang === "fr-CA" ? /4\s800\s\$ de moins/ : /\$4,800 less/);
+    assert.match(example, /id="extras"/);
+    assert.match(example, lang === "fr-CA" ? /800\s\$ de plus par mois/ : /extra \$800 a month/);
+    const roi = page("tools/seo-roi-calculator");
+    assert.equal(roi.split('href="/' + path + '#extras"').length, 2);
+    assert.match(roi, /405 \$/);
+    if (lang === "fr-CA") {
+      const article = page("blog/audit-seo-gratuit-quebec-ce-que-ca-revele");
+      assert.equal(article.split('href="/' + path + '#extras"').length, 2);
+      assert.match(article, /liste de vérifications après un audit/);
+    }
     assert.match(html, /<noscript>/);
     assert.match(html,/do-i-need-seo/);
     for (const [locale,target] of Object.entries(routes))

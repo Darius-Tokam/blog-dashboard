@@ -253,6 +253,33 @@ test('a request for Canadian SEO quotes covers comparable costs before adding op
   }
 });
 
+test('monthly extras use the less expensive commitment and never round the crossover down', async () => {
+  const { quoteCost, sampleQuotes, monthlyExtraLimit } = await import('./lib/seo-quotes.ts');
+  const sample = sampleQuotes.map(q => quoteCost(q, 6));
+  assert.deepEqual(monthlyExtraLimit(sample, 6), { offer: 'A', months: 6, cents: 80000, tie: true });
+  assert.deepEqual(monthlyExtraLimit(sampleQuotes.map(q => quoteCost(q, 12)), 12),
+    { offer: 'B', months: 12, cents: 20000, tie: true });
+  const cheap = quoteCost(['0', '100', '0', '12'], 6);
+  const other = quoteCost(['0.01', '300', '0', '1'], 6);
+  assert.deepEqual(monthlyExtraLimit([other, cheap], 6), { offer: 'B', months: 12, cents: 5001, tie: false });
+  assert.equal(monthlyExtraLimit([cheap,cheap], 6), null);
+  assert.equal(monthlyExtraLimit([cheap], 6), null);
+  assert.equal(monthlyExtraLimit([], 6), null);
+  for (const term of [1,3,6,12,24,60]) {
+    for (const period of [3,6,12,24]) {
+      for (const gap of [1,2,3,6,10,99,123456]) {
+        const low = quoteCost(['0','0','0',String(term)], period);
+        const high = quoteCost([(gap/100).toFixed(2),'0','0','1'], period);
+        const result = monthlyExtraLimit([low,high], period);
+        const cost = n => quoteCost(['0','0',(n/100).toFixed(2),String(term)], period).committed;
+        assert.ok(cost(result.cents - 1) < high.committed);
+        assert.ok(cost(result.cents) >= high.committed);
+        assert.equal(result.tie, cost(result.cents) === high.committed);
+      }
+    }
+  }
+});
+
 test('Canadian SEO quotes separate the comparison period from the stated minimum', async () => {
   const { quoteCost, sampleQuotes } = await import('./lib/seo-quotes.ts');
   const [a, b] = sampleQuotes.map(q => quoteCost(q, 6));

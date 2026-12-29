@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Download } from "lucide-react";
-import { cad, quoteCost, sampleQuotes, type Quote } from "@/lib/seo-quotes";
+import { cad, monthlyExtraLimit, quoteCost, sampleQuotes, type Quote } from "@/lib/seo-quotes";
 
 const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold motion-safe:transition active:scale-[.97] focus-visible:ring-2 focus-visible:ring-emerald-300";
 const field = "min-h-11 w-full min-w-0 rounded-lg border border-white/20 bg-black/40 px-2 text-center text-base text-white tabular-nums focus-visible:outline-2 focus-visible:outline-emerald-300";
@@ -27,6 +27,9 @@ export function SeoQuotes({ fr }: { fr: boolean }) {
   const summary = useRef<HTMLHeadingElement>(null);
   const sample = pair === sampleQuotes;
   const canTry = pair.every(quote => quote.every(s => !s));
+  useEffect(() => {
+    if (result.length) summary.current?.focus();
+  }, [result]);
   function reset(values: Pair, period = months) {
     setResult([]);
     setDownload("");
@@ -52,7 +55,6 @@ export function SeoQuotes({ fr }: { fr: boolean }) {
       }
     }
     setResult(costs);
-    requestAnimationFrame(() => summary.current?.focus());
   }
   const periodLabel = months + t(" months", " mois");
   const longerTerm = result.some(value => value.term > months);
@@ -77,6 +79,12 @@ export function SeoQuotes({ fr }: { fr: boolean }) {
     return t(`Quote ${offer} costs ${gap} less`, `L’offre ${offer} coûte ${gap} de moins`) + basis;
   }
   const note = summaryText();
+  const limit = monthlyExtraLimit(result, months);
+  const threshold = limit && (limit.tie
+    ? t(`If only quote ${limit.offer} adds ${money(limit.cents)} a month for ${limit.months} months, both totals are equal.`,
+        `Si seule l’offre ${limit.offer} ajoute ${money(limit.cents)} par mois pendant ${limit.months} mois, les deux totaux sont égaux.`)
+    : t(`Starting at an extra ${money(limit.cents)} a month for ${limit.months} months, quote ${limit.offer} becomes more expensive.`,
+        `Dès ${money(limit.cents)} de plus par mois pendant ${limit.months} mois, l’offre ${limit.offer} devient la plus chère.`));
   const detail = longerTerm ? t(
     "Each budget covers the longer of your chosen period and the minimum term. It includes setup once.",
     "Si le contrat dépasse la période choisie, le budget inclut les mois obligatoires restants. Les frais de départ comptent une seule fois.") : "";
@@ -87,7 +95,7 @@ export function SeoQuotes({ fr }: { fr: boolean }) {
       "", names[i], ...labels.map((label, j) => label + " · " + pair[i][j]),
       ...values.map(([key, prop]) => key + " · " + money(value[prop])),
     ]),
-    "", note, ...(detail ? [detail] : []), t("Before tax, assuming constant monthly costs. Check the cancellation terms.", "Avant taxes, à tarif mensuel constant. Vérifie les conditions d’annulation."),
+    "", note, ...(threshold ? [threshold] : []), ...(detail ? [detail] : []), t("Before tax, assuming constant monthly costs. Check the cancellation terms.", "Avant taxes, à tarif mensuel constant. Vérifie les conditions d’annulation."),
   ].join("\n") : "";
   useEffect(() => {
     if (!output) return;
@@ -97,7 +105,7 @@ export function SeoQuotes({ fr }: { fr: boolean }) {
   }, [output]);
 
   return <div id="quotes" className="hero-reveal min-w-0 scroll-mt-6 rounded-3xl border border-white/15 bg-zinc-900 p-4 sm:p-6">
-    <noscript><style>{"#quotes{display:none}"}</style></noscript>
+    <noscript><style>{"#quotes, #extras a[href='#quotes']{display:none}"}</style></noscript>
     <form onSubmit={submit}>
       <label className="flex flex-wrap items-center justify-between gap-2 font-medium">
         {t("Compare over", "Période à comparer")}
@@ -138,6 +146,7 @@ export function SeoQuotes({ fr }: { fr: boolean }) {
         {note}
       </h2>
       {detail && <p className="mt-2 text-sm leading-6 text-zinc-300">{detail}</p>}
+      {threshold && <p className="mt-3 border-l-2 border-emerald-400 pl-3 text-sm leading-6 text-emerald-100">{threshold}</p>}
       {prompt && <p className="mt-2 text-sm leading-6 text-zinc-300">{prompt}</p>}
       <div className="my-3 grid gap-3 sm:grid-cols-2">
         {result.map((value,i) => <section key={names[i]} className="min-w-0 rounded-xl bg-black/30 p-3 text-sm">
