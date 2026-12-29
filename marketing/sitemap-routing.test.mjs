@@ -221,3 +221,34 @@ test("every sitemap page resolves to www in one step and keeps its query", {time
   }
   t.diagnostic(pages.size + " sitemap entries checked");
 });
+
+test("SEO automation separates homepage checks, review and monthly costs in the initial HTML", () => {
+  const path = "logiciel-referencement-automatique";
+  const html = readFileSync(".next/server/app/" + path + ".html", "utf8");
+  const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const url = "https://www.gridar.app/" + path;
+  assert.equal(urls.filter(u => u.href === url).length, 1);
+  assert.ok(body.includes('rel="canonical" href="' + url + '"'));
+  assert.equal((body.match(/<h1\b/g) || []).length, 1);
+  assert.ok(body.includes('href="#calcul"') && body.includes('id="calcul"'));
+  assert.ok(body.includes('id="comparaison"'));
+  assert.ok(body.includes('name="twitter:title" content="Logiciel de référencement automatique | Gridar"'));
+  assert.match(body, /<section(?=[^>]*id="calcul")(?=[^>]*tabindex="-1")/i);
+  for (const route of ["audit", "suivi-position-google-canada", "tools/competitor-gap",
+    "seo-automatique-quebec", "tools", "login", "mcp", "tools/comparateur-positions-google"]) {
+    assert.ok(body.includes('href="/' + route + '"'), route);
+  }
+  assert.match(body, /page d’accueil/);
+  assert.match(body, /courriel pour le rapport complet/);
+  assert.match(body, /relecture comprise/);
+  assert.doesNotMatch(body, /explore le site|liens morts|aucun chiffre inventé/i);
+  const schemas = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+    .map(m => JSON.parse(m[1]));
+  assert.equal(schemas.find(s => s["@type"] === "SoftwareApplication")?.url, url);
+  const faq = schemas.find(s => s["@type"] === "FAQPage");
+  assert.equal(faq?.mainEntity.length, 6);
+  for (const q of faq.mainEntity) {
+    assert.ok(body.includes(q.name));
+    assert.ok(body.includes(q.acceptedAnswer.text));
+  }
+});
