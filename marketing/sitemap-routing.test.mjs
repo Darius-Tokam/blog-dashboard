@@ -247,15 +247,16 @@ test("Canadian resources link directly to both quote tools and title workshops b
     assert.equal(matches.length, 1, href);
     assert.ok(matches[0].toLowerCase().includes('hreflang="' + lang.toLowerCase() + '"'), href);
   };
-  for (const [lang, seo, quote] of [
-    ["fr-CA", "/seo", "/tools/services-seo-canada"],
-    ["en-CA", "/en/seo", "/tools/seo-services-canada"],
+  for (const [lang, seo, quote, tracker] of [
+    ["fr-CA", "/seo", "/tools/services-seo-canada", "/tools/comparateur-positions-google"],
+    ["en-CA", "/en/seo", "/tools/seo-services-canada", "/tools/keyword-rank-tracker"],
   ]) {
     link(nav, seo, lang);
     link(nav, quote, lang);
+    link(nav, tracker, lang);
     link(lesson, seo + "#atelier", lang);
     assert.match(html(seo), /<section\b[^>]*id="atelier"/);
-    for (const path of [seo, quote]) {
+    for (const path of [seo, quote, tracker]) {
       assert.ok(html(path).includes('rel="canonical" href="https://www.gridar.app' + path + '"'));
     }
   }
