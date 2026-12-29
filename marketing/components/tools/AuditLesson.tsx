@@ -101,6 +101,20 @@ export function AuditLesson() {
         </a>
         <a className={link} href="/audit#exemple-rapport">Voir un exemple de rapport</a>
       </div>
+      <div className="mt-3 border-t border-white/10 pt-4">
+        <p className="text-sm leading-6">
+          Ton titre se limite à « Accueil » ? « Affûtage de patins à Verdun » dit au client quel service il trouvera et où.
+          Adapte cet exemple à ta page et vérifie l’aperçu.
+        </p>
+        <div className="mt-1 flex flex-wrap gap-x-5">
+          <a className={link} href="/seo#atelier" hrefLang="fr-CA" lang="fr-CA">
+            Rédiger un titre en français <ArrowRight size={15} aria-hidden />
+          </a>
+          <a className={link} href="/en/seo#atelier" hrefLang="en-CA" lang="en-CA">
+            Write a title in English <ArrowRight size={15} aria-hidden />
+          </a>
+        </div>
+      </div>
     </section>
   );
 }

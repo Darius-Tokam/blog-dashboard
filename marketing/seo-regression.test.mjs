@@ -441,7 +441,8 @@ test('December 29 edits preserve publication dates and later CMS revisions', asy
 test('only documented editorial releases override older CMS dates', async () => {
   const { editorialDate } = await import('./lib/editorial-dates.ts');
   const path = '/blog/audit-seo-gratuit-quebec-ce-que-ca-revele';
-  assert.equal(editorialDate(path, '2026-06-06', '2026-06-06T08:01:06Z'), '2026-12-28');
+  assert.equal(editorialDate(path, '2026-06-06', '2026-06-06T08:01:06Z'), '2026-12-29');
+  assert.equal(editorialDate('/'), '2026-12-29');
   assert.equal(editorialDate('/tools'), '2026-12-28');
   assert.equal(editorialDate('/suivi-position-google-canada'), '2026-12-28');
   for (const [slug, edition] of editions) {
