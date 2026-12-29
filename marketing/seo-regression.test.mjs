@@ -178,7 +178,28 @@ test('only the revised diagnostic guides get a new editorial date', async () => 
     assert.equal(editorialDate(path, '2026-07-01'), '2026-12-28');
     assert.equal(editorialDate(path, '2026-07-01', '2027-01-10T08:00:00Z'), '2027-01-10');
   }
-  assert.equal(editorialDate('/blog/hreflang-pour-site-bilingue-au-canada-servir-la-bonne-langue-a-google', '2026-07-01'), undefined);
+  assert.equal(editorialDate('/blog/structure-des-url-ecrire-des-adresses-que-google-comprend', '2026-07-01'), undefined);
+});
+
+test('Canadian examples appear once on their intended article and retain a later CMS edit', async () => {
+  const { withReadingNote } = await import('./lib/reading-notes.ts');
+  const { editorialDate } = await import('./lib/editorial-dates.ts');
+  const examples = [
+    ["/blog/combien-de-temps-avant-que-ton-seo-donne-des-resultats", ["/tools/services-seo-canada#quotes"]],
+    ["/blog/hreflang-pour-site-bilingue-au-canada-servir-la-bonne-langue-a-google", ["/tools/services-seo-canada","/tools/seo-services-canada"]],
+    ["/blog/migrer-ton-site-web-sans-perdre-ton-referencement-le-guide-etape-par-etape", ["/tools/seo-services-canada#request"]],
+    ["/blog/optimiser-tes-balises-title-et-meta-description-sans-te-compliquer-la-vie", ["/seo#atelier"]],
+    ["/blog/sous-domaine-ou-sous-dossier-seo", ["/seo","/en/seo"]],
+    ["/blog/structure-url-seo-permaliens", ["/audit-technique-site-web#diagnostic"]],
+  ];
+  for (const [path, destinations] of examples) {
+    const content = withReadingNote(path, 'Texte initial');
+    assert.ok(content.startsWith('Texte initial\n\n## '));
+    assert.equal(withReadingNote(path, content), content);
+    for (const href of destinations) assert.equal(content.split('](' + href + ')').length, 2);
+    assert.equal(editorialDate(path, '2026-08-08'), '2026-12-29');
+    assert.equal(editorialDate(path, '2026-08-08', '2027-01-11T12:00:00Z'), '2027-01-11');
+  }
 });
 
 test('the publisher stays separate from individual and team bylines', async () => {
@@ -696,12 +717,19 @@ test('editorial notes keep unknown pages intact and never repeat an existing lin
     assert.equal(withReadingNote(path, 'Rapport'), 'Rapport');
   }
   for (const [path, note] of Object.entries(readingNotes)) {
-    const dest = note.match(/\]\((\/[^)]+)\)\.$/)[1];
-    assert.notEqual(path, dest);
-    assert.ok(!dest.startsWith('//'));
+    const links = Array.from(note.matchAll(/\]\((\/[^)]+)\)/g), m => m[1]);
+    assert.ok(links.length > 0);
+    assert.equal(new Set(links).size, links.length);
+    if (links.length === 1) assert.ok(note.endsWith('](' + links[0] + ').'));
     const combined = withReadingNote(path, 'Original');
     assert.equal(combined, 'Original\n\n' + note);
     assert.equal(withReadingNote(path, combined), combined);
-    assert.equal(withReadingNote(path, '[Lien](' + dest + ')').split(dest).length, 2);
+    for (const dest of links) {
+      assert.notEqual(path, dest);
+      assert.ok(!dest.startsWith('//'));
+      const once = withReadingNote(path, '[Lien](' + dest + ')');
+      for (const href of links) assert.equal(once.split('](' + href + ')').length, 2);
+      if (links.length > 1) assert.equal(withReadingNote(path, once), once);
+    }
   }
 });
