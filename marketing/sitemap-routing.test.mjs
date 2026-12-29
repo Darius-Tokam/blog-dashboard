@@ -11,6 +11,39 @@ const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
 const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo", "/tools/services-seo-canada", "/tools/seo-services-canada"];
 
+test("Québec SMEs can choose a next step from the blog without JavaScript", () => {
+  const pme = "referencement-pme-quebec";
+  const html = page => readFileSync(".next/server/app/" + page + ".html", "utf8");
+  const initial = page => html(page).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const body = initial(pme);
+  const target = "https://www.gridar.app/" + pme;
+  assert.equal(urls.filter(u => u.href === target).length, 1);
+  assert.ok(body.includes('rel="canonical" href="' + target + '"'));
+  assert.equal((body.match(/<h1\b/g) || []).length, 1);
+  assert.ok(initial("blog").includes('href="/' + pme + '"'));
+  assert.ok(body.includes('href="#priorites"'));
+  assert.ok(body.includes('id="priorites"'));
+  const choices = [...body.matchAll(/<details\b[^>]*name="priorite-pme"[^>]*>([\s\S]*?)<\/details>/g)];
+  assert.equal(choices.length, 4);
+  for (const [, choice] of choices) {
+    assert.match(choice, /<summary\b/);
+    assert.match(choice, /href="\//);
+  }
+  for (const path of ["seo", "tools/services-seo-canada", "seo-bilingue-canada", "audit",
+    "logiciel-seo-pme-quebec", "logiciel-seo-local-quebec", "suivi-position-google-canada"]) {
+    assert.ok(body.includes('href="/' + path + '"'), path);
+  }
+  const schemas = [...html(pme).matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+    .map(m => JSON.parse(m[1]));
+  const faq = schemas.find(s => s["@type"] === "FAQPage");
+  assert.equal(faq?.mainEntity.length, 6);
+  for (const q of faq.mainEntity) {
+    assert.ok(body.includes(q.name));
+    assert.ok(body.includes(q.acceptedAnswer.text));
+  }
+  assert.doesNotMatch(body, /trois mois pour|six à douze mois|et pas en anglais/i);
+});
+
 test("SEO services pages are bilingual, distinct from beginner guides and useful without JavaScript", () => {
   const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const routes = { "fr-CA": "tools/services-seo-canada", "en-CA": "tools/seo-services-canada" };
