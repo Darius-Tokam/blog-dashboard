@@ -515,3 +515,28 @@ test("SEO automation separates homepage checks, review and monthly costs in the 
     assert.ok(body.includes(q.acceptedAnswer.text));
   }
 });
+
+test("each connector renders its own read-only SEO example and source without JavaScript", () => {
+  const titles = new Set();
+  for (const [path, tool, evidence] of [
+    ["mcp", "gridar_list_sites", "domaine"],
+    ["gridar-pour-claude", "gridar_list_keywords", "date du relevé"],
+    ["gridar-pour-agent", "gridar_gsc_queries", "position moyenne"],
+    ["gridar-pour-chatgpt", "gridar_site_seo_score", "non mesuré"],
+  ]) {
+    const html = readFileSync(".next/server/app/" + path + ".html", "utf8");
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(main);
+    assert.equal(main.match(/<h1\b/g)?.length, 1);
+    titles.add(html.match(/<title>([^<]+)<\/title>/)?.[1]);
+    assert.ok(html.includes('rel="canonical" href="https://www.gridar.app/' + path + '"'));
+    assert.ok(main.includes(tool), path);
+    assert.ok(main.toLowerCase().includes(evidence), path);
+    assert.match(main, /Exemple fictif/);
+    assert.doesNotMatch(main, /61\/100|4,2 s|<a\b[^>]*>\s*<button\b|btb_/);
+    assert.match(main, /href="#configuration"/);
+    assert.match(main, /id="configuration"/);
+    assert.match(main, /href="https:\/\/(?:support\.claude\.com|code\.claude\.com|help\.openai\.com|cursor\.com)\//);
+  }
+  assert.equal(titles.size, 4);
+});

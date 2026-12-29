@@ -10,7 +10,7 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { CinematicFooter } from "@/components/ui/motion-footer";
 import { CLIENT_LOGOS } from "@/components/connector-logos";
 import { CONNECTOR_FEATURES } from "@/components/connector-features";
-import { ConnectorMockup } from "@/components/ConnectorMockup";
+import { ConnectorMockup, type ConnectorExample } from "@/components/ConnectorMockup";
 
 export const MCP_URL = "https://mcp.gridar.app/mcp";
 
@@ -33,14 +33,9 @@ type ConnectorPageProps = {
   steps: ConnectorStep[];
   related?: { href: string; label: string }[];
   note?: string;
-  /** Mockup du connecteur en action (fenetre de conversation). `client` doit
-   *  correspondre a un nom de CLIENT_LOGOS ; le logo est resolu ici, cote
-   *  client, car une fonction ne peut pas traverser la frontiere serveur. */
-  mockup?: {
-    client: string;
-    prompt: string;
-    tool: string;
-  };
+  mockup: ConnectorExample;
+  setupTitle: string;
+  sources: { href: string; label: string }[];
 };
 
 /**
@@ -72,6 +67,8 @@ export function ConnectorPage({
   related,
   note,
   mockup,
+  setupTitle,
+  sources,
 }: ConnectorPageProps) {
   const reduce = useReducedMotion();
   const features = CONNECTOR_FEATURES;
@@ -81,7 +78,7 @@ export function ConnectorPage({
       <style dangerouslySetInnerHTML={{ __html: ENTRY_CSS }} />
       <MarketingHeader trail="Connecteur IA" />
 
-      <main className="pb-20">
+      <main className="pb-20 [overflow-wrap:anywhere]">
         {/* Hero avec fond anime */}
         <section className="relative flex min-h-[72vh] w-full flex-col items-center justify-center overflow-hidden px-4 py-20 text-center">
           {/* Aurore vivante */}
@@ -144,17 +141,16 @@ export function ConnectorPage({
             className="conn-in mx-auto mt-9 w-full max-w-xl"
             style={{ animationDelay: "1.05s" }}
           >
-            <div className="mb-2 text-xs uppercase tracking-wider text-zinc-500">
+            <div className="mb-2 text-xs uppercase tracking-wider text-zinc-400">
               URL du serveur MCP
             </div>
             <div className="flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4 backdrop-blur-sm">
-              <code className="select-all font-mono text-sm text-emerald-300 md:text-base">
+              <code className="min-w-0 select-all font-mono text-sm text-emerald-300 md:text-base">
                 {MCP_URL}
               </code>
             </div>
-            <p className="mt-3 text-xs text-zinc-500">
-              Connexion OAuth (tu te connectes a ton compte Gridar) ou jeton{" "}
-              <code className="font-mono text-zinc-400">btb_…</code> du tableau de bord.
+            <p className="mt-3 text-xs text-zinc-400">
+              Utilise ton compte Gridar pour autoriser la connexion. Garde tes clés privées hors de la conversation.
             </p>
           </div>
 
@@ -162,20 +158,15 @@ export function ConnectorPage({
             className="conn-in mt-8 flex flex-col justify-center gap-3 sm:flex-row"
             style={{ animationDelay: "1.2s" }}
           >
-            <Link href="/login">
-              <Button className="h-11 bg-white px-6 font-semibold text-zinc-950 hover:bg-zinc-200">
-                Créer un compte gratuit
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/tools">
-              <Button
-                variant="outline"
-                className="h-11 border-white/15 bg-transparent px-6 text-zinc-100 hover:bg-white/5"
-              >
-                Voir les outils
-              </Button>
-            </Link>
+            <Button asChild className="h-11 bg-white px-6 font-semibold text-zinc-950 hover:bg-zinc-200 active:scale-[0.97]">
+              <a href="#configuration">
+                Voir les étapes
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </Button>
+            <Button asChild variant="outline" className="h-11 border-white/15 bg-transparent px-6 text-zinc-100 hover:bg-white/5 active:scale-[0.97]">
+              <Link href="/login">Accéder à Gridar</Link>
+            </Button>
           </div>
 
           {/* Le connecteur en action */}
@@ -185,9 +176,7 @@ export function ConnectorPage({
               style={{ animationDelay: "1.35s" }}
             >
               <ConnectorMockup
-                client={mockup.client}
-                prompt={mockup.prompt}
-                tool={mockup.tool}
+                {...mockup}
                 Logo={
                   CLIENT_LOGOS.find((c) => c.name === mockup.client)?.Logo ??
                   CLIENT_LOGOS[0].Logo
@@ -198,7 +187,7 @@ export function ConnectorPage({
 
           {/* Compatible avec (logos) */}
           <div className="conn-in mt-16" style={{ animationDelay: "1.6s" }}>
-            <div className="mb-4 text-[0.7rem] uppercase tracking-[0.25em] text-zinc-600">
+            <div className="mb-4 text-[0.7rem] uppercase tracking-[0.25em] text-zinc-400">
               Compatible avec
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
@@ -217,9 +206,9 @@ export function ConnectorPage({
 
         <div className="mx-auto max-w-4xl px-4">
           {/* Etapes */}
-          <section className="mt-8">
+          <section id="configuration" tabIndex={-1} className="mt-8 scroll-mt-24">
             <h2 className="mb-8 text-center text-2xl font-semibold tracking-tight text-white md:text-3xl">
-              Comment le brancher
+              {setupTitle}
             </h2>
             <ol className="space-y-4">
               {steps.map((step, i) => (
@@ -239,7 +228,7 @@ export function ConnectorPage({
                         </p>
                       )}
                       {step.code && (
-                        <pre className="mt-3 overflow-x-auto rounded-lg border border-white/10 bg-black/40 p-4 text-xs leading-relaxed text-zinc-300">
+                        <pre className="mt-3 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg border border-white/10 bg-black/40 p-4 text-xs leading-relaxed text-zinc-300">
                           <code className="font-mono">{step.code}</code>
                         </pre>
                       )}
@@ -248,7 +237,18 @@ export function ConnectorPage({
                 </li>
               ))}
             </ol>
-            {note && <p className="mt-4 text-center text-sm text-zinc-500">{note}</p>}
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              {sources.map((source) => (
+                <a
+                  key={source.href}
+                  href={source.href}
+                  className="rounded-lg px-3 py-3 text-sm text-emerald-300 underline underline-offset-4 transition hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[0.97]"
+                >
+                  {source.label}
+                </a>
+              ))}
+            </div>
+            {note && <p className="mt-4 text-center text-sm text-zinc-400">{note}</p>}
           </section>
 
           {/* Outils */}
@@ -268,7 +268,7 @@ export function ConnectorPage({
                       <Icon className="h-5 w-5" />
                     </div>
                     <h3 className="font-semibold text-zinc-100">{f.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-500">{f.desc}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">{f.desc}</p>
                   </div>
                 );
               })}
@@ -278,15 +278,15 @@ export function ConnectorPage({
           {/* Liens croises */}
           {related && related.length > 0 && (
             <section className="mt-16 text-center">
-              <div className="mb-4 text-xs uppercase tracking-wider text-zinc-500">
-                Aussi disponible pour
+              <div className="mb-4 text-xs uppercase tracking-wider text-zinc-400">
+                Continuer avec Gridar
               </div>
               <div className="flex flex-wrap justify-center gap-3">
-                {related.map((r) => (
+                {[...related, { href: "/tools", label: "Outils SEO" }].map((r) => (
                   <Link
                     key={r.href}
                     href={r.href}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm text-zinc-200 hover:border-emerald-500/30 hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm text-zinc-200 transition focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[0.97] hover:border-emerald-500/30 hover:text-white"
                   >
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
                     {r.label}

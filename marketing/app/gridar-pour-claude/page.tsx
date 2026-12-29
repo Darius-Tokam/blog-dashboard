@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import { ConnectorPage } from "@/components/ConnectorPage";
 
 export const metadata: Metadata = {
-  title: "Gridar pour Claude - le SEO dans Claude et Claude Desktop",
-  description:
-    "Branche Gridar dans Claude (claude.ai) et Claude Desktop via le connecteur MCP : audit SEO, positions Google, mots-cles, visibilite IA. URL : mcp.gridar.app/mcp, connexion OAuth.",
+  title: "Suivre ses positions Google dans Claude avec Gridar",
+  description: "Retrouve la dernière position de tes mots-clés dans Claude ou Claude Desktop. Vérifie la date de chaque mesure avant de modifier une page.",
   alternates: { canonical: "/gridar-pour-claude" },
   openGraph: {
-    title: "Gridar pour Claude",
-    description:
-      "Les outils SEO de Gridar dans Claude et Claude Desktop, via le connecteur MCP distant.",
+    title: "Suivre ses positions Google dans Claude avec Gridar",
+    description: "Retrouve la dernière position de tes mots-clés dans Claude ou Claude Desktop. Vérifie la date de chaque mesure avant de modifier une page.",
     url: "https://www.gridar.app/gridar-pour-claude",
     type: "website",
   },
@@ -19,44 +17,48 @@ export default function GridarPourClaudePage() {
   return (
     <ConnectorPage
       eyebrow="Gridar pour Claude"
-      title="Le SEO de Gridar, dans Claude"
-      subtitle="Ajoute Gridar comme connecteur dans Claude (claude.ai) ou Claude Desktop. Claude audite ton site, lit tes positions Google et trouve tes mots-cles, avec de vraies donnees."
+      title="Ta position Google est-elle encore à jour ?"
+      subtitle="Tu as vu ton site en quatrième place. Avant de changer le titre de la page, demande à Claude quand Gridar a relevé cette position et si le résultat se répète."
+      setupTitle="Lire les positions enregistrées dans Claude"
       steps={[
         {
-          title: "Sur claude.ai : Reglages -> Connecteurs",
-          body: "Ajoute un connecteur personnalise avec l'URL du serveur MCP de Gridar.",
+          title: "Ajoute Gridar dans Claude ou Claude Desktop",
+          body: "Ouvre Connecteurs, puis le menu d’ajout. Choisis un connecteur personnalisé et colle l’adresse du serveur. Si ton espace de travail limite les ajouts, vérifie les accès avec son administrateur.",
           code: "https://mcp.gridar.app/mcp",
         },
         {
-          title: "Connecte-toi a Gridar (OAuth)",
-          body: "Claude ouvre la page de connexion Gridar, tu autorises, c'est branche.",
+          title: "Autorise le bon compte",
+          body: "Sélectionne Gridar et connecte-toi. Dans une nouvelle conversation, demande la liste de tes sites. Vérifie le domaine avant de continuer.",
         },
         {
-          title: "Sur Claude Desktop (option)",
-          body: "Ajoute ceci dans ta config, Claude Desktop se branche au serveur distant via le pont mcp-remote :",
-          code: `{
-  "mcpServers": {
-    "gridar": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://mcp.gridar.app/mcp"]
-    }
-  }
-}`,
+          title: "Compare les dates avant les rangs",
+          body: "Remplace le domaine par le tien. Choisis une expression déjà suivie dans Gridar.",
+          code: "Pour atelier.example, lis mes mots-clés suivis. Pour « armoires sur mesure Québec », donne la dernière position, la date du relevé et la langue. Signale les valeurs absentes. Ne lance aucune nouvelle recherche.",
         },
         {
-          title: "Demande a Claude",
-          body: '"Audite mondomaine.com et priorise les corrections", "Compare mon site a mon concurrent principal".',
+          title: "Vérifie le marché",
+          body: "La langue française ne suffit pas à situer une recherche au Canada. Vérifie le marché du suivi. Pour les clics au Canada, filtre le rapport de performances de Search Console par pays.",
         },
       ]}
+      sources={[
+        { href: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp", label: "Aide de Claude pour les connecteurs distants" },
+      ]}
+      note="Si le mot-clé manque dans la liste, vérifie d’abord qu’il fait partie du suivi du bon site."
       mockup={{
         client: "Claude",
-        prompt: "Audite demo-entreprise.ca et donne-moi les 3 priorités.",
-        tool: "site_seo_score",
+        prompt: "Mon atelier est-il toujours quatrième pour « armoires sur mesure Québec » ? Utilise seulement les relevés enregistrés.",
+        tool: "gridar_list_keywords",
+        answer: "La dernière observation donne la quatrième place. Elle ne suffit pas à connaître le rang d’aujourd’hui.",
+        details: [
+          { title: "Date du relevé", detail: "Le 3 novembre, en français. Aucun relevé plus récent dans la liste." },
+          { title: "Page cible", detail: "Le suivi ne précise pas d’adresse. Je ne peux pas attribuer ce rang à ta page d’accueil." },
+          { title: "Avant de modifier le site", detail: "Vérifie la page qui reçoit les impressions pour cette recherche au Canada." },
+        ],
       }}
       related={[
-        { href: "/mcp", label: "Vue d'ensemble MCP" },
-        { href: "/gridar-pour-chatgpt", label: "ChatGPT" },
-        { href: "/gridar-pour-agent", label: "Agents & devs" },
+        { href: "/suivi-position-google-canada", label: "Suivi au Canada" },
+        { href: "/gridar-pour-agent", label: "Claude Code et Cursor" },
+        { href: "/mcp", label: "Choisir un connecteur" },
       ]}
     />
   );
