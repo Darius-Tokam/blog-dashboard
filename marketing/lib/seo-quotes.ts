@@ -32,6 +32,22 @@ export function quoteCost([setup, retainer, extras, minimum]: Quote, months: num
   };
 }
 
+export function quoteRequest(fr: boolean, area: string, questions: readonly string[]) {
+  const region = area.trim().replace(/\s+/g, " ");
+  const market = region ? (fr ? "Marché visé · " : "Target market · ") + region + "\n" : "";
+  return [
+    fr ? "Bonjour," : "Hello,",
+    market + (fr
+      ? "Pourriez-vous me préparer un devis SEO en dollars canadiens avant taxes ? Merci de séparer les frais de départ, le forfait mensuel et les suppléments. Quelle est la durée minimale du mandat ?"
+      : "Could you send me an SEO proposal in CAD before tax? Please list setup fees, monthly fees and extras separately. What is the minimum term?"),
+    fr
+      ? "Que livrerez-vous le premier mois ? Pouvez-vous donner un exemple de projet similaire et expliquer comment vous avez mesuré les résultats ?"
+      : "What will you deliver in the first month? Could you share an example of a similar project and explain how you measured the results?",
+    ...questions,
+    fr ? "Merci !" : "Thank you!",
+  ].join("\n\n");
+}
+
 export function cad(fr: boolean, cents: number) {
   const digits = cents % 100 ? 2 : 0;
   return new Intl.NumberFormat(fr ? "fr-CA" : "en-CA", {

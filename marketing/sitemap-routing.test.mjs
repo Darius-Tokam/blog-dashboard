@@ -63,6 +63,24 @@ test("Québec SMEs can choose a next step from the blog without JavaScript", () 
   assert.doesNotMatch(body, /trois mois pour|six à douze mois|et pas en anglais/i);
 });
 
+test("SEO Canada has a usable quote request before hydration in both languages", () => {
+  for (const [slug, request, directory, price] of [
+    ["services-seo-canada", "Préparer ma demande de devis", "Voir les prestataires", "dollars canadiens"],
+    ["seo-services-canada", "Prepare my quote request", "See provider examples", "CAD"],
+  ]) {
+    const html = readFileSync(".next/server/app/tools/" + slug + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    const section = html.match(/<section id="request"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+    assert.equal(html.split('href="#request"').length, 2);
+    assert.ok(html.includes(request));
+    assert.equal(html.split('id="request"').length, 2);
+    assert.equal(section.match(/type="checkbox"/g)?.length, 3);
+    assert.ok(section.includes('id="request-text"') && section.includes(price));
+    assert.ok(section.includes('href="#scope"') && section.includes(directory));
+    assert.ok(section.includes('<noscript>'));
+    assert.doesNotMatch(section, /<form\b|mailto:/);
+  }
+});
+
 test("SEO services pages are bilingual, distinct from beginner guides and useful without JavaScript", () => {
   const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const routes = { "fr-CA": "tools/services-seo-canada", "en-CA": "tools/seo-services-canada" };
