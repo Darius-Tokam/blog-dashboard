@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowRight, Globe2, LockKeyhole } from "lucide-react";
 import { GridarMark } from "@/components/GridarMark";
+import { method } from "@/lib/position-guides";
 import { ToolImageHero } from "./ToolImageHero";
 import { RankComparison } from "./RankComparison";
 
@@ -97,6 +98,15 @@ export function RankTracker({ fr }: { fr: boolean }) {
             {t("Open that query in Search Console and select Pages. Check which page earned the clicks. Then check how many bookings came through that page before deciding whether to repeat the change.",
               "Ouvre la requête dans Search Console, puis sélectionne Pages. Vérifie quelle page a reçu les clics et combien de réservations elle a générées avant de répéter le changement ailleurs.")}
           </p>
+          {fr && <>
+            <h3 className="mt-6 text-lg font-semibold text-white">Plus d’impressions, moins de clics</h3>
+            <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">
+              Pour « réparation de vélo », les impressions passent de 310 à 328 et les clics de 18 à 11.
+              Le taux de clics tombe de 5,8 % à 3,4 %. La position moyenne recule aussi, de 2,3 à 4,1.
+              Avant de changer le titre, vérifie si Google affiche encore la page de l’atelier pour cette recherche.
+            </p>
+            <a className={link + " mt-2"} href={"/blog/" + method}>Retrouver la page dans Search Console</a>
+          </>}
         </div>
         <h2 className="mt-12 mb-4 text-2xl font-semibold">{t("Reading the report", "Comment lire le rapport")}</h2>
         <p className="max-w-3xl leading-relaxed text-zinc-300">
