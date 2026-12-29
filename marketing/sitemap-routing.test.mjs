@@ -9,7 +9,7 @@ import { test } from "node:test";
 const require = createRequire(import.meta.url);
 const xml = readFileSync(".next/server/app/sitemap.xml.body", "utf8");
 const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo", "/tools/services-seo-canada", "/tools/seo-services-canada", "/tools/seo-competitor-analysis"];
+const checked = ["/seo-checker", "/canadian-seo", "/seo-bilingue-canada", "/en/tools", "/tools/local-seo", "/tools/services-seo-canada", "/tools/seo-services-canada", "/tools/seo-competitor-analysis", "/tools/seo-roi-canada"];
 
 test("French comparison explains the losing query and points to the Search Console guide before hydration", () => {
   const guide = "/blog/suivi-de-position-google-au-canada-la-methode-fiable-pour-savoir-ou-tu-rankes-vraiment";
@@ -176,15 +176,34 @@ test("the audit lesson enhances only the original guide and preserves a non-scri
   assert.doesNotMatch(html("/blog/faire-un-audit-seo-gratuit-de-ton-site-au-quebec-par-ou-commencer"), /id="tester-accueil"/);
 });
 
+test("Canadian SEO ROI has a worked example without scripts and separate English entry points", () => {
+  const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const path = "/tools/seo-roi-canada";
+  const roi = page(path);
+  assert.equal(roi.match(/<h1\b/g)?.length, 1);
+  assert.match(roi, /<main lang="en-CA"/);
+  assert.ok(roi.includes('rel="canonical" href="https://www.gridar.app' + path + '"'));
+  assert.ok(roi.includes('href="/tools/seo-services-canada"'));
+  assert.ok(roi.includes('href="/en/seo"') && roi.includes('href="/en/tools"'));
+  assert.ok(roi.includes("hero-reveal") && roi.includes("tool-hero-word"));
+  assert.match(roi, /<noscript>[^<]*<p[^>]*>Use the example/);
+  const example = roi.match(/<section id="example"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  assert.ok(example.includes("26 extra sales") && example.includes("15.4%") && example.includes("$1,200 ahead"));
+  for (const source of ["/en/tools", "/en/seo"]) assert.ok(page(source).includes('href="' + path + '"'));
+  assert.doesNotMatch(page("/en/seo"), /Compare six free/);
+  assert.doesNotMatch(page("/seo"), /seo-roi-canada/);
+  assert.ok(page("/tools/seo-roi-calculator").includes('rel="canonical" href="https://www.gridar.app/tools/seo-roi-calculator"'));
+});
+
 test("the English tools and their entry points are available in the initial HTML", () => {
   const page = path => readFileSync(".next/server/app/" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const hub = page("en/tools");
   assert.match(hub, /<link rel="canonical" href="https:\/\/www\.gridar\.app\/en\/tools"/);
   assert.match(hub, /<main lang="en-CA"/);
   assert.equal(hub.match(/<h1\b/g)?.length, 1);
-  assert.equal(hub.match(/<article\b/g)?.length, 9);
-  assert.equal(hub.match(/type="radio"/g)?.length, 9);
-  assert.match(hub, /<title>9 Free SEO Tools for Canada \| Gridar<\/title>/);
+  assert.equal(hub.match(/<article\b/g)?.length, 10);
+  assert.equal(hub.match(/type="radio"/g)?.length, 10);
+  assert.match(hub, /<title>10 Free SEO Tools for Canada \| Gridar<\/title>/);
   const competitor = "tools/seo-competitor-analysis";
   const analysis = page(competitor);
   assert.equal(analysis.match(/<h1\b/g)?.length, 1);
@@ -195,7 +214,7 @@ test("the English tools and their entry points are available in the initial HTML
   for (const html of [hub,page("tools/google-rank-checker-canada")]) {
     assert.ok(html.includes('href="/'+competitor+'"'));
   }
-  for (const id of ["rank", "index", "clicks", "homepage", "demand", "speed", "local", "quotes", "competitors"]) {
+  for (const id of ["rank", "index", "clicks", "homepage", "demand", "speed", "local", "quotes", "roi", "competitors"]) {
     assert.ok(hub.includes('aria-describedby="' + id + '-answer"'), id);
     assert.ok(hub.includes('href="#' + id + '"') && hub.includes('id="' + id + '"'), id);
   }

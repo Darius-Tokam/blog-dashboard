@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import { ArrowDown, ArrowUpRight, ChartNoAxesCombined, FileSearch, Gauge, GitCompare, Globe2, MapPin, Phone, ReceiptText, Search, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Calculator, ChartNoAxesCombined, FileSearch, Gauge, GitCompare, Globe2, MapPin, Phone, ReceiptText, Search, TrendingUp } from "lucide-react";
 import { GridarMark } from "@/components/GridarMark";
 import data from "@/lib/canada.json";
 import { quoteRoutes } from "@/lib/seo-quotes";
@@ -76,6 +76,14 @@ const tools = [
     input: "One or two SEO quotes in Canadian dollars before tax, plus the minimum number of months.",
     steps: "Choose how long you need help. Enter each quote’s fees and minimum term. Compare the cost over that period, then check what you would still owe if you stopped.",
     limit: "The calculation assumes fixed fees. Check cancellation clauses and which services each quote covers.",
+  },
+  {
+    id: "roi", goal: "Calculate SEO ROI", icon: Calculator, name: "SEO ROI Calculator", provider: "Gridar",
+    href: "/tools/seo-roi-canada", action: "Calculate my return",
+    answer: "See how many additional sales would cover your SEO costs after you pay to fulfil each order.",
+    input: "SEO spend, average sale, variable cost per sale and additional sales for one period.",
+    steps: "Use the same period for costs and sales. Count only orders you attribute to the change. Check what happens with one fewer order.",
+    limit: "The estimate depends on which sales you attribute to SEO. A click or enquiry may never lead to a sale.",
   },
   {
     id: "competitors", goal: "Find competitors", icon: GitCompare, name: "SEO Competitor Analysis", provider: "Gridar",
