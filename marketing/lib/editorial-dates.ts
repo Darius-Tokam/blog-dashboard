@@ -2,6 +2,7 @@
 // Keep dates per URL so editing one guide does not refresh the entire sitemap.
 const revisions = new Map<string, string>([
   ["/", "2026-12-29"],
+  ["/audit", "2026-12-29"],
   ["/tools/services-seo-canada", "2026-12-29"],
   ["/tools/seo-services-canada", "2026-12-29"],
   ["/en/tools", "2026-12-29"],

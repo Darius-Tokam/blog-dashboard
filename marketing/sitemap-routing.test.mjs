@@ -136,6 +136,30 @@ test("the Canadian report has one public URL and a usable static example", () =>
   assert.match(readFileSync(".next/server/app/blog.html","utf8"),/href="\/rapport-seo-automatique"/);
 });
 
+test("the blog and audit examples lead to the matching English and French exercises in server HTML", () => {
+  const html = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const blog = html("/blog");
+  const pricing = blog.match(/<details id="devis-atelier"[^>]*>([\s\S]*?)<\/details>/)?.[1] ?? "";
+  const audit = html("/audit").match(/<section id="exemple-rapport"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  assert.equal(blog.match(/<details\b/g)?.length, 4);
+  assert.equal(blog.match(/<details\b[^>]*\bopen\b/g)?.length, 1);
+  assert.match(pricing, /5\s?400\s?\$/);
+  assert.match(pricing, /12\s?600\s?\$/);
+  assert.match(audit, /titre HTML/);
+  assert.match(audit, /href="#domaine-audite"/);
+  for (const [lang, workshop, comparison] of [
+    ["fr-CA", "/seo", "/tools/services-seo-canada"],
+    ["en-CA", "/en/seo", "/tools/seo-services-canada"],
+  ]) {
+    for (const [block, path, id] of [[pricing, comparison, "quote-example"], [audit, workshop, "atelier"]]) {
+      const tags = [...block.matchAll(/<a\b[^>]*>/g)].map(m => m[0]).filter(tag => tag.includes('href="' + path + '#' + id + '"'));
+      assert.equal(tags.length, 1, path);
+      assert.ok(tags[0].toLowerCase().includes('hreflang="' + lang.toLowerCase() + '"'));
+      assert.ok(html(path).includes('id="' + id + '"'));
+    }
+  }
+});
+
 test("Canadian resources link directly to both quote tools and title workshops before hydration", () => {
   const html = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const nav = html("/index").match(/<nav aria-label="Guides et outils SEO au Canada"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
