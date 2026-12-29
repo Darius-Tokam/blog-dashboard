@@ -167,6 +167,25 @@ test('the publisher stays separate from individual and team bylines', async () =
   }
 });
 
+test('a request for Canadian SEO quotes covers comparable costs before adding optional scopes', async () => {
+  const { quoteRequest } = await import('./lib/seo-quotes.ts');
+  for (const fr of [true, false]) {
+    const baseline = quoteRequest(fr, '', []);
+    assert.ok(baseline.includes(fr ? 'exemple de projet similaire' : 'example of a similar project'));
+    for (const word of fr ? ['dollars canadiens','départ','mensuel','suppléments','durée minimale'] :
+      ['CAD','setup','monthly','extras','minimum term']) assert.ok(baseline.includes(word), word);
+    const questions = fr ? ['Combien de fiches ?', 'Quelles langues ?'] : ['How many locations?', 'Which languages?'];
+    const draft = quoteRequest(fr, '  Québec\n  et Lévis  ', questions);
+    assert.ok(draft.includes('Québec et Lévis'));
+    assert.ok(!baseline.includes('Québec et Lévis'));
+    for (const q of questions) {
+      assert.ok(!baseline.includes(q));
+      assert.equal(draft.split(q).length, 2);
+    }
+    assert.equal(quoteRequest(fr, '   ', []), baseline);
+  }
+});
+
 test('Canadian SEO quotes separate the comparison period from the stated minimum', async () => {
   const { quoteCost, sampleQuotes } = await import('./lib/seo-quotes.ts');
   const [a, b] = sampleQuotes.map(q => quoteCost(q, 6));

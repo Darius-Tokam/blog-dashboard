@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowDown, ArrowUpRight, Globe2, MapPin, ShoppingBag } from "lucide-react";
 import { GridarMark } from "@/components/GridarMark";
 import { SeoQuotes } from "@/components/tools/SeoQuotes";
+import { QuoteRequest } from "@/components/tools/QuoteRequest";
 import { cad, quoteCost, quoteRoutes, sampleQuotes } from "@/lib/seo-quotes";
 
 const base = "https://www.gridar.app";
@@ -14,8 +15,8 @@ const [a,b] = sampleQuotes.map(quote => quoteCost(quote,6));
 export function servicesMetadata(fr: boolean): Metadata {
   const title = fr ? "Services SEO au Canada | Comparer deux devis en dollars CA" : "SEO Services in Canada | Compare Agency Quotes in CAD";
   const description = fr
-    ? "Compare les coûts de deux offres SEO au Canada. Calcule les frais de départ, les mensualités et ce qui reste à payer. Vérifie le travail prévu dans chaque langue."
-    : "Compare two Canadian SEO proposals in CAD. Calculate setup fees, monthly costs and the minimum commitment. Check what each agency includes for local or bilingual work.";
+    ? "Prépare une demande de devis SEO au Canada pour un commerce local, un site bilingue ou une boutique en ligne. Compare les frais et la durée de deux offres."
+    : "Request SEO quotes in Canada for local, bilingual or ecommerce work. Compare setup fees, monthly costs and the minimum commitment of two proposals in CAD.";
   const languages = { "fr-CA": base + quoteRoutes["fr-CA"], "en-CA": base + quoteRoutes["en-CA"] };
   const url = languages[fr ? "fr-CA" : "en-CA"];
   return {
@@ -72,6 +73,7 @@ export function SeoServices({ fr }: { fr: boolean }) {
             "The lower monthly fee may tie you to a longer contract. Compare quotes from agencies or consultants and see how much you would still owe.",
             "Le forfait le moins cher par mois peut t’engager plus longtemps. Compare deux soumissions et vois combien il te resterait à payer.")}</p>
           <div className="tool-hero-action mt-3 flex flex-wrap gap-x-5">
+            <a className={link} href="#request">{t("Prepare my quote request", "Préparer ma demande de devis")} <ArrowDown size={16} aria-hidden /></a>
             <a className={link} href="#quote-example">{t("See the numbers", "Voir le calcul")} <ArrowDown size={16} aria-hidden /></a>
             <a className={link} href="#scope">{t("Questions for agencies", "Questions à poser")} <ArrowDown size={16} aria-hidden /></a>
           </div>
@@ -115,10 +117,11 @@ export function SeoServices({ fr }: { fr: boolean }) {
           </div>
         </div>
       </section>
+      <QuoteRequest fr={fr} options={examples.map(({ title, question }) => ({ title, question }))} />
       <section id="scope" className="scroll-mt-6 py-12">
         <h2 style={serif} className={heading + " hero-reveal"}>{t("What does the agency actually deliver?", "Que va livrer l’agence ?")}</h2>
-        <p className={paragraph}>{t("These Canadian service pages illustrate three different needs. We checked the descriptions on December 28, 2026. The questions are ours. The figures above are fictional and unrelated to these providers.",
-          "Ces pages de services au Canada illustrent trois besoins. Nous avons vérifié les descriptions le 28 décembre 2026. Gridar propose les questions. Les montants fictifs ci-dessus ne proviennent pas de ces entreprises.")}</p>
+        <p className={paragraph}>{t("These Canadian service pages illustrate three needs. We checked them on December 29, 2026. The questions are ours. The fictional prices above do not come from these providers.",
+          "Ces pages de services au Canada illustrent trois besoins. Nous les avons vérifiées le 29 décembre 2026. Gridar propose les questions. Les montants fictifs ci-dessus ne proviennent pas de ces entreprises.")}</p>
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
           {examples.map(({ icon: Icon, title, question, description, provider, href }) =>
             <article key={href} className="hero-reveal flex flex-col rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6">
