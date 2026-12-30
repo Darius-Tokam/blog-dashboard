@@ -301,6 +301,15 @@ test("Canadian resources link directly to both quote tools and title workshops b
   }
 });
 
+test("the audit offers a separate HTML check and explains its cache before any request", () => {
+  const page = readFileSync(".next/server/app/audit.html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  assert.match(page, /<button[^>]*form="verifier-accueil"[^>]*>Vérifier mes corrections/);
+  assert.match(page, /<form id="verifier-accueil"/);
+  assert.match(page, /attends cinq minutes/);
+  assert.doesNotMatch(page, /Publie la page et relance l’audit/);
+  assert.equal(page.match(/id="domaine-audite"/g)?.length, 1);
+});
+
 test("the audit lesson enhances only the original guide and preserves a non-script path", () => {
   const route = "/blog/audit-seo-gratuit-quebec-ce-que-ca-revele";
   const html = path => readFileSync(".next/server/app" + path + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
