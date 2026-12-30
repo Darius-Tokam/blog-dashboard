@@ -6,15 +6,17 @@ export function useHomepageCheck(locale: "fr-CA" | "en-CA") {
   const [value,setValue] = useState("");
   const [error,setError] = useState("");
   const [report,setReport] = useState<HomepageReport | null>(null);
+  const [previous,setPrevious] = useState<HomepageReport | null>(null);
   const [loading,setLoading] = useState(false);
   const active = useRef<AbortController | null>(null);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => () => active.current?.abort(), []);
 
-  async function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>, target = value) {
     e.preventDefault();
     if (active.current) return;
-    const domain = checkedHost(value);
+    const domain = checkedHost(target);
+    if (report && (!previous || report.date > previous.date)) setPrevious(report);
     setReport(null);
     if (!domain) {
       setError(t("Enter a domain like example.ca. Remove page paths, spaces and query strings.",
@@ -58,8 +60,9 @@ export function useHomepageCheck(locale: "fr-CA" | "en-CA") {
   function edit(text: string) {
     setValue(text);
     setError("");
+    setPrevious(null);
     setReport(null);
   }
 
-  return { value, edit, field, error, loading, report, submit };
+  return { value, edit, field, error, loading, report, previous, submit };
 }

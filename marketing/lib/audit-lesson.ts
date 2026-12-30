@@ -13,7 +13,7 @@ export const frenchChecks: Record<Signal, Repair & { label: string }> = {
   title_longueur: {
     label: "Titre de 30 à 65 caractères",
     finding: "Longueur du titre à vérifier",
-    advice: "Relis le titre affiché ci-dessous. Précise le service s’il manque ou retire les répétitions. Garde les mots utiles même si le titre dépasse le repère de Gridar.",
+    advice: "Relis le titre de la page. Précise le service s’il manque ou retire les répétitions. Garde les mots utiles même si le titre dépasse le repère de Gridar.",
     sample: "Réparation de vélos à Québec | Atelier des Rives",
   },
   h1_present: {
@@ -58,11 +58,38 @@ const order: Signal[] = [
   "hierarchie", "title_longueur", "meta_description_longueur", "donnees_structurees",
 ];
 
-export function firstRepair(report: HomepageReport): Repair {
-  const failed = new Set(report.checks.filter(c => !c.passed).map(c => c.key));
+export function repairFor(failures: string[]) {
+  const failed = new Set(failures);
   const key = order.find(k => failed.has(k));
-  return key ? frenchChecks[key] : {
+  return key ? frenchChecks[key] : undefined;
+}
+
+export function firstRepair(report: HomepageReport): Repair {
+  return repairFor(report.checks.filter(c => !c.passed).map(c => c.key)) ?? {
     finding: "Vérifie maintenant quelle page Google affiche",
     advice: "Dans Search Console, filtre les performances sur le Canada et choisis une requête précise. Ouvre l’onglet Pages et compare l’adresse affichée à celle où ton client peut agir.",
   };
+}
+
+type Reading = Pick<HomepageReport, "date" | "domain"> & {
+  checks: { key: string; passed: boolean }[];
+};
+
+// PublicAuditView returns UTC without an offset. The quick check includes its offset.
+export function auditReading(domain: string, at: string | null, rows: {cle: string; reussi: boolean}[]): Reading | null {
+  if (!at) return null;
+  const date = new Date(/(?:Z|[+-]\d\d:\d\d)$/i.test(at) ? at : at + "Z");
+  if (!Number.isFinite(date.getTime())) return null;
+  return { domain, date, checks: rows.map(r => ({ key: r.cle, passed: r.reussi })) };
+}
+
+export function compareReadings(before: Reading | null, now: HomepageReport) {
+  if (!before || before.domain !== now.domain) return null;
+  if (now.date <= before.date) return { fresh: false, changes: [] };
+  const changes = now.checks.flatMap(c => {
+    const prior = before.checks.find(p => p.key === c.key);
+    if (!prior || prior.passed === c.passed) return [];
+    return [{ key: c.key, label: frenchChecks[c.key].label, passed: c.passed }];
+  });
+  return { fresh: true, changes };
 }

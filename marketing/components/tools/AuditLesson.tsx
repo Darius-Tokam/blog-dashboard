@@ -8,7 +8,9 @@ import { useHomepageCheck } from "./useHomepageCheck";
 
 const link = "inline-flex min-h-11 items-center gap-2 rounded-lg py-2 text-sm font-medium text-emerald-300 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-200 active:scale-[.97] motion-safe:transition";
 
-function LessonResult({ report }: { report: HomepageReport }) {
+export function LessonResult({ report, onAudit = false, children }: {
+  report: HomepageReport; onAudit?: boolean; children?: React.ReactNode;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -23,8 +25,9 @@ function LessonResult({ report }: { report: HomepageReport }) {
         {report.domain} · {passed} contrôles réussis sur 8
       </h3>
       <p className="mt-1 text-sm text-zinc-400">
-        HTML de l’accueil · {report.date.toLocaleString("fr-CA", { timeZone: "America/Toronto", dateStyle: "long", timeStyle: "short" })} (heure du Québec)
+        HTML de l’accueil · {report.date.toLocaleString("fr-CA", { timeZone: "America/Toronto", dateStyle: "long", timeStyle: "medium" })} (heure du Québec)
       </p>
+      {children}
       <div className="mt-4 rounded-xl border border-emerald-300/20 bg-emerald-300/5 p-4">
         <p className="font-semibold text-emerald-200">{repair.finding}</p>
         <p className="mt-1 text-base leading-7 text-zinc-200">{repair.advice}</p>
@@ -56,8 +59,8 @@ function LessonResult({ report }: { report: HomepageReport }) {
         </ul>
         <p className="mt-2 text-sm leading-6 text-zinc-400">Les longueurs et le nombre de titres sont des repères de rédaction. La détection d’un bloc JSON-LD ne valide pas son contenu.</p>
       </details>
-      <p className="mt-2 text-sm leading-6 text-zinc-300">Après une correction, attends cinq minutes avant de relancer le contrôle. Pour vérifier la page que Google retient, suis le guide ci-dessous.</p>
-      <a href="#domaine-accueil" className={link}>Modifier le domaine</a>
+      <p className="mt-2 text-sm leading-6 text-zinc-300">Après une correction, attends cinq minutes avant de relancer le contrôle. {onAudit ? "Le score global et les positions restent ceux du dernier audit détaillé." : "Pour vérifier la page que Google retient, suis le guide ci-dessous."}</p>
+      <a href={onAudit ? "#domaine-audite" : "#domaine-accueil"} className={link}>Modifier le domaine</a>
     </div>
   );
 }

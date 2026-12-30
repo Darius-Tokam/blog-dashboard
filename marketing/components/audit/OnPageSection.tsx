@@ -2,6 +2,7 @@
 
 import { Check, X, FileCode2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { repairFor } from "@/lib/audit-lesson";
 
 export type OnPageResultat = {
   score: number;
@@ -25,6 +26,7 @@ export function OnPageSection({ onpage }: { onpage?: OnPageResultat }) {
   if (!onpage || !onpage.controles?.length) return null;
 
   const rates = onpage.controles.filter((c) => !c.reussi);
+  const repair = repairFor(rates.map(c => c.cle));
   const teinte =
     onpage.score >= 85
       ? "text-emerald-400"
@@ -48,8 +50,8 @@ export function OnPageSection({ onpage }: { onpage?: OnPageResultat }) {
       <CardContent>
         <p className="mb-3 text-sm text-muted-foreground">
           {rates.length === 0
-            ? "Tout est en place sur la page d'accueil."
-            : `${rates.length} ${rates.length > 1 ? "points" : "point"} à corriger, sans attendre Google.`}
+            ? "Les huit contrôles de l’accueil ont réussi."
+            : `${rates.length} ${rates.length > 1 ? "points" : "point"} à vérifier dans le HTML de l’accueil.`}
         </p>
         <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
           {onpage.controles.map((c) => (
@@ -66,12 +68,12 @@ export function OnPageSection({ onpage }: { onpage?: OnPageResultat }) {
             </li>
           ))}
         </ul>
-        {rates.some((c) => c.cle === "h1_present") && (
-          <p className="mt-4 rounded-lg border border-border p-4 text-sm leading-relaxed">
-            <strong>Ton premier changement</strong>
-            {" "}Donne au titre principal de la page le format H1 dans ton éditeur.
-            Indique ce que tu proposes et à qui. Après publication, relance le contrôle pour vérifier qu’un seul H1 apparaît.
-          </p>
+        {repair && (
+          <div className="mt-4 rounded-lg border border-border p-4 text-sm leading-relaxed">
+            <strong className="text-emerald-300">{repair.finding}</strong>
+            <p className="mt-1">{repair.advice}</p>
+            {repair.sample && <p className="mt-2 text-muted-foreground">Exemple fictif · {repair.sample}</p>}
+          </div>
         )}
       </CardContent>
     </Card>

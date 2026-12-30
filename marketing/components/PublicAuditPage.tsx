@@ -29,6 +29,9 @@ import {
 } from "@/components/audit/FullReportSections";
 import { GbpVerdictSection } from "@/components/audit/GbpVerdictSection";
 import { OnPageSection } from "@/components/audit/OnPageSection";
+import { LessonResult } from "@/components/tools/AuditLesson";
+import { useHomepageCheck } from "@/components/tools/useHomepageCheck";
+import { auditReading, compareReadings } from "@/lib/audit-lesson";
 import type { GbpVerdict } from "@/lib/report-api";
 
 // Empty base = same-origin via Next.js rewrites (see next.config.ts).
@@ -125,7 +128,8 @@ function AuditQuery({ onLoad }: { onLoad: (domain: string, autorun: boolean) => 
 }
 
 export function PublicAuditPage() {
-  const [domain, setDomain] = useState("");
+  const check = useHomepageCheck("fr-CA");
+  const { value: domain, edit: setDomain } = check;
   const [auditing, setAuditing] = useState(false);
   const [result, setResult] = useState<AuditResult | null>(null);
   const [email, setEmail] = useState("");
@@ -151,6 +155,7 @@ export function PublicAuditPage() {
   const runAuditFor = async (target: string) => {
     const clean = target.trim();
     if (!clean) return;
+    setDomain(target);
     setAuditing(true);
     setResult(null);
     setLeadCaptured(false);
@@ -175,6 +180,7 @@ export function PublicAuditPage() {
 
   const runAudit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (check.loading || auditing) return;
     await runAuditFor(domain);
   };
 
@@ -226,6 +232,52 @@ export function PublicAuditPage() {
     }
   };
 
+  const original = result?.onpage && auditReading(result.domain, result.audited_at, result.onpage.controles);
+  const baseline = original && (!check.previous || original.date > check.previous.date) ? original : check.previous;
+  const diff = check.report && compareReadings(baseline, check.report);
+  const recheckButton = (
+    <Button type="submit" form="verifier-accueil" variant="outline"
+      className="min-h-11 w-full whitespace-normal focus-visible:ring-2 active:scale-[.97] motion-safe:transition-transform sm:w-auto"
+      disabled={auditing || check.loading || !(result?.domain || domain.trim())}>
+      {check.loading && <Loader2 aria-hidden className="size-4 motion-safe:animate-spin" />}
+      {check.loading ? "Lecture de l’accueil…" : "Vérifier mes corrections"}
+    </Button>
+  );
+  const verification = (
+    <form id="verifier-accueil" onSubmit={e => check.submit(e, result?.domain)}
+      className={result || check.report || check.error ? "mb-6 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6" : ""}>
+      {result && (
+        <div className="print:hidden">
+          <h2 className="font-semibold wrap-anywhere">Tu as modifié {result.domain} ?</h2>
+          <p className="my-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Le rapport détaillé peut rester identique pendant une heure. Après publication, attends cinq minutes
+            et vérifie les huit contrôles de l’accueil sans relancer l’audit complet.
+          </p>
+          {recheckButton}
+        </div>
+      )}
+      {check.error && <p role="alert" className="mt-2 text-sm text-amber-200">{check.error}</p>}
+      {check.report && diff && !diff.fresh && (
+        <p role="status" className="mt-3 text-sm leading-6 text-amber-200">
+          Aucune lecture plus récente pour {check.report.domain}. La copie de l’accueil peut durer cinq minutes.
+          Réessaie après {new Date(check.report.date.getTime() + 300000).toLocaleString("fr-CA", {timeZone: "America/Toronto", dateStyle: "short", timeStyle: "medium"})} (heure du Québec).
+        </p>
+      )}
+      {check.report && (!diff || diff.fresh) && (
+        <LessonResult report={check.report} onAudit>
+          {diff && (diff.changes.length ? (
+            <ul className="mt-3 space-y-1 text-sm">
+              {diff.changes.map(c => (
+                <li key={c.key} className={c.passed ? "text-emerald-300" : "text-amber-200"}>
+                  {c.passed ? "Maintenant réussi" : "À revoir depuis la dernière lecture"} · {c.label}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-3 text-sm">Nouvelle lecture, mêmes résultats sur les huit contrôles.</p>)}
+        </LessonResult>
+      )}
+    </form>
+  );
   return (
     <div className="dark min-h-screen bg-background text-foreground">
       <Suspense fallback={null}>
@@ -241,8 +293,8 @@ export function PublicAuditPage() {
 
       <ToolImageHero
         imageSrc="/hero-audit.webp"
-        title="Audit SEO gratuit de ton site en 30 secondes"
-        subtitle="Entre ton domaine pour repérer les problèmes de ta page d’accueil. Consulte les premiers résultats sans inscription."
+        title="Audit SEO gratuit de ta page d’accueil"
+        subtitle="Entre ton domaine pour voir quoi corriger en premier. Après publication, vérifie tes changements sans inscription."
       >
         <Card className="print:hidden">
           <CardContent className="p-4">
@@ -250,16 +302,17 @@ export function PublicAuditPage() {
             <form onSubmit={runAudit} className="flex flex-col sm:flex-row gap-2">
               <Input
                 id="domaine-audite"
+                ref={check.field}
                 type="text"
                 aria-label="Domaine à auditer"
                 placeholder="tondomaine.com"
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
-                disabled={auditing}
+                disabled={auditing || check.loading}
                 required
                 className="min-h-11 scroll-mt-28 flex-1"
               />
-              <Button type="submit" className="min-h-11 active:scale-[.97] transition-transform motion-reduce:transition-none" disabled={auditing || !domain.trim()}>
+              <Button type="submit" className="min-h-11 active:scale-[.97] transition-transform motion-reduce:transition-none" disabled={auditing || check.loading || !domain.trim()}>
                 {auditing ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -273,6 +326,12 @@ export function PublicAuditPage() {
                 )}
               </Button>
             </form>
+            {!result && !auditing && (
+              <div className="mt-3 flex flex-col items-center justify-between gap-2 border-t border-border pt-3 sm:flex-row">
+                <p className="text-sm text-muted-foreground">Déjà publié une correction ?</p>
+                {recheckButton}
+              </div>
+            )}
             {auditing && (
               <p role="status" className="text-xs text-muted-foreground mt-3 text-center">
                 Analyse de ta page, de sa vitesse mobile et des positions disponibles…
@@ -291,6 +350,7 @@ export function PublicAuditPage() {
       </ToolImageHero>
 
       <main className="max-w-5xl mx-auto px-4 pb-12">
+        {!result && !auditing && verification}
         {!result && !auditing && (
           <section id="exemple-rapport" aria-labelledby="exemple-titre" className="scroll-mt-24 py-12 print:hidden">
             <p className="text-sm font-medium text-emerald-400">Exemple de rapport SEO · Cas fictif</p>
@@ -301,7 +361,7 @@ export function PublicAuditPage() {
               {[
                 ["01", "Le constat", "Le nom de l’atelier apparaît dans le logo. Gridar ne trouve aucun titre principal (H1) dans le HTML de la page."],
                 ["02", "La correction", "Donne un titre visible à la page. Par exemple, « Réparation de vélos à Québec ». Applique le style Titre 1 dans ton éditeur."],
-                ["03", "La vérification", "Publie la page et relance l’audit. Dans les signaux de la page d’accueil, vérifie que le H1 est présent et unique."],
+                ["03", "La vérification", "Publie la page, attends cinq minutes et choisis « Vérifier mes corrections ». Vérifie que Gridar détecte un seul H1 avec le bon texte."],
               ].map(([number, title, body]) => (
                 <li key={number} className="rounded-xl border border-border bg-card p-5">
                   <span aria-hidden="true" className="font-mono text-sm text-emerald-400">{number}</span>
@@ -401,6 +461,7 @@ export function PublicAuditPage() {
             </Card>
 
             <OnPageSection onpage={result.onpage} />
+            {verification}
 
             <GbpVerdictSection gbp={result.gbp} />
 

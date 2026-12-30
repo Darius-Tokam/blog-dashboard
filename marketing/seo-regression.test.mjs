@@ -111,7 +111,7 @@ test('writing quotes compare one published article including time in CAD cents',
 import { editions, reviewedLanding } from './lib/canada-landings.ts';
 import { compareReports, downloadText, inView, parseReport } from './lib/rank-comparison.ts';
 import { checkedHost, checkReport, actionPlan } from './lib/homepage-check.ts';
-import { firstRepair, frenchChecks } from './lib/audit-lesson.ts';
+import { firstRepair, frenchChecks, auditReading, compareReadings, repairFor } from './lib/audit-lesson.ts';
 import { markets, rankNote, rankSample } from './lib/canada-rank.ts';
 import { keywordResult, keepPair, keywordNote } from './lib/keyword-review.ts';
 
@@ -406,6 +406,26 @@ test('the Québec lesson prioritizes missing text over editorial lengths and nev
   assert.equal(firstRepair(fixture(['meta_description_longueur','meta_description_presente'])), frenchChecks.meta_description_presente);
   assert.match(firstRepair(fixture([])).advice, /Search Console/);
   for (const key of Object.keys(frenchChecks)) assert.equal(firstRepair(fixture([key])), frenchChecks[key]);
+});
+
+test('compare only later readings of the same site, by check key and UTC time', () => {
+  const rows = [{ cle: 'h1_present', reussi: false }, { cle: 'hierarchie', reussi: true }];
+  const domain = 'atelier.ca';
+  const first = auditReading(domain, '2026-12-29T15:00:00.876321', rows);
+  const now = { domain, date: new Date('2026-12-29T10:00:00.876-05:00'),
+    checks: [{key:'hierarchie',passed:false},{key:'h1_present',passed:true}] };
+  assert.equal(first.date.getTime(), now.date.getTime());
+  assert.equal(auditReading(domain, 'inconnu', rows), null);
+  assert.equal(compareReadings(null, now), null);
+  assert.equal(compareReadings(first, {...now, domain:'ailleurs.ca'}), null);
+  assert.deepEqual(compareReadings(first, now), {fresh:false, changes:[]});
+  assert.equal(compareReadings(first, {...now, date: new Date(0)}).fresh, false);
+  now.date = new Date('2026-12-29T10:06:00-05:00');
+  assert.deepEqual(compareReadings(first, now).changes.map(c => [c.key,c.passed]),
+    [['hierarchie',false],['h1_present',true]]);
+  assert.deepEqual(compareReadings(first, {...now, checks:first.checks}), {fresh:true, changes:[]});
+  assert.equal(repairFor(['unknown']), undefined);
+  assert.equal(repairFor(['title_longueur','h1_unique','h1_present']), frenchChecks.h1_present);
 });
 
 test('homepage score is tied to the eight checks and keeps real zeros distinct from errors', () => {
