@@ -8,6 +8,17 @@ import { test } from "node:test";
 
 const require = createRequire(import.meta.url);
 
+test("both Canadian SEO workshops include the example but no stale download before hydration", () => {
+  for (const route of ["seo", "en/seo"]) {
+    const html = readFileSync(".next/server/app/" + route + ".html", "utf8");
+    const workshop = html.match(/<section\b[^>]*id="atelier"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(workshop, route);
+    assert.match(workshop, /<details\b[^>]*>[\s\S]*?<code>&lt;title&gt;[\s\S]+?&lt;meta name=&quot;description&quot;/);
+    assert.match(workshop, /<noscript>/);
+    assert.doesNotMatch(workshop, /<a\b[^>]*\bdownload=/);
+  }
+});
+
 test("technical audit keeps the URL checks separate from the homepage scanner without JavaScript", () => {
   const html = readFileSync(".next/server/app/audit-technique-site-web.html", "utf8");
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
