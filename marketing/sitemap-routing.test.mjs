@@ -158,6 +158,33 @@ test("Québec SMEs can choose a next step from the blog without JavaScript", () 
   assert.doesNotMatch(body, /trois mois pour|six à douze mois|et pas en anglais/i);
 });
 
+test("Canadian SEO prices pair each three-month subtotal with the source and remaining term", () => {
+  for (const [slug, fr] of [["services-seo-canada", true], ["seo-services-canada", false]]) {
+    const html = readFileSync(".next/server/app/tools/" + slug + ".html", "utf8")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    const prices = html.match(/<section id="rates"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(prices && html.includes('href="#rates"'), slug);
+    assert.match(prices, /datetime="2026-12-30"/i);
+    assert.match(prices, fr ? /trois mois/ : /three months/);
+    const cards = [...prices.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(m => m[1]);
+    assert.equal(cards.length, 3);
+    for (const [url, amounts] of [
+      ["https://www.bizgo.co/referencement-seo/", [497, 1491, 2982, 1491]],
+      ["https://localrank.agency/pricing/", [349, 1047]],
+      ["https://northseo.ca/services/gbp-management", [500, 1500]],
+    ]) {
+      const card = cards.find(text => text.includes('href="' + url + '"'));
+      assert.ok(card, url);
+      const numbers = [...card.matchAll(/<data value="(\d+)"/g)].map(m => Number(m[1]));
+      assert.deepEqual(numbers, amounts);
+      assert.ok(card.includes(fr ? "par mois" : "per month"));
+    }
+    const entry = xml.split("</url>").find(row => row.includes("<loc>https://www.gridar.app/tools/" + slug + "</loc>"));
+    const day = entry?.match(/<lastmod>(\d{4}-\d{2}-\d{2})/)?.[1];
+    assert.ok(day && day >= "2026-12-30", slug);
+  }
+});
+
 test("SEO Canada has a usable quote request before hydration in both languages", () => {
   for (const [slug, request, directory, price] of [
     ["services-seo-canada", "Préparer ma demande de devis", "Voir les prestataires", "dollars canadiens"],
