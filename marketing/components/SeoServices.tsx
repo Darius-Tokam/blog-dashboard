@@ -16,8 +16,8 @@ const limit = monthlyExtraLimit([a,b], 6);
 export function servicesMetadata(fr: boolean): Metadata {
   const title = fr ? "Services SEO au Canada | Comparer deux devis en dollars CA" : "SEO Services in Canada | Compare Agency Quotes in CAD";
   const description = fr
-    ? "Prépare une demande de devis SEO au Canada pour un commerce local, un site bilingue ou une boutique en ligne. Compare les frais et la durée de deux offres."
-    : "Request SEO quotes in Canada for local, bilingual or ecommerce work. Compare setup fees, monthly costs and the minimum commitment of two proposals in CAD.";
+    ? "Consulte trois tarifs SEO au Canada, vérifie ce que chaque forfait couvre et calcule le coût de deux devis en dollars canadiens sur toute la durée du mandat."
+    : "See three Canadian SEO plans and what each one covers. Compare agency quotes in CAD, including setup fees and the full cost of a minimum term.";
   const languages = { "fr-CA": base + quoteRoutes["fr-CA"], "en-CA": base + quoteRoutes["en-CA"] };
   const url = languages[fr ? "fr-CA" : "en-CA"];
   return {
@@ -25,6 +25,67 @@ export function servicesMetadata(fr: boolean): Metadata {
     openGraph: { type: "website", title, description, siteName: "Gridar", locale: fr ? "fr_CA" : "en_CA", url },
     twitter: { card: "summary_large_image", title, description },
   };
+}
+
+function PublishedRates({ fr }: { fr: boolean }) {
+  const t = (english: string, french: string) => fr ? french : english;
+  const plans = [
+    {
+      location: "Québec", name: "BizGO", url: "https://www.bizgo.co/referencement-seo/",
+      monthly: 497, months: 6, from: false,
+      scope: t("Fondations SEO updates one existing page a month and tracks five keywords. It excludes new content.",
+        "Avec Fondations SEO, l’équipe optimise une page existante par mois et suit cinq mots-clés. Le forfait exclut la rédaction de nouveaux contenus."),
+    },
+    {
+      location: "Toronto", name: "LocalRank Agency", url: "https://localrank.agency/pricing/",
+      monthly: 349, months: 1, from: false,
+      scope: t("The Maps plan covers your Google Business Profile and a monthly check of your position on the local map.",
+        "Le forfait Maps couvre la gestion de ta fiche Google et un relevé mensuel de ta position sur la carte locale."),
+    },
+    {
+      location: "Vancouver", name: "North SEO", url: "https://northseo.ca/services/gbp-management",
+      monthly: 500, months: 3, from: true,
+      scope: t("Ongoing profile management includes weekly posts and review replies. The one-time setup is a separate offer.",
+        "La gestion de la fiche Google comprend des publications chaque semaine et des réponses aux avis. La configuration ponctuelle est une offre distincte."),
+    },
+  ];
+  const price = (dollars: number) => <data value={dollars} className="whitespace-nowrap tabular-nums">{cad(fr, dollars * 100)}</data>;
+  return <section id="rates" className="scroll-mt-6 pb-12 pt-4">
+    <div className="hero-reveal">
+      <h2 style={serif} className={heading}>{t("What do three months of SEO cost in Canada?", "Quel budget prévoir pour trois mois de SEO au Canada ?")}</h2>
+      <p className={paragraph}>{t("A store that needs new product pages will get little use from a plan that only manages its Google listing. Check what the team will change before comparing prices.",
+        "Si ta boutique a besoin de nouvelles fiches produits, un forfait limité à ta fiche Google ne couvrira pas ce travail. Vérifie ce que l’équipe va modifier avant de comparer les prix.")}</p>
+    </div>
+    <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      {plans.map(plan => <article key={plan.url} className="hero-reveal flex flex-col rounded-2xl border border-white/10 bg-white/[.03] p-5 sm:p-6">
+        <h3 className="font-medium text-zinc-100">{plan.name} · {plan.location}</h3>
+        <p className="mt-4 text-sm font-medium text-emerald-300">
+          {plan.from && t("From ", "Dès ")}{price(plan.monthly)} {t("per month", "par mois")}
+        </p>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <span style={serif} className="text-3xl text-white">{plan.from && t("From ", "Dès ")}{price(plan.monthly * 3)}</span>
+          <span className="text-sm text-zinc-300">{t("over three months", "sur trois mois")}</span>
+        </p>
+        <p className="mt-4 leading-7 text-zinc-300">{plan.scope}</p>
+        <p className="my-4 border-l-2 border-emerald-300/50 pl-3 leading-6 text-zinc-100">
+          {plan.months === 6 ? <>
+            {t("Six-month commitment. Budget ", "Engagement de six mois. Prévois ")}{price(plan.monthly * plan.months)}
+            {t(" in total, including ", " au total, dont ")}{price(plan.monthly * (plan.months - 3))}
+            {t(" for the last three months.", " pour les trois derniers mois.")}
+          </> : plan.months === 3
+            ? t("Three months to start, then month to month.", "Trois mois au départ, puis un mois à la fois.")
+            : t("Month to month, with no setup fee.", "Au mois, sans frais de démarrage.")}
+        </p>
+        <a className={link + " mt-auto self-start"} href={plan.url}>{t("Rates from ", "Tarifs de ")}{plan.name}<ArrowUpRight size={16} aria-hidden /></a>
+      </article>)}
+    </div>
+    <p className="mt-5 max-w-3xl text-sm leading-6 text-zinc-400">
+      {t("Gridar checked these three offers on ", "Gridar a vérifié ces trois offres le ")}
+      <time dateTime="2026-12-30">{t("December 30, 2026", "30 décembre 2026")}</time>.
+      {" "}{t("We multiplied the advertised monthly fee in CAD by the number of months, excluding taxes, setup and optional work. These examples cover different services. Check the terms with each provider.",
+        "Nous avons multiplié le tarif mensuel en dollars canadiens par le nombre de mois, hors taxes, frais de démarrage et options. Les prestations diffèrent. Confirme les conditions auprès de chaque entreprise.")}
+    </p>
+  </section>;
 }
 
 export function SeoServices({ fr }: { fr: boolean }) {
@@ -74,6 +135,7 @@ export function SeoServices({ fr }: { fr: boolean }) {
             "The lower monthly fee may tie you to a longer contract. Compare quotes from agencies or consultants and see how much you would still owe.",
             "Le forfait le moins cher par mois peut t’engager plus longtemps. Compare deux soumissions et vois combien il te resterait à payer.")}</p>
           <div className="tool-hero-action mt-3 flex flex-wrap gap-x-5">
+            <a className={link} href="#rates">{t("See three published rates", "Voir trois tarifs publiés")} <ArrowDown size={16} aria-hidden /></a>
             <a className={link} href="#request">{t("Prepare my quote request", "Préparer ma demande de devis")} <ArrowDown size={16} aria-hidden /></a>
             <a className={link} href="#quote-example">{t("See the numbers", "Voir le calcul")} <ArrowDown size={16} aria-hidden /></a>
             <a className={link} href="#scope">{t("Questions for agencies", "Questions à poser")} <ArrowDown size={16} aria-hidden /></a>
@@ -85,6 +147,7 @@ export function SeoServices({ fr }: { fr: boolean }) {
           "Le calculateur demande JavaScript. Utilise l’exemple ci-dessous pour faire le calcul à la main.")}</p></noscript>
       </section>
 
+      <PublishedRates fr={fr} />
       <section id="quote-example" className="hero-reveal scroll-mt-6 rounded-3xl border border-white/10 bg-white/[.03] p-5 sm:p-8">
         <p className="mb-3 text-sm font-medium text-emerald-300">{t("Fictional example · CAD before tax", "Exemple fictif · Dollars canadiens avant taxes")}</p>
         <h2 style={serif} className={heading}>{t("Six months of work or a full year?", "Six mois de travail ou une année complète ?")}</h2>
