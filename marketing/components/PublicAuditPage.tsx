@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect, useEffectEvent, useRef } from "react";
+import { Suspense, useState, useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -137,6 +137,17 @@ export function PublicAuditPage() {
   const [submittingLead, setSubmittingLead] = useState(false);
   const [leadCaptured, setLeadCaptured] = useState(false);
   const autorunFired = useRef(false);
+  const typed = useRef(false);
+
+  // The static input can already contain a visitor's domain before hydration.
+  const restoreInput = useEffectEvent(() => {
+    const value = check.field.current?.value;
+    if (value) {
+      typed.current = true;
+      setDomain(value);
+    }
+  });
+  useLayoutEffect(() => { restoreInput(); }, []);
 
   type Stats = {
     audits_this_month: number;
@@ -282,6 +293,7 @@ export function PublicAuditPage() {
     <div className="dark min-h-screen bg-background text-foreground">
       <Suspense fallback={null}>
         <AuditQuery onLoad={(value, autorun) => {
+          if (typed.current) return;
           setDomain(value);
           if (autorun && !autorunFired.current) {
             autorunFired.current = true;
@@ -307,7 +319,10 @@ export function PublicAuditPage() {
                 aria-label="Domaine à auditer"
                 placeholder="tondomaine.com"
                 value={domain}
-                onChange={(e) => setDomain(e.target.value)}
+                onChange={(e) => {
+                  typed.current = true;
+                  setDomain(e.target.value);
+                }}
                 disabled={auditing || check.loading}
                 required
                 className="min-h-11 scroll-mt-28 flex-1"
