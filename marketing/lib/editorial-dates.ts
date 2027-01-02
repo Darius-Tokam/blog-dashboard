@@ -54,7 +54,7 @@ const revisions = new Map<string, string>([
   ["/blog/suivi-de-position-google-au-canada-ce-que-tu-mesures-vraiment", "2026-12-28"],
   ["/blog/suivi-de-position-google-au-canada-la-methode-fiable-pour-savoir-ou-tu-rankes-vraiment", "2026-12-29"],
   ["/blog/suivi-de-position-google-au-canada-la-methode-pour-savoir-ou-tu-ranks-vraiment", "2026-12-28"],
-  ["/calculateur-prix-outils-seo-canada", "2026-12-29"],
+  ["/calculateur-prix-outils-seo-canada", "2027-01-02"],
   ["/gridar-vs-ahrefs-quel-outil-seo-pour-le-quebec", "2026-12-28"],
   ["/logiciel-referencement-automatique", "2026-12-29"],
   ["/logiciel-seo-local-quebec", "2026-12-28"],

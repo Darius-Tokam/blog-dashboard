@@ -8,6 +8,18 @@ import { test } from "node:test";
 
 const require = createRequire(import.meta.url);
 
+test("the Canadian tool budget explains year one and links to both quote comparisons in the HTML", () => {
+  const html = readFileSync(".next/server/app/calculateur-prix-outils-seo-canada.html", "utf8").split("</body>")[0];
+  assert.match(html, /id="calc-transition"/);
+  assert.match(html, /49,88\s*\$/);
+  for (const slug of ["services-seo-canada","seo-services-canada"]) {
+    assert.equal(html.split('href="/tools/' + slug + '"').length, 2);
+    const dest = readFileSync(".next/server/app/tools/" + slug + ".html", "utf8");
+    assert.match(dest, /id="quotes"/);
+    assert.match(dest, /id="quote-example"/);
+  }
+});
+
 test("both Canadian SEO workshops include the example but no stale download before hydration", () => {
   for (const route of ["seo", "en/seo"]) {
     const html = readFileSync(".next/server/app/" + route + ".html", "utf8");
