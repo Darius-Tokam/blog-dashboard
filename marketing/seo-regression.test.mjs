@@ -602,7 +602,7 @@ test('only documented editorial releases override older CMS dates', async () => 
   assert.equal(editorialDate('/tools/seo-roi-calculator'), '2026-12-29');
   assert.equal(editorialDate('/suivi-position-google-canada'), '2026-12-28');
   for (const [slug, edition] of editions) {
-    const expected = slug === 'calculateur-prix-outils-seo-canada' ? '2026-12-29' : '2026-12-28';
+    const expected = slug === 'calculateur-prix-outils-seo-canada' ? '2027-01-02' : '2026-12-28';
     assert.equal(editorialDate('/' + slug, edition.revision), expected, slug);
     assert.equal(editorialDate('/' + slug, '2027-01-03T13:01:00Z'), undefined);
   }
@@ -611,6 +611,19 @@ test('only documented editorial releases override older CMS dates', async () => 
   assert.equal(editorialDate('/blog/unrelated', '2026-07-12', '2026-10-23T01:00:00Z'), undefined);
   assert.equal(editorialDate('/gridar-vs-surfer-seo-quel-outil-choisir-au-quebec'), undefined);
   assert.equal(editorialDate('/blog'), '2026-12-29');
+});
+
+test('transition costs apply once to year one and can reverse the monthly saving', () => {
+  const lines = [{amount:'450',remove:false}, {amount:'160',remove:true}];
+  const budget = fees => compareCosts(lines, '89,99', fees);
+  assert.deepEqual(budget('890'), {current:61000,removed:16000,next:53999,delta:7001,annual:-4988});
+  assert.equal(budget('840,12').annual, 0);
+  assert.equal(budget('840.11').annual, 1);
+  assert.equal(budget('840,13').annual, -1);
+  assert.equal(budget('').annual, 84012);
+  assert.equal(budget('0').annual, 84012);
+  assert.equal(compareCosts(lines,'161','1,50').annual, -1350);
+  for (const fees of ['-1', '0.005', '2,', '1.2,3', '10000000', '1e4']) assert.equal(budget(fees),null);
 });
 
 test('Canadian costs keep retained work and report both savings and extra costs', () => {

@@ -24,9 +24,10 @@ export function seoReturn(budget: string, price: string, variable: string, addit
   };
 }
 
-export function compareCosts(lines: { amount: string; remove: boolean }[], plan: string) {
+export function compareCosts(lines: { amount: string; remove: boolean }[], plan: string, transition = "") {
   const price = cents(plan);
-  if (price === null) return null;
+  const fees = transition.trim() ? cents(transition) : 0;
+  if (price === null || fees === null) return null;
   let current = 0;
   let removed = 0;
   for (const line of lines) {
@@ -37,7 +38,7 @@ export function compareCosts(lines: { amount: string; remove: boolean }[], plan:
   }
   const next = current - removed + price;
   const delta = current - next;
-  return { current, removed, next, delta, annual: delta * 12 };
+  return { current, removed, next, delta, annual: delta * 12 - fees };
 }
 
 export type Quote = {

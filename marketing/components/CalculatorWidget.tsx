@@ -21,21 +21,24 @@ const money = (n: number) => currency.format(n / 100);
 export function CalculatorWidget() {
   const [lines, setLines] = useState(initial);
   const [plan, setPlan] = useState("89,99");
-  const totals = compareCosts(lines, plan);
+  const [transition, setTransition] = useState("");
+  const invalidFees = !!transition.trim() && cents(transition) === null;
+  const totals = compareCosts(lines, plan, transition);
   const change = (id: string, value: { amount: string } | { remove: boolean }) =>
     setLines(prev => prev.map(line => line.id === id ? { ...line, ...value } : line));
 
   return (
-    <div className="w-full max-w-2xl mx-auto [overflow-wrap:anywhere]">
+    <div id="tool-budget" className="w-full max-w-2xl mx-auto [overflow-wrap:anywhere]">
+      <noscript><style>{"#tool-budget{display:none}"}</style></noscript>
       <Card className="border-white/10 bg-white/[0.02]">
         <CardContent className="p-5 md:p-6">
           <h2 className="flex items-center gap-2 font-semibold text-zinc-100">
             <Calculator className="h-5 w-5 text-emerald-400 shrink-0" aria-hidden="true" />
-            Ton budget mensuel avant taxes
+            Ton budget avant taxes
           </h2>
           <p className="mt-2 mb-4 text-sm text-zinc-300">
-            Exemple fictif en dollars canadiens. Remplace les montants par tes dépenses.
-            Coche seulement les frais que tu ne paieras plus.
+            Exemple fictif en dollars canadiens. Entre tes dépenses mensuelles.
+            Coche les abonnements que tu comptes arrêter.
           </p>
           {lines.map(({ id, label, amount, remove }) => (
             <div key={id} className="border-t border-white/10 py-3">
@@ -44,7 +47,7 @@ export function CalculatorWidget() {
                 <Input id={`calc-${id}`} inputMode="decimal" value={amount}
                   onChange={e => change(id, { amount: e.target.value })}
                   aria-invalid={cents(amount) === null} aria-describedby={cents(amount) === null ? "calc-error" : undefined}
-                  className="w-32 h-11 text-right tabular-nums text-base" />
+                  className="w-full sm:w-32 h-11 text-right tabular-nums text-base" />
               </div>
               <label className="inline-flex items-center gap-2 py-2 text-sm cursor-pointer text-zinc-300 motion-safe:transition-transform active:scale-[0.97]">
                 <input type="checkbox" checked={remove} aria-label={`Retirer la dépense pour ${label.toLowerCase()}`}
@@ -55,14 +58,25 @@ export function CalculatorWidget() {
             </div>
           ))}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
-            <label htmlFor="calc-plan" className="font-medium text-sm text-zinc-200">Prix du nouvel abonnement</label>
+            <label htmlFor="calc-plan" className="font-medium text-sm text-zinc-200">Prix mensuel du nouvel abonnement</label>
             <Input id="calc-plan" value={plan} inputMode="decimal" onChange={e => setPlan(e.target.value)}
               aria-invalid={cents(plan) === null} aria-describedby={cents(plan) === null ? "calc-error" : undefined}
-              className="w-32 h-11 text-right tabular-nums text-base" />
+              className="w-full sm:w-32 h-11 text-right tabular-nums text-base" />
           </div>
           <p className="mt-2 text-sm text-zinc-400">Le montant initial reprend le tarif mensuel de Gridar Pro. Tu peux essayer un autre prix.</p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+            <label htmlFor="calc-transition" className="font-medium text-sm text-zinc-200">Frais de transition (facultatif)</label>
+            <Input id="calc-transition" value={transition} placeholder="0" inputMode="decimal"
+              onChange={e => setTransition(e.target.value)} aria-invalid={invalidFees}
+              aria-describedby={invalidFees ? "transition-help calc-error" : "transition-help"}
+              className="w-full sm:w-32 h-11 text-right tabular-nums text-base" />
+          </div>
+          <p id="transition-help" className="mt-2 text-sm text-zinc-400">
+            Additionne les frais de résiliation, de migration et les mois qui restent à payer sur les abonnements cochés
+            pendant les douze prochains mois. On compte ce total une seule fois.
+          </p>
           <Button type="button" variant="outline" className="mt-4 bg-transparent active:scale-[0.97] whitespace-normal h-auto min-h-11"
-            onClick={() => { setLines(initial); setPlan("89,99"); }}>
+            onClick={() => { setLines(initial); setPlan("89,99"); setTransition(""); }}>
             Reprendre l’exemple
           </Button>
         </CardContent>
@@ -87,7 +101,11 @@ export function CalculatorWidget() {
                   {totals.delta === 0 ? "Même budget mensuel" :
                     `${totals.delta > 0 ? "Économie" : "Surcoût"} de ${money(Math.abs(totals.delta))} par mois`}
                 </p>
-                <p className="text-sm text-zinc-300">Écart sur douze mois à coût constant, {money(Math.abs(totals.annual))}.</p>
+                <p className={`mt-2 text-base font-semibold tabular-nums ${totals.annual < 0 ? "text-amber-300" : "text-emerald-300"}`}>
+                  {totals.annual === 0 ? "Même budget la première année" :
+                    `${totals.annual > 0 ? "Économie" : "Surcoût"} de ${money(Math.abs(totals.annual))} la première année`}
+                </p>
+                <p className="mt-1 text-sm text-zinc-300">Le bilan de la première année inclut les frais de transition.</p>
               </>
             ) : (
               <p id="calc-error" className="text-amber-200">

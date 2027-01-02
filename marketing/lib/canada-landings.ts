@@ -19,7 +19,7 @@ export const editions = new Map<string, Edition>([
     revision: "2026-08-13T08:42:35.595719+00:00",
     title: "Prix des outils SEO au Canada et calculateur en dollars CA",
     h1: "Combien coûtent tes outils SEO au Canada ?",
-    lead: "Additionne tes frais mensuels en dollars canadiens et coche les dépenses que tu pourrais arrêter. Compare ensuite les deux budgets sur un mois et sur un an.",
+    lead: "Additionne tes frais mensuels en dollars canadiens et coche les dépenses que tu pourrais arrêter. Vérifie si tu économises dès la première année, frais de transition compris.",
     start: ["Calculer mon budget", "#outil"],
     steps: [
       ["FileText", "Pars de tes factures", "Utilise le montant en dollars canadiens débité sur ta carte. Divise les factures annuelles par douze."],
@@ -34,6 +34,14 @@ Tu gardes la rédaction et l’outil à 50 $. Si les deux autres abonnements dis
 
 Si tu abandonnes uniquement le suivi à 30 $, le même changement coûte **59,99 $ de plus** chaque mois. Vérifie donc les fonctions utilisées avant d’annuler un abonnement.
 
+## Combien te coûte le changement la première année ?
+
+Reprends le cas où tu économises **70,01 $ par mois**. Il te reste trois mois à payer sur l’ancien outil de recherche à 130 $. La migration coûte 500 $. Inscris **890 $** dans les frais de transition, soit 390 $ pour les trois mois et 500 $ pour la migration.
+
+Sur douze mois, les 840,12 $ économisés ne couvrent pas ces frais. Tu paies **49,88 $ de plus la première année**. Si les tarifs restent les mêmes, tu économises 840,12 $ la deuxième année.
+
+Si une agence te propose de reprendre ce travail, compare deux devis sur douze mois en incluant les frais de démarrage et la durée minimale du contrat. Utilise le [comparateur de services SEO au Canada en français](/tools/services-seo-canada) ou [sa version anglaise](/tools/seo-services-canada).
+
 ## Que faire des heures de travail ?
 
 Si tu rémunères quelqu’un à l’heure, multiplie le temps de relecture par le taux convenu. Inscris uniquement la part que tu paies en plus du forfait. Si cette relecture est déjà incluse dans la facture, la compter deux fois fausserait la comparaison.
@@ -44,7 +52,7 @@ Pour couvrir les **59,99 $ de plus** de l’exemple, il faut gagner environ **8
 
 Pour relier ces dépenses aux ventes, utilise le [calculateur de rendement SEO](/tools/seo-roi-calculator). Pour évaluer la couverture des outils, consulte la [comparaison entre Gridar et Ahrefs](/gridar-vs-ahrefs-quel-outil-seo-pour-le-quebec).`,
     questions: [
-      ["Puis-je comparer un forfait annuel et un forfait mensuel ?", "Oui. Ramène chaque dépense à un mois et garde la même base avant taxes. Si un engagement court encore, ajoute les frais de sortie à ton budget de transition."],
+      ["Puis-je comparer un forfait annuel et un forfait mensuel ?", "Oui. Divise le montant annuel avant taxes par douze. Si tu changes au renouvellement, laisse les frais de transition vides sauf si tu dois payer des frais ponctuels. Compte chaque dépense une seule fois."],
       ["Que signifie un surcoût ?", "Le prix de la solution envisagée dépasse les frais que tu retires. Le calcul exclut les gains de temps non chiffrés et les ventes futures."],
     ],
     next: ["Voir les forfaits de Gridar", "/#pricing"],
